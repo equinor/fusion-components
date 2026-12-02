@@ -8,12 +8,33 @@ const outDir = resolve(rootDir, 'dist/bundle');
 
 await mkdir(outDir, { recursive: true });
 
+const COMPONENTS = [
+  'avatar',
+  'badge',
+  'button',
+  'checkbox',
+  'chip',
+  'divider',
+  'formfield',
+  'icon',
+  'icon-button',
+  'progress-indicator',
+  'radio',
+  'skeleton',
+  'switch',
+  'textarea',
+  'textinput',
+];
+
+const entryPoints = {
+  index: resolve(rootDir, 'dist/index.js'),
+  ...Object.fromEntries(
+    COMPONENTS.map((name) => [name, resolve(rootDir, `dist/${name}/index.js`)]),
+  ),
+};
+
 await build({
-  entryPoints: {
-    index: resolve(rootDir, 'dist/index.js'),
-    button: resolve(rootDir, 'dist/button/index.js'),
-    badge: resolve(rootDir, 'dist/badge/index.js'),
-  },
+  entryPoints,
   outdir: outDir,
   bundle: true,
   format: 'esm',

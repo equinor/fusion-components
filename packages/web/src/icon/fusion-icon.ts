@@ -1,0 +1,256 @@
+import {
+  add,
+  arrow_back,
+  arrow_forward,
+  calendar,
+  check,
+  check_circle_outlined,
+  chevron_down,
+  chevron_left,
+  chevron_right,
+  chevron_up,
+  close,
+  copy,
+  delete_to_trash,
+  download,
+  edit,
+  error_outlined,
+  filter_alt,
+  help_outline,
+  home,
+  type IconData,
+  info_circle,
+  launch,
+  lock,
+  menu,
+  more_vertical,
+  notifications,
+  pause,
+  person,
+  phone,
+  play,
+  refresh,
+  search,
+  settings,
+  share,
+  star_filled,
+  star_outlined,
+  stop,
+  upload,
+  visibility,
+  visibility_off,
+  warning_outlined,
+} from '@equinor/eds-icons';
+import { css, html, LitElement, nothing, svg } from 'lit';
+import { property } from 'lit/decorators.js';
+
+export const FUSION_ICON_TAG = 'fusion-icon';
+
+export type FusionIconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number;
+
+export interface FusionIconData {
+  name?: string;
+  width: string | number;
+  height: string | number;
+  svgPathData: string | string[];
+}
+
+const iconRegistry = new Map<string, FusionIconData>();
+
+const CORE_EDS_ICONS: Record<string, IconData> = {
+  add,
+  arrow_back,
+  arrow_forward,
+  calendar,
+  check,
+  check_circle_outlined,
+  chevron_down,
+  chevron_left,
+  chevron_right,
+  chevron_up,
+  close,
+  copy,
+  delete_to_trash,
+  download,
+  edit,
+  error_outlined,
+  filter_alt,
+  help_outline,
+  home,
+  info_circle,
+  launch,
+  lock,
+  menu,
+  more_vertical,
+  notifications,
+  pause,
+  person,
+  phone,
+  play,
+  refresh,
+  search,
+  settings,
+  share,
+  star_filled,
+  star_outlined,
+  stop,
+  upload,
+  visibility,
+  visibility_off,
+  warning_outlined,
+};
+
+for (const [iconName, iconData] of Object.entries(CORE_EDS_ICONS)) {
+  iconRegistry.set(iconName, iconData);
+}
+
+/** Registers a single icon definition in the `<fusion-icon>` registry. */
+export function registerIcon(name: string, data: FusionIconData): void {
+  iconRegistry.set(name, data);
+}
+
+/** Registers multiple EDS or custom icon definitions in the `<fusion-icon>` registry. */
+export function registerIcons(icons: Record<string, FusionIconData>): void {
+  for (const [iconName, data] of Object.entries(icons)) {
+    iconRegistry.set(iconName, data);
+  }
+}
+
+/** Looks up a registered icon by name. */
+export function getIcon(name: string): FusionIconData | undefined {
+  return iconRegistry.get(name);
+}
+
+/** Returns the list of currently registered icon names. */
+export function listRegisteredIcons(): string[] {
+  return [...iconRegistry.keys()];
+}
+
+const SIZE_MAP: Record<Exclude<FusionIconSize, number>, string> = {
+  xs: '16px',
+  sm: '18px',
+  md: '24px',
+  lg: '32px',
+  xl: '48px',
+};
+
+/**
+ * Fusion icon component powered by tree-shakeable EDS icon definitions.
+ *
+ * Accepts either a registered icon `name` (or `icon` alias), direct EDS `data`,
+ * raw `svgPathData`, or slotted SVG content.
+ *
+ * @element fusion-icon
+ * @slot - Fallback custom SVG content when no icon name or data is provided.
+ */
+export class FusionIcon extends LitElement {
+  static override styles = css`
+    :host {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      line-height: 0;
+      width: var(--fusion-icon-size, 24px);
+      height: var(--fusion-icon-size, 24px);
+      color: currentColor;
+      flex-shrink: 0;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      fill: currentColor;
+      display: block;
+    }
+  `;
+
+  /** Registered icon name (for example `search`, `close`, `settings`). */
+  @property({ type: String, reflect: true })
+  name?: string;
+
+  /** Backwards-compatible alias for `name` (matches `fwc-icon`). */
+  @property({ type: String, reflect: true })
+  icon?: string;
+
+  /** Direct tree-shakeable EDS `IconData` object. */
+  @property({ attribute: false })
+  data?: FusionIconData;
+
+  /** Optional raw SVG `<path d="...">` string (24x24 viewBox). */
+  @property({ type: String, attribute: 'svg-path-data' })
+  svgPathData?: string;
+
+  /** Preset size token or pixel number. */
+  @property({ reflect: true })
+  size: FusionIconSize = 'md';
+
+  /** Accessible label. Omit for purely decorative icons (`aria-hidden="true"`). */
+  @property({ type: String })
+  label?: string;
+
+  private resolveIconData(): FusionIconData | undefined {
+    if (this.data) {
+      return this.data;
+    }
+    if (this.svgPathData) {
+      return { width: 24, height: 24, svgPathData: this.svgPathData };
+    }
+    const lookup = this.name ?? this.icon;
+    if (lookup) {
+      return iconRegistry.get(lookup);
+    }
+    return undefined;
+  }
+
+  private resolveDimension(): string {
+    if (typeof this.size === 'number' && Number.isFinite(this.size)) {
+      return `${this.size}px`;
+    }
+    const raw = String(this.size);
+    const asNumber = Number(raw);
+    if (raw !== '' && Number.isFinite(asNumber) && asNumber > 0) {
+      return `${asNumber}px`;
+    }
+    return SIZE_MAP[this.size as Exclude<FusionIconSize, number>] ?? SIZE_MAP.md;
+  }
+
+  override render() {
+    const resolved = this.resolveIconData();
+    const dim = this.resolveDimension();
+    const isDecorative = !this.label;
+
+    if (!resolved) {
+      return html`<slot></slot>`;
+    }
+
+    const paths = Array.isArray(resolved.svgPathData)
+      ? resolved.svgPathData
+      : [resolved.svgPathData];
+
+    return svg`
+      <svg
+        part="svg"
+        viewBox="0 0 ${resolved.width} ${resolved.height}"
+        style="width: var(--fusion-icon-size, ${dim}); height: var(--fusion-icon-size, ${dim});"
+        role=${this.label ? 'img' : nothing}
+        aria-label=${this.label ?? nothing}
+        aria-hidden=${isDecorative ? 'true' : nothing}
+      >
+        ${paths.map((d) => svg`<path fill-rule="evenodd" clip-rule="evenodd" d=${d}></path>`)}
+      </svg>
+    `;
+  }
+}
+
+export function defineFusionIcon(): void {
+  if (typeof customElements !== 'undefined' && !customElements.get(FUSION_ICON_TAG)) {
+    customElements.define(FUSION_ICON_TAG, FusionIcon);
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    [FUSION_ICON_TAG]: FusionIcon;
+  }
+}

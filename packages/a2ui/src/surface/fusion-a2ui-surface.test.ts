@@ -125,4 +125,88 @@ describe('FusionA2uiSurface', () => {
     const alert = surfaceEl.shadowRoot?.querySelector('[role="alert"]');
     expect(alert).not.toBeNull();
   });
+
+  it('renders Fusion CheckBox, TextField, Divider, and Icon overrides with data bindings', async () => {
+    const messages: ProcessableMessage[] = [
+      {
+        version: '1.0',
+        createSurface: {
+          surfaceId: 'wave1-form',
+          catalogId: FUSION_A2UI_CATALOG_ID,
+          dataModel: {
+            title: 'Deploy v2',
+            notes: 'Verify EDS tokens',
+            confirmed: false,
+          },
+          components: [
+            {
+              id: 'root',
+              component: 'Column',
+              children: ['header_icon', 'title_field', 'notes_field', 'sep', 'confirm_box'],
+            },
+            {
+              id: 'header_icon',
+              component: 'Icon',
+              name: 'checkCircle',
+            },
+            {
+              id: 'title_field',
+              component: 'TextField',
+              label: 'Release title',
+              value: { '@path': '/title' },
+            },
+            {
+              id: 'notes_field',
+              component: 'TextField',
+              label: 'Release notes',
+              variant: 'longText',
+              value: { '@path': '/notes' },
+            },
+            {
+              id: 'sep',
+              component: 'Divider',
+              axis: 'horizontal',
+            },
+            {
+              id: 'confirm_box',
+              component: 'CheckBox',
+              label: 'Confirm rollout',
+              value: { '@path': '/confirmed' },
+            },
+          ],
+        },
+      },
+    ];
+
+    const surfaceEl = document.createElement(FUSION_A2UI_SURFACE_TAG) as FusionA2uiSurface;
+    surfaceEl.messages = messages;
+    document.body.append(surfaceEl);
+    await surfaceEl.updateComplete;
+    await flushMicrotasks();
+
+    const icon = surfaceEl.shadowRoot?.querySelector('fusion-icon');
+    expect(icon?.getAttribute('name')).toBe('check_circle_outlined');
+
+    const textInput = surfaceEl.shadowRoot?.querySelector('fusion-textinput');
+    expect(textInput).not.toBeNull();
+    expect((textInput as unknown as { value: string }).value).toBe('Deploy v2');
+
+    const textArea = surfaceEl.shadowRoot?.querySelector('fusion-textarea');
+    expect(textArea).not.toBeNull();
+    expect((textArea as unknown as { value: string }).value).toBe('Verify EDS tokens');
+
+    const divider = surfaceEl.shadowRoot?.querySelector('fusion-divider');
+    expect(divider?.getAttribute('orientation')).toBe('horizontal');
+
+    const checkbox = surfaceEl.shadowRoot?.querySelector('fusion-checkbox');
+    expect(checkbox).not.toBeNull();
+    await (checkbox as unknown as { updateComplete: Promise<boolean> }).updateComplete;
+    checkbox?.shadowRoot?.querySelector('input')?.click();
+    await flushMicrotasks();
+
+    const innerSurface = surfaceEl.shadowRoot?.querySelector('a2ui-surface') as unknown as {
+      surface?: { dataModel: { get: (path: string) => unknown } };
+    };
+    expect(innerSurface?.surface?.dataModel.get('/confirmed')).toBe(true);
+  });
 });

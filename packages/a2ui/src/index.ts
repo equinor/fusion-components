@@ -7,6 +7,18 @@ export {
   FusionA2uiButton,
   FusionA2uiButtonApi,
   FusionA2uiButtonElement,
+  FusionA2uiCheckBox,
+  FusionA2uiCheckBoxApi,
+  FusionA2uiCheckBoxElement,
+  FusionA2uiDivider,
+  FusionA2uiDividerApi,
+  FusionA2uiDividerElement,
+  FusionA2uiIcon,
+  FusionA2uiIconApi,
+  FusionA2uiIconElement,
+  FusionA2uiTextField,
+  FusionA2uiTextFieldApi,
+  FusionA2uiTextFieldElement,
   fusionCatalog,
 } from './catalog/index.js';
 export {

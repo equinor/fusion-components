@@ -106,6 +106,9 @@ importers:
 
   packages/web:
     dependencies:
+      '@equinor/eds-icons':
+        specifier: ^1.7.0
+        version: 1.7.0
       '@equinor/eds-tokens':
         specifier: ^2.3.2
         version: 2.3.2
@@ -479,6 +482,9 @@ packages:
 
   '@emnapi/wasi-threads@1.2.3':
     resolution: {integrity: sha512-ELEBe8PsLvvJ6QMr0zLt8ffvOHW/dc1m3CEzNMg7aJUv3bMaoDtw2TXyDAwkYBuroxxuHEwhRTLJSe5sya547g==}
+
+  '@equinor/eds-icons@1.7.0':
+    resolution: {integrity: sha512-TBtTyTDMdJQy4AJFB5ypWfUJ8bHY2IVqw3r7CgFcrUbPBFAOpR6ijMOoS14PI/6TJLspKtyjXLm35/CLGl6u3g==}
 
   '@equinor/eds-tokens@2.3.2':
     resolution: {integrity: sha512-XdLnBF0TwjhGAEWRmz2mO4eagiZ7x3uoMzpvr3XE3tUyOA7Oh2UBbDGx4wfmd3DTDPut+gVnyed5w/HcRsR6CQ==}
@@ -2471,6 +2477,8 @@ snapshots:
     dependencies:
       tslib: 2.9.1
     optional: true
+
+  '@equinor/eds-icons@1.7.0': {}
 
   '@equinor/eds-tokens@2.3.2': {}
 

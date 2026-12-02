@@ -1,20 +1,69 @@
-import { FUSION_A2UI_CATALOG_ID, type ProcessableMessage } from '@equinor/fusion-components-a2ui';
 import {
-  A2uiSurface,
+  Avatar,
   Badge,
   Button,
+  Checkbox,
+  Chip,
+  CircularProgress,
+  Divider,
+  DotsProgress,
+  FormField,
   type FusionBadgeEmphasis,
   type FusionBadgeSize,
   type FusionBadgeTone,
   type FusionButtonSize,
   type FusionButtonVariant,
+  Icon,
+  IconButton,
+  Radio,
+  Skeleton,
+  StarProgress,
+  Switch,
+  TextArea,
+  TextInput,
 } from '@equinor/fusion-components-react';
 import {
+  A2uiSurface,
+  FUSION_A2UI_CATALOG_ID,
+  type ProcessableMessage,
+} from '@equinor/fusion-components-react/a2ui';
+import {
+  FUSION_AVATAR_TAG,
   FUSION_BADGE_TAG,
   FUSION_BUTTON_TAG,
+  FUSION_CHECKBOX_TAG,
+  FUSION_CHIP_TAG,
+  FUSION_CIRCULAR_PROGRESS_TAG,
+  FUSION_DIVIDER_TAG,
+  FUSION_DOTS_PROGRESS_TAG,
+  FUSION_FORMFIELD_TAG,
+  FUSION_ICON_BUTTON_TAG,
+  FUSION_ICON_TAG,
+  FUSION_RADIO_TAG,
+  FUSION_SKELETON_TAG,
+  FUSION_STAR_PROGRESS_TAG,
+  FUSION_SWITCH_TAG,
+  FUSION_TEXTAREA_TAG,
+  FUSION_TEXTINPUT_TAG,
+  type FusionAvatar,
   type FusionBadge,
   type FusionButton,
   type FusionButtonClickDetail,
+  type FusionCheckbox,
+  type FusionCheckboxChangeDetail,
+  type FusionChip,
+  type FusionCircularProgress,
+  type FusionDivider,
+  type FusionFormField,
+  type FusionIcon,
+  type FusionIconButton,
+  type FusionRadio,
+  type FusionSkeleton,
+  type FusionStarProgress,
+  type FusionSwitch,
+  type FusionSwitchChangeDetail,
+  type FusionTextArea,
+  type FusionTextInput,
 } from '@equinor/fusion-components-web';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -36,17 +85,32 @@ const A2UI_PRESETS: Record<string, readonly ProcessableMessage[]> = {
           status: 'Ready for production',
           version: 'v0.1.0',
           environment: 'prod-weu',
+          releaseTitle: 'Wave 1 EDS v2 primitives',
+          notes: 'All MWC dependencies removed; Lit 3 + EDS v2 verified.',
+          approved: false,
         },
         components: [
           {
             id: 'root',
             component: 'Column',
-            children: ['header_row', 'summary_text', 'actions_row'],
+            children: [
+              'header_row',
+              'divider_top',
+              'title_input',
+              'notes_input',
+              'approve_check',
+              'actions_row',
+            ],
           },
           {
             id: 'header_row',
             component: 'Row',
-            children: ['title_text', 'status_badge'],
+            children: ['header_icon', 'title_text', 'status_badge'],
+          },
+          {
+            id: 'header_icon',
+            component: 'Icon',
+            name: 'checkCircle',
           },
           {
             id: 'title_text',
@@ -61,10 +125,29 @@ const A2UI_PRESETS: Record<string, readonly ProcessableMessage[]> = {
             emphasis: 'strong',
           },
           {
-            id: 'summary_text',
-            component: 'Text',
-            text: 'All Lit 3, React wrapper, and A2UI catalog checks passed.',
-            variant: 'caption',
+            id: 'divider_top',
+            component: 'Divider',
+            axis: 'horizontal',
+          },
+          {
+            id: 'title_input',
+            component: 'TextField',
+            label: 'Release summary',
+            value: { '@path': '/releaseTitle' },
+            placeholder: 'Short release title',
+          },
+          {
+            id: 'notes_input',
+            component: 'TextField',
+            label: 'Release notes',
+            variant: 'longText',
+            value: { '@path': '/notes' },
+          },
+          {
+            id: 'approve_check',
+            component: 'CheckBox',
+            label: 'Confirm EDS v2 & zero-MWC validation',
+            value: { '@path': '/approved' },
           },
           {
             id: 'actions_row',
@@ -87,6 +170,8 @@ const A2UI_PRESETS: Record<string, readonly ProcessableMessage[]> = {
                 context: {
                   version: { '@path': '/version' },
                   environment: { '@path': '/environment' },
+                  releaseTitle: { '@path': '/releaseTitle' },
+                  approved: { '@path': '/approved' },
                 },
               },
             },
@@ -128,7 +213,17 @@ const A2UI_PRESETS: Record<string, readonly ProcessableMessage[]> = {
           {
             id: 'root',
             component: 'Column',
-            children: ['alert_badge', 'alert_message', 'inspect_btn'],
+            children: ['alert_row', 'alert_message', 'inspect_btn'],
+          },
+          {
+            id: 'alert_row',
+            component: 'Row',
+            children: ['alert_icon', 'alert_badge'],
+          },
+          {
+            id: 'alert_icon',
+            component: 'Icon',
+            name: 'warning',
           },
           {
             id: 'alert_badge',
@@ -190,6 +285,9 @@ function NativeWebComponentsStage(props: {
 
     container.innerHTML = '';
 
+    const actionsRow = document.createElement('div');
+    actionsRow.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem;';
+
     const buttonEl = document.createElement(FUSION_BUTTON_TAG) as FusionButton;
     buttonEl.variant = props.buttonVariant;
     buttonEl.size = props.buttonSize;
@@ -202,16 +300,120 @@ function NativeWebComponentsStage(props: {
     };
     buttonEl.addEventListener('fusion-click', handleClick);
 
+    const iconBtn = document.createElement(FUSION_ICON_BUTTON_TAG) as FusionIconButton;
+    iconBtn.icon = 'settings';
+    iconBtn.label = 'Configure';
+    const handleIconClick = () => {
+      onLogRef.current('[web] <fusion-icon-button> fusion-click (icon=settings)');
+    };
+    iconBtn.addEventListener('fusion-click', handleIconClick);
+
     const badgeEl = document.createElement(FUSION_BADGE_TAG) as FusionBadge;
     badgeEl.tone = props.badgeTone;
     badgeEl.emphasis = props.badgeEmphasis;
     badgeEl.size = props.badgeSize;
     badgeEl.textContent = props.badgeLabel;
 
-    container.append(buttonEl, badgeEl);
+    actionsRow.append(buttonEl, iconBtn, badgeEl);
+
+    const divider = document.createElement(FUSION_DIVIDER_TAG) as FusionDivider;
+
+    const formRow = document.createElement('div');
+    formRow.style.cssText = 'display:flex;flex-wrap:wrap;align-items:flex-start;gap:1rem;';
+
+    const checkboxField = document.createElement(FUSION_FORMFIELD_TAG) as FusionFormField;
+    checkboxField.label = 'Enable EDS tokens';
+    const checkboxEl = document.createElement(FUSION_CHECKBOX_TAG) as FusionCheckbox;
+    checkboxEl.checked = true;
+    const handleCheckbox = (event: Event) => {
+      const detail = (event as CustomEvent<FusionCheckboxChangeDetail>).detail;
+      onLogRef.current(`[web] <fusion-checkbox> checked=${detail.checked}`);
+    };
+    checkboxEl.addEventListener('fusion-change', handleCheckbox);
+    checkboxField.append(checkboxEl);
+
+    const switchField = document.createElement(FUSION_FORMFIELD_TAG) as FusionFormField;
+    switchField.label = 'Auto-deploy';
+    const switchEl = document.createElement(FUSION_SWITCH_TAG) as FusionSwitch;
+    switchEl.selected = true;
+    const handleSwitch = (event: Event) => {
+      const detail = (event as CustomEvent<FusionSwitchChangeDetail>).detail;
+      onLogRef.current(`[web] <fusion-switch> selected=${detail.selected}`);
+    };
+    switchEl.addEventListener('fusion-change', handleSwitch);
+    switchField.append(switchEl);
+
+    const radioFieldA = document.createElement(FUSION_FORMFIELD_TAG) as FusionFormField;
+    radioFieldA.label = 'North Sea';
+    const radioA = document.createElement(FUSION_RADIO_TAG) as FusionRadio;
+    radioA.name = 'web_region';
+    radioA.value = 'north-sea';
+    radioA.checked = true;
+    radioFieldA.append(radioA);
+
+    const radioFieldB = document.createElement(FUSION_FORMFIELD_TAG) as FusionFormField;
+    radioFieldB.label = 'Barents';
+    const radioB = document.createElement(FUSION_RADIO_TAG) as FusionRadio;
+    radioB.name = 'web_region';
+    radioB.value = 'barents';
+    radioFieldB.append(radioB);
+
+    const textInput = document.createElement(FUSION_TEXTINPUT_TAG) as FusionTextInput;
+    textInput.label = 'Facility';
+    textInput.variant = 'outlined';
+    textInput.value = 'Johan Sverdrup';
+    textInput.icon = 'search';
+
+    const textArea = document.createElement(FUSION_TEXTAREA_TAG) as FusionTextArea;
+    textArea.label = 'Operational note';
+    textArea.variant = 'outlined';
+    textArea.rows = 2;
+    textArea.value = 'Zero MWC dependencies.';
+
+    formRow.append(checkboxField, switchField, radioFieldA, radioFieldB, textInput, textArea);
+
+    const displayRow = document.createElement('div');
+    displayRow.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:1rem;';
+
+    const avatar = document.createElement(FUSION_AVATAR_TAG) as FusionAvatar;
+    avatar.value = 'OR';
+    avatar.color = 'accent';
+
+    const chip = document.createElement(FUSION_CHIP_TAG) as FusionChip;
+    chip.value = 'lit-3';
+    chip.color = 'info';
+    chip.removable = true;
+    chip.textContent = 'Lit 3';
+    const handleChipRemove = () => {
+      onLogRef.current('[web] <fusion-chip> remove (value=lit-3)');
+    };
+    chip.addEventListener('fusion-remove', handleChipRemove);
+
+    const icon = document.createElement(FUSION_ICON_TAG) as FusionIcon;
+    icon.name = 'check_circle_outlined';
+
+    const skeleton = document.createElement(FUSION_SKELETON_TAG) as FusionSkeleton;
+    skeleton.variant = 'text';
+    skeleton.size = 'small';
+
+    const circular = document.createElement(FUSION_CIRCULAR_PROGRESS_TAG) as FusionCircularProgress;
+    circular.size = 'small';
+    circular.value = 72;
+
+    const dots = document.createElement(FUSION_DOTS_PROGRESS_TAG);
+    const star = document.createElement(FUSION_STAR_PROGRESS_TAG) as FusionStarProgress;
+    star.size = 'small';
+
+    displayRow.append(avatar, chip, icon, skeleton, circular, dots, star);
+
+    container.append(actionsRow, divider, formRow, displayRow);
 
     return () => {
       buttonEl.removeEventListener('fusion-click', handleClick);
+      iconBtn.removeEventListener('fusion-click', handleIconClick);
+      checkboxEl.removeEventListener('fusion-change', handleCheckbox);
+      switchEl.removeEventListener('fusion-change', handleSwitch);
+      chip.removeEventListener('fusion-remove', handleChipRemove);
     };
   }, [
     props.buttonLabel,
@@ -224,7 +426,13 @@ function NativeWebComponentsStage(props: {
     props.badgeSize,
   ]);
 
-  return <div ref={hostRef} className="preview-box" />;
+  return (
+    <div
+      ref={hostRef}
+      className="preview-box"
+      style={{ flexDirection: 'column', alignItems: 'stretch' }}
+    />
+  );
 }
 
 export function Playground() {
@@ -421,31 +629,121 @@ import '@equinor/fusion-components-web/badge';
               </>
             ) : (
               <>
-                <div className="preview-box">
-                  <Button
-                    variant={buttonVariant}
-                    size={buttonSize}
-                    disabled={buttonDisabled}
-                    onFusionClick={(event) => {
-                      appendLog(`[react] <Button> onFusionClick (variant=${event.detail.variant})`);
+                <div
+                  className="preview-box"
+                  style={{ flexDirection: 'column', alignItems: 'stretch' }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      gap: '0.75rem',
                     }}
                   >
-                    {buttonLabel}
-                  </Button>
-                  <Badge tone={badgeTone} emphasis={badgeEmphasis} size={badgeSize}>
-                    {badgeLabel}
-                  </Badge>
+                    <Button
+                      variant={buttonVariant}
+                      size={buttonSize}
+                      disabled={buttonDisabled}
+                      onFusionClick={(event) => {
+                        appendLog(
+                          `[react] <Button> onFusionClick (variant=${event.detail.variant})`,
+                        );
+                      }}
+                    >
+                      {buttonLabel}
+                    </Button>
+                    <IconButton
+                      icon="settings"
+                      label="Settings"
+                      onFusionClick={() => appendLog('[react] <IconButton> onFusionClick')}
+                    />
+                    <Badge tone={badgeTone} emphasis={badgeEmphasis} size={badgeSize}>
+                      {badgeLabel}
+                    </Badge>
+                  </div>
+
+                  <Divider />
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'flex-start',
+                      gap: '1rem',
+                    }}
+                  >
+                    <FormField label="Enable EDS tokens">
+                      <Checkbox
+                        checked
+                        onFusionChange={(event) =>
+                          appendLog(`[react] <Checkbox> checked=${event.detail.checked}`)
+                        }
+                      />
+                    </FormField>
+                    <FormField label="Auto-deploy">
+                      <Switch
+                        selected
+                        onFusionChange={(event) =>
+                          appendLog(`[react] <Switch> selected=${event.detail.selected}`)
+                        }
+                      />
+                    </FormField>
+                    <FormField label="North Sea">
+                      <Radio name="react_region" value="north-sea" checked />
+                    </FormField>
+                    <FormField label="Barents">
+                      <Radio name="react_region" value="barents" />
+                    </FormField>
+                    <TextInput
+                      label="Facility"
+                      variant="outlined"
+                      value="Johan Sverdrup"
+                      icon="search"
+                      onFusionInput={(event) =>
+                        appendLog(`[react] <TextInput> value=${event.detail.value}`)
+                      }
+                    />
+                    <TextArea
+                      label="Operational note"
+                      variant="outlined"
+                      rows={2}
+                      value="Typed @lit/react wrapper."
+                    />
+                  </div>
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      gap: '1rem',
+                    }}
+                  >
+                    <Avatar value="OR" color="accent" />
+                    <Chip
+                      value="eds-v2"
+                      color="info"
+                      removable
+                      onFusionRemove={(event) =>
+                        appendLog(`[react] <Chip> removed=${event.detail.value}`)
+                      }
+                    >
+                      EDS v2
+                    </Chip>
+                    <Icon name="check_circle_outlined" />
+                    <Skeleton variant="text" size="small" />
+                    <CircularProgress size="small" value={72} />
+                    <DotsProgress />
+                    <StarProgress size="small" />
+                  </div>
                 </div>
                 <pre className="code-block">
-                  <code>{`import { Button } from '@equinor/fusion-components-react/button';
-import { Badge } from '@equinor/fusion-components-react/badge';
+                  <code>{`import { Button, Badge, Checkbox, Switch, TextInput, Avatar, Chip, StarProgress } from '@equinor/fusion-components-react';
+import { A2uiSurface } from '@equinor/fusion-components-react/a2ui';
 
-<Button variant="${buttonVariant}" size="${buttonSize}"${buttonDisabled ? ' disabled' : ''} onFusionClick={handleClick}>
-  ${buttonLabel}
-</Button>
-<Badge tone="${badgeTone}" emphasis="${badgeEmphasis}" size="${badgeSize}">
-  ${badgeLabel}
-</Badge>`}</code>
+<Button variant="${buttonVariant}" size="${buttonSize}"${buttonDisabled ? ' disabled' : ''}>${buttonLabel}</Button>
+<Badge tone="${badgeTone}" emphasis="${badgeEmphasis}" size="${badgeSize}">${badgeLabel}</Badge>`}</code>
                 </pre>
               </>
             )}

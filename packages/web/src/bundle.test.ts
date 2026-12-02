@@ -6,7 +6,24 @@ import { describe, expect, it } from 'vitest';
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const bundleDir = resolve(packageRoot, 'dist/bundle');
 
-const BUNDLE_FILES = ['index.js', 'button.js', 'badge.js'] as const;
+const BUNDLE_FILES = [
+  'index.js',
+  'avatar.js',
+  'badge.js',
+  'button.js',
+  'checkbox.js',
+  'chip.js',
+  'divider.js',
+  'formfield.js',
+  'icon.js',
+  'icon-button.js',
+  'progress-indicator.js',
+  'radio.js',
+  'skeleton.js',
+  'switch.js',
+  'textarea.js',
+  'textinput.js',
+] as const;
 
 /** Matches static import/export module specifiers and dynamic import() string literals. */
 const MODULE_SPECIFIER_RE =
@@ -41,8 +58,32 @@ describe('direct-DOM browser ESM bundles', () => {
     const mod = await import(pathToFileURL(resolve(bundleDir, 'index.js')).href);
     expect(mod.FUSION_BUTTON_TAG).toBe('fusion-button');
     expect(mod.FUSION_BADGE_TAG).toBe('fusion-badge');
-    expect(customElements.get('fusion-button')).toBeDefined();
-    expect(customElements.get('fusion-badge')).toBeDefined();
+    expect(mod.FUSION_CHECKBOX_TAG).toBe('fusion-checkbox');
+    expect(mod.FUSION_TEXTINPUT_TAG).toBe('fusion-textinput');
+    expect(mod.FUSION_STAR_PROGRESS_TAG).toBe('fusion-star-progress');
+
+    const expectedTags = [
+      'fusion-avatar',
+      'fusion-badge',
+      'fusion-button',
+      'fusion-checkbox',
+      'fusion-chip',
+      'fusion-circular-progress',
+      'fusion-divider',
+      'fusion-dots-progress',
+      'fusion-formfield',
+      'fusion-icon',
+      'fusion-icon-button',
+      'fusion-radio',
+      'fusion-skeleton',
+      'fusion-star-progress',
+      'fusion-switch',
+      'fusion-textarea',
+      'fusion-textinput',
+    ];
+    for (const tag of expectedTags) {
+      expect(customElements.get(tag), `${tag} should be registered`).toBeDefined();
+    }
 
     const button = document.createElement('fusion-button');
     button.textContent = 'Direct DOM';
@@ -51,16 +92,15 @@ describe('direct-DOM browser ESM bundles', () => {
     expect(button.shadowRoot?.querySelector('button')).not.toBeNull();
     button.remove();
 
-    const badge = document.createElement('fusion-badge');
-    badge.textContent = 'Live';
-    document.body.append(badge);
-    await (badge as unknown as { updateComplete: Promise<boolean> }).updateComplete;
-    expect(badge.shadowRoot?.querySelector('span[part="badge"]')).not.toBeNull();
-    badge.remove();
+    const checkbox = document.createElement('fusion-checkbox');
+    document.body.append(checkbox);
+    await (checkbox as unknown as { updateComplete: Promise<boolean> }).updateComplete;
+    expect(checkbox.shadowRoot?.querySelector('input[type="checkbox"]')).not.toBeNull();
+    checkbox.remove();
 
     const buttonBundle = await import(pathToFileURL(resolve(bundleDir, 'button.js')).href);
-    const badgeBundle = await import(pathToFileURL(resolve(bundleDir, 'badge.js')).href);
+    const checkboxBundle = await import(pathToFileURL(resolve(bundleDir, 'checkbox.js')).href);
     expect(buttonBundle.FUSION_BUTTON_TAG).toBe('fusion-button');
-    expect(badgeBundle.FUSION_BADGE_TAG).toBe('fusion-badge');
+    expect(checkboxBundle.FUSION_CHECKBOX_TAG).toBe('fusion-checkbox');
   });
 });

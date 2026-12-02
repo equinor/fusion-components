@@ -10,6 +10,10 @@
   "sideEffects": [
     "./dist/catalog/fusion-badge.js",
     "./dist/catalog/fusion-button.js",
+    "./dist/catalog/fusion-checkbox.js",
+    "./dist/catalog/fusion-divider.js",
+    "./dist/catalog/fusion-icon.js",
+    "./dist/catalog/fusion-textfield.js",
     "./dist/surface/fusion-a2ui-surface.js",
     "./dist/surface/index.js"
   ],
