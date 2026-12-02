@@ -121,6 +121,10 @@
       "types": "./dist/custom/person/index.d.ts",
       "import": "./dist/custom/person/index.js"
     },
+    "./person/mock": {
+      "types": "./dist/custom/person/mock.d.ts",
+      "import": "./dist/custom/person/mock.js"
+    },
     "./picture": {
       "types": "./dist/custom/picture/index.d.ts",
       "import": "./dist/custom/picture/index.js"
@@ -144,6 +148,10 @@
     "./searchable-dropdown": {
       "types": "./dist/custom/searchable-dropdown/index.d.ts",
       "import": "./dist/custom/searchable-dropdown/index.js"
+    },
+    "./searchable-dropdown/mock": {
+      "types": "./dist/custom/searchable-dropdown/mock.d.ts",
+      "import": "./dist/custom/searchable-dropdown/mock.js"
     },
     "./select": {
       "types": "./dist/lib/select/index.d.ts",
@@ -246,6 +254,10 @@
       "types": "./dist/custom/person/index.d.ts",
       "import": "./dist/bundle/person.js"
     },
+    "./bundle/person-mock": {
+      "types": "./dist/custom/person/mock.d.ts",
+      "import": "./dist/bundle/person-mock.js"
+    },
     "./bundle/picture": {
       "types": "./dist/custom/picture/index.d.ts",
       "import": "./dist/bundle/picture.js"
@@ -269,6 +281,10 @@
     "./bundle/searchable-dropdown": {
       "types": "./dist/custom/searchable-dropdown/index.d.ts",
       "import": "./dist/bundle/searchable-dropdown.js"
+    },
+    "./bundle/searchable-dropdown-mock": {
+      "types": "./dist/custom/searchable-dropdown/mock.d.ts",
+      "import": "./dist/bundle/searchable-dropdown-mock.js"
     },
     "./bundle/select": {
       "types": "./dist/lib/select/index.d.ts",
@@ -304,6 +320,9 @@
     "@equinor/eds-icons": "^1.7.0",
     "@equinor/eds-tokens": "^2.3.2",
     "@floating-ui/dom": "^1.8.0",
+    "@lit-labs/observers": "^2.1.0",
+    "@lit/context": "^1.1.6",
+    "@lit/task": "^1.0.3",
     "date-fns": "^4.4.0",
     "lit": "^3.3.3"
   },

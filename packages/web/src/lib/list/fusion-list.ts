@@ -186,6 +186,13 @@ export class FusionList extends LitElement {
     );
   };
 
+  focusItemAtIndex(index: number): void {
+    const target = this.items[index];
+    if (target && !target.disabled && !target.noninteractive) {
+      target.focus();
+    }
+  }
+
   private handleKeydown(event: KeyboardEvent): void {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
       return;

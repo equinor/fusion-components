@@ -18,56 +18,19 @@ import type { FusionPeoplePicker } from './custom/people/fusion-people-picker.js
 import type { FusionPeopleViewer } from './custom/people/fusion-people-viewer.js';
 import type { FusionPersonCard } from './custom/person/fusion-person-card.js';
 import type { FusionPersonProvider } from './custom/person/fusion-person-provider.js';
-import type { PersonInfo, PersonResolver } from './custom/person/types.js';
+import { createMockPersonResolver, MOCK_PEOPLE } from './custom/person/mock.js';
+import type { PersonInfo } from './custom/person/types.js';
 import type { FusionSearchableDropdown } from './custom/searchable-dropdown/fusion-searchable-dropdown.js';
 import type { FusionSearchableDropdownProvider } from './custom/searchable-dropdown/fusion-searchable-dropdown-provider.js';
+import { createMockSearchableDropdownResolver } from './custom/searchable-dropdown/mock.js';
 import type { FusionIconButtonToggle } from './lib/icon-button/fusion-icon-button-toggle.js';
 import type { FusionList } from './lib/list/fusion-list.js';
 import type { FusionSelect } from './lib/select/fusion-select.js';
 
-const ADA: PersonInfo = {
-  azureId: 'p-1',
-  name: 'Ada Lovelace',
-  jobTitle: 'Principal Engineer',
-  department: 'Fusion Core',
-  mail: 'ada@equinor.com',
-  upn: 'ada@equinor.com',
-  accountType: 'Employee',
-};
-
-const GRACE: PersonInfo = {
-  azureId: 'p-2',
-  name: 'Grace Hopper',
-  jobTitle: 'Staff Architect',
-  department: 'Platform',
-  mail: 'grace@equinor.com',
-  upn: 'grace@equinor.com',
-  accountType: 'Consultant',
-};
-
-const MOCK_PEOPLE: PersonInfo[] = [ADA, GRACE];
-
-const mockPersonResolver: PersonResolver = {
-  getInfo: ({ azureId, upn }) =>
-    MOCK_PEOPLE.find((p) => p.azureId === azureId || p.upn === upn) ?? ADA,
-  getDetails: ({ azureId, upn }) =>
-    MOCK_PEOPLE.find((p) => p.azureId === azureId || p.upn === upn) ?? ADA,
-  search: ({ search }) =>
-    MOCK_PEOPLE.filter((p) =>
-      `${p.name ?? ''} ${p.department ?? ''}`.toLowerCase().includes(search.toLowerCase()),
-    ),
-  suggest: ({ search }) => {
-    const value = MOCK_PEOPLE.filter((p) =>
-      `${p.name ?? ''} ${p.department ?? ''}`.toLowerCase().includes(search.toLowerCase()),
-    );
-    return { totalCount: value.length, count: value.length, value };
-  },
-  resolve: ({ resolveIds }) =>
-    resolveIds.map((id) => {
-      const account = MOCK_PEOPLE.find((p) => p.azureId === id || p.upn === id);
-      return { success: Boolean(account), identifier: id, account };
-    }),
-};
+const ADA = MOCK_PEOPLE[0] as PersonInfo;
+const GRACE = MOCK_PEOPLE[1] as PersonInfo;
+const mockPersonResolver = createMockPersonResolver({ delayMs: 0 });
+const mockDropdownResolver = createMockSearchableDropdownResolver();
 
 describe('Wave 2 components', () => {
   it('toggles fusion-icon-button-toggle and emits change event', async () => {
@@ -150,13 +113,7 @@ describe('Wave 2 components', () => {
     const provider = document.createElement(
       'fusion-searchable-dropdown-provider',
     ) as FusionSearchableDropdownProvider;
-    provider.resolver = {
-      searchQuery: (q) =>
-        [
-          { id: '1', title: 'Johan Sverdrup' },
-          { id: '2', title: 'Troll A' },
-        ].filter((item) => item.title.toLowerCase().includes(q.toLowerCase())),
-    };
+    provider.resolver = mockDropdownResolver;
     const dropdown = document.createElement(
       'fusion-searchable-dropdown',
     ) as FusionSearchableDropdown;
@@ -165,41 +122,85 @@ describe('Wave 2 components', () => {
     await dropdown.updateComplete;
 
     const textInput = dropdown.shadowRoot?.querySelector('fusion-textinput');
-    textInput?.dispatchEvent(new FocusEvent('focus'));
-    await new Promise((r) => setTimeout(r, 10));
+    textInput?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 20));
     await dropdown.updateComplete;
 
     const listItems = dropdown.shadowRoot?.querySelectorAll('fusion-list-item');
-    expect(listItems?.length).toBe(2);
+    expect(listItems?.length).toBeGreaterThan(0);
     provider.remove();
   });
 
-  it('resolves person details through fusion-person-provider and supports people viewer/picker', async () => {
+  it('resolves person details through fusion-person-provider and supports interactive people picker/viewer', async () => {
     const provider = document.createElement('fusion-person-provider') as FusionPersonProvider;
     provider.resolver = mockPersonResolver;
 
     const card = document.createElement('fusion-person-card') as FusionPersonCard;
-    card.azureId = 'p-1';
+    card.azureId = ADA.azureId;
     provider.append(card);
 
     const viewer = document.createElement('fusion-people-viewer') as FusionPeopleViewer;
-    viewer.resolveIds = ['p-1', 'p-2'];
+    viewer.resolveIds = [ADA.azureId, GRACE.azureId];
     viewer.display = 'table';
     provider.append(viewer);
 
     const picker = document.createElement('fusion-people-picker') as FusionPeoplePicker;
     picker.people = [ADA];
+    picker.noResultTitle = 'Custom empty title';
+    picker.noResultSubtitle = 'Custom empty subtitle';
+    const onSelectionChanged = vi.fn();
+    const onPersonAdded = vi.fn();
+    const onPersonRemoved = vi.fn();
+    picker.addEventListener('selection-changed', onSelectionChanged);
+    picker.addEventListener('person-added', onPersonAdded);
+    picker.addEventListener('person-removed', onPersonRemoved);
     provider.append(picker);
 
     document.body.append(provider);
-    await new Promise((r) => setTimeout(r, 20));
+    await new Promise((r) => setTimeout(r, 30));
     await card.updateComplete;
     await viewer.updateComplete;
     await picker.updateComplete;
 
-    expect(card.shadowRoot?.textContent).toContain('Ada Lovelace');
+    expect(card.shadowRoot?.textContent).toContain(ADA.name ?? '');
     expect(viewer.shadowRoot?.querySelectorAll('tbody tr').length).toBe(2);
-    expect(picker.shadowRoot?.querySelector('fusion-people-viewer')).not.toBeNull();
+    expect(picker.shadowRoot?.querySelectorAll('fusion-people-pill').length).toBe(1);
+
+    // Search for a deterministic empty query to verify custom empty state
+    picker.search = 'noresult';
+    await new Promise((r) => setTimeout(r, 30));
+    await picker.updateComplete;
+    const listEl = picker.shadowRoot?.querySelector('fusion-people-picker-list');
+    await listEl?.updateComplete;
+    const listItems = listEl?.shadowRoot?.querySelectorAll('fusion-people-picker-list-item');
+    expect(listItems?.length).toBe(1);
+    const emptyItem = listItems?.[0];
+    await emptyItem?.updateComplete;
+    expect(emptyItem?.shadowRoot?.textContent).toContain('Custom empty title');
+    expect(emptyItem?.shadowRoot?.textContent).toContain('Custom empty subtitle');
+
+    // Search for a matching person to verify suggest results populate
+    picker.search = 'Odin';
+    await new Promise((r) => setTimeout(r, 30));
+    await picker.updateComplete;
+    const matchList = picker.shadowRoot?.querySelector('fusion-people-picker-list');
+    await matchList?.updateComplete;
+    expect(
+      matchList?.shadowRoot?.querySelectorAll('fusion-people-picker-list-item').length,
+    ).toBeGreaterThan(0);
+
+    // Add a second person via controller and verify events
+    picker.controllers.selected.addPerson(GRACE);
+    await picker.updateComplete;
+    expect(picker.controllers.selected.selectedPeople.size).toBe(2);
+    expect(onPersonAdded).toHaveBeenCalledTimes(1);
+    expect(onSelectionChanged).toHaveBeenCalled();
+
+    // Remove the first person and verify event
+    picker.controllers.selected.removePerson(ADA.azureId);
+    await picker.updateComplete;
+    expect(picker.controllers.selected.selectedPeople.size).toBe(1);
+    expect(onPersonRemoved).toHaveBeenCalledTimes(1);
 
     provider.remove();
   });

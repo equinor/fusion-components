@@ -22,6 +22,7 @@ export type FusionMarkdownMenuItem =
   | 'h2'
   | 'h3'
   | 'paragraph'
+  | 'tx'
   | 'undo'
   | 'redo';
 
@@ -32,10 +33,6 @@ const DEFAULT_MENU_ITEMS: FusionMarkdownMenuItem[] = [
   'em',
   'bullet_list',
   'ordered_list',
-  'blockquote',
-  'code_block',
-  'undo',
-  'redo',
 ];
 
 interface MenuButtonMeta {
@@ -46,7 +43,7 @@ interface MenuButtonMeta {
 
 const MENU_META: Record<FusionMarkdownMenuItem, MenuButtonMeta> = {
   strong: { label: 'Bold', icon: 'format_bold' },
-  em: { label: 'Italic', text: 'I' },
+  em: { label: 'Italic', icon: 'format_italics' },
   bullet_list: { label: 'Bulleted list', icon: 'format_list_bulleted' },
   ordered_list: { label: 'Numbered list', icon: 'format_list_numbered' },
   blockquote: { label: 'Quote', icon: 'format_quote' },
@@ -54,9 +51,22 @@ const MENU_META: Record<FusionMarkdownMenuItem, MenuButtonMeta> = {
   h1: { label: 'Heading 1', text: 'H1' },
   h2: { label: 'Heading 2', text: 'H2' },
   h3: { label: 'Heading 3', text: 'H3' },
-  paragraph: { label: 'Paragraph', icon: 'title' },
+  paragraph: { label: 'Paragraph', text: 'p' },
+  tx: { label: 'Clear formatting', text: 'Tx' },
   undo: { label: 'Undo', icon: 'undo' },
   redo: { label: 'Redo', icon: 'redo' },
+};
+
+const clearAllFormatting: Command = (state, dispatch) => {
+  const { from, to } = state.selection;
+  if (dispatch) {
+    const tr = state.tr.removeMark(from, to);
+    if (schema.nodes.paragraph) {
+      tr.setBlockType(from, to, schema.nodes.paragraph);
+    }
+    dispatch(tr);
+  }
+  return true;
 };
 
 function commandForItem(item: FusionMarkdownMenuItem): Command | null {
@@ -81,6 +91,8 @@ function commandForItem(item: FusionMarkdownMenuItem): Command | null {
       return schema.nodes.heading ? setBlockType(schema.nodes.heading, { level: 3 }) : null;
     case 'paragraph':
       return schema.nodes.paragraph ? setBlockType(schema.nodes.paragraph) : null;
+    case 'tx':
+      return clearAllFormatting;
     case 'undo':
       return undo;
     case 'redo':
@@ -93,102 +105,120 @@ export class FusionMarkdownEditor extends LitElement {
     :host {
       display: block;
       font-family: var(--fusion-font-family, 'Equinor', sans-serif);
-      color: var(--fusion-text-color, #3d3d3d);
+      --editor-color-text: var(--eds-color-text-neutral-subtle, #6f6f6f);
+      --editor-border-color: var(--eds-color-border-neutral-subtle, #dcdcdc);
+      --editor-border-color-active: var(--eds-color-bg-accent-fill-emphasis-default, #007079);
+      --editor-divider-color: var(--eds-color-border-neutral-subtle, #dcdcdc);
+      --editor-button-disabled-color: var(--eds-color-text-disabled, #bebebe);
+      --editor-button-hover-color: var(--eds-color-bg-accent-fill-emphasis-hover, #004f55);
+      --editor-button-hover-background: var(--eds-color-bg-accent-fill-muted-hover, #deedee);
+      --editor-button-active-color: var(--eds-color-text-neutral-strong, #3d3d3d);
+      --editor-button-active-background: var(--eds-color-bg-accent-fill-muted-default, #e6faec);
+      color: var(--editor-color-text);
+      cursor: auto;
+    }
+
+    :host([menu-size='small']) {
+      --content-resize: 0.8;
+    }
+    :host([menu-size='medium']) {
+      --content-resize: 1;
+    }
+    :host([menu-size='large']) {
+      --content-resize: 1.2;
     }
 
     .container {
-      border: 1px solid var(--fusion-border-color, #dcdcdc);
-      border-radius: var(--fusion-radius-sm, 4px);
-      background: var(--fusion-surface-bg, #ffffff);
-      overflow: hidden;
-      transition: border-color 120ms ease, box-shadow 120ms ease;
+      height: 100%;
+      border: 1px solid var(--editor-border-color);
+      border-radius: 4px;
+      padding: 8px;
+      background: var(--eds-color-bg-neutral-surface, #ffffff);
+      box-sizing: border-box;
     }
 
     .container.focused {
-      border-color: var(--fusion-primary-color, #007079);
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--fusion-primary-color, #007079) 18%, transparent);
+      border-color: var(--editor-border-color-active);
     }
 
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.25rem;
-      padding: 0.375rem 0.5rem;
-      background: var(--fusion-surface-subtle, #f7f7f7);
-      border-bottom: 1px solid var(--fusion-border-color, #dcdcdc);
+      background: none;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--editor-divider-color);
+      color: var(--editor-color-text);
     }
 
     .toolbar-btn {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       justify-content: center;
-      min-width: 1.75rem;
-      height: 1.75rem;
-      padding: 0 0.375rem;
-      border: 1px solid transparent;
-      border-radius: var(--fusion-radius-sm, 4px);
-      background: transparent;
-      color: var(--fusion-text-color, #3d3d3d);
-      font: inherit;
-      font-size: 0.8125rem;
-      font-weight: 600;
+      padding: 5px;
+      margin-right: 5px;
+      width: calc(34px * var(--content-resize, 1));
+      background: none;
+      border: none;
+      border-radius: 4px;
+      color: inherit;
       cursor: pointer;
-    }
-
-    :host([menu-size='small']) .toolbar-btn {
-      min-width: 1.5rem;
-      height: 1.5rem;
-      font-size: 0.75rem;
-    }
-
-    :host([menu-size='large']) .toolbar-btn {
-      min-width: 2.125rem;
-      height: 2.125rem;
-      font-size: 0.875rem;
+      font-family: Equinor, sans-serif;
+      font-size: calc(18px * var(--content-resize, 1));
+      font-weight: 600;
+      --fusion-icon-size: calc(18px * var(--content-resize, 1));
     }
 
     .toolbar-btn:hover:not(:disabled) {
-      background: var(--eds_interactive_primary__hover_alt, #deedee);
-      color: var(--fusion-primary-color, #007079);
+      color: var(--editor-button-hover-color);
+      background: var(--editor-button-hover-background);
     }
 
     .toolbar-btn:disabled {
-      opacity: 0.4;
+      color: var(--editor-button-disabled-color);
       cursor: not-allowed;
     }
 
     .editor-host {
-      padding: 0.75rem 0.875rem;
-      min-height: var(--fusion-markdown-editor-min-height, 140px);
+      padding: 0.5rem;
+      min-height: var(--fusion-markdown-editor-min-height, 64px);
+      display: grid;
       cursor: text;
     }
 
     .editor-host .ProseMirror {
+      color: var(--editor-color-text);
+      padding: 0.5rem;
+      white-space: pre-wrap;
       outline: none;
       min-height: inherit;
-      line-height: 1.55;
-      font-size: 0.9375rem;
+      line-height: 1.5;
+      font-size: 16px;
     }
 
     .editor-host .ProseMirror p {
-      margin: 0.4em 0;
+      font-size: 16px;
+      margin: 0.5rem 0;
     }
 
     .editor-host .ProseMirror > :first-child {
       margin-top: 0;
     }
 
+    .editor-host .ProseMirror p:last-child {
+      margin-bottom: 0;
+    }
+
     .editor-host .ProseMirror blockquote {
       margin: 0.5em 0;
       padding-left: 0.875rem;
-      border-left: 3px solid var(--fusion-primary-color, #007079);
-      color: var(--fusion-text-subtle, #565656);
+      border-left: 3px solid var(--editor-border-color-active);
+      color: var(--editor-color-text);
     }
 
     .editor-host .ProseMirror pre {
-      background: #1e2429;
-      color: #f4f6f8;
+      background: #f5f5f5;
+      color: #333;
       padding: 0.625rem 0.75rem;
       border-radius: 4px;
       overflow-x: auto;

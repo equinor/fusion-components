@@ -4,7 +4,13 @@ import { defineFusionIcon } from '../icon/fusion-icon.js';
 
 export const FUSION_ICON_BUTTON_TAG = 'fusion-icon-button';
 
-export type FusionIconButtonColor = 'primary' | 'secondary' | 'neutral' | 'danger';
+export type FusionIconButtonColor =
+  | 'primary'
+  | 'secondary'
+  | 'neutral'
+  | 'success'
+  | 'warning'
+  | 'danger';
 export type FusionIconButtonSize = 'x-small' | 'small' | 'medium' | 'large';
 export type FusionIconButtonTarget = '_self' | '_blank' | '_parent' | '_top';
 
@@ -92,6 +98,22 @@ export class FusionIconButton extends LitElement {
     .control[data-color='secondary']:hover:not(:disabled),
     .control[data-color='neutral']:hover:not(:disabled) {
       background-color: var(--eds-color-bg-neutral-fill-muted-hover);
+    }
+
+    .control[data-color='success'] {
+      color: var(--eds-color-text-success-strong, #4bb748);
+    }
+
+    .control[data-color='success']:hover:not(:disabled) {
+      background-color: var(--eds-color-bg-success-fill-muted-hover, #e6faec);
+    }
+
+    .control[data-color='warning'] {
+      color: var(--eds-color-text-warning-strong, #ad6200);
+    }
+
+    .control[data-color='warning']:hover:not(:disabled) {
+      background-color: var(--eds-color-bg-warning-fill-muted-hover, #ffe7d6);
     }
 
     .control[data-color='danger'] {

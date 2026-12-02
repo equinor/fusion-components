@@ -1,166 +1,180 @@
-import { css, html, LitElement, nothing } from 'lit';
-import { property, state } from 'lit/decorators.js';
+import { type CSSResult, css, html, type TemplateResult, unsafeCSS } from 'lit';
+import { property } from 'lit/decorators.js';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
+import { defineFusionSkeleton } from '../../lib/skeleton/fusion-skeleton.js';
+import { theme } from '../../styles/theme.js';
+import { PersonBaseElement } from './base.js';
 import { defineFusionPersonAvatar } from './fusion-person-avatar.js';
-import { requestPersonResolver } from './fusion-person-provider.js';
-import type { PersonInfo, PersonItemSize, PersonResolver } from './types.js';
+import { personStyle } from './style.css.js';
+import type { PersonInfo, PersonItemSize } from './types.js';
+import { mapResolveToPersonInfo } from './utils.js';
 
 export const FUSION_PERSON_TABLE_CELL_TAG = 'fusion-person-table-cell';
 
+const tableCellStyle: CSSResult = css`
+  :host([size='small']) {
+    --fwc-avatar-size: 2rem;
+    --text-resize: 0.9;
+  }
+  :host {
+    --fwc-avatar-size: 2.5rem;
+    --fwc-person-table-cell-background: initial;
+    --text-resize: 1;
+  }
+  :host([size='large']) {
+    --fwc-avatar-size: 3rem;
+    --text-resize: 1.1;
+  }
+  .person-cell__item {
+    display: flex;
+    justify-content: space-between;
+    column-gap: ${unsafeCSS(theme.spacing.comfortable.medium.getVariable('padding'))};
+    background-color: var(--fwc-person-table-cell-background);
+    border-radius: ${unsafeCSS(theme.spacing.comfortable.small.getVariable('padding'))};
+    transition: box-shadow 0.2s ease;
+  }
+  .person-cell__about {
+    display: flex;
+    column-gap: ${unsafeCSS(theme.spacing.comfortable.small.getVariable('padding'))};
+    align-items: center;
+  }
+  .person-cell__content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .person-cell__content-gap {
+    row-gap: ${unsafeCSS(theme.spacing.comfortable.x_small.getVariable('padding'))};
+  }
+  .person-cell__heading {
+    font-size: calc(${unsafeCSS(theme.typography.heading.h6.getVariable('fontSize'))} * var(--text-resize, 1));
+    line-height: calc(${unsafeCSS(theme.typography.heading.h6.getVariable('lineHeight'))} * var(--text-resize, 1));
+  }
+  .person-cell__sub-heading {
+    font-size: calc(${unsafeCSS(theme.typography.paragraph.caption.getVariable('fontSize'))} * var(--text-resize, 1));
+    line-height: calc(
+      ${unsafeCSS(theme.typography.paragraph.caption.getVariable('lineHeight'))} * var(--text-resize, 1)
+    );
+  }
+  .person-cell__sub-heading-expired {
+    color: ${unsafeCSS(theme.colors.interactive.danger__text.getVariable('color'))};
+  }
+`;
+
 /**
- * Compact table-cell renderer for a person with optional avatar and custom
- * heading/subHeading formatters.
+ * Compact table-cell person presentation with optional avatar and configurable
+ * `heading` / `subHeading` renderers.
  *
  * @element fusion-person-table-cell
  */
-export class FusionPersonTableCell extends LitElement {
-  static override styles = css`
-    :host {
-      display: inline-flex;
-      align-items: center;
-      font-family: inherit;
-      color: var(--eds-color-text-neutral-strong);
-      max-width: 100%;
-    }
+export class FusionPersonTableCell extends PersonBaseElement {
+  static override styles: CSSResult[] = [tableCellStyle, personStyle];
 
-    .cell {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--eds-spacing-horizontal-xs);
-      min-width: 0;
-    }
+  @property({ attribute: false })
+  public heading: <T extends PersonInfo>(person: T) => string | undefined = (person: PersonInfo) =>
+    person.applicationName ?? person.name;
 
-    .text {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .heading {
-      font-size: 0.875rem;
-      font-weight: 500;
-      line-height: 1.25;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    :host([size='small']) .heading {
-      font-size: 0.8125rem;
-    }
-
-    .subheading {
-      font-size: 0.75rem;
-      color: var(--eds-color-text-neutral-subtle);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-  `;
-
-  @property({ type: String, attribute: 'azure-id' })
-  azureId?: string;
-
-  @property({ type: String })
-  upn?: string;
-
-  @property({ type: String, attribute: 'resolve-id' })
-  resolveId?: string;
+  @property({ attribute: false })
+  public subHeading?: <T extends PersonInfo>(person: T) => string | undefined;
 
   @property({ type: String, reflect: true })
   size: PersonItemSize = 'medium';
 
-  @property({ type: Boolean, reflect: true, attribute: 'show-avatar' })
+  @property({
+    type: Boolean,
+    reflect: true,
+    converter: {
+      fromAttribute: (value) => {
+        if (value === null) {
+          return true;
+        }
+        return value.toLowerCase() !== 'false';
+      },
+      toAttribute: (value) => (value ? '' : 'false'),
+    },
+  })
   showAvatar = false;
 
-  @property({ attribute: false })
-  heading: (person: PersonInfo) => string | undefined = (person) => person.name;
-
-  @property({ attribute: false })
-  subHeading?: (person: PersonInfo) => string | undefined;
-
-  @property({ attribute: false })
-  dataSource?: PersonInfo;
-
-  @property({ attribute: false })
-  resolver?: PersonResolver;
-
-  @state()
-  private person?: PersonInfo;
-
-  private providerResolver?: PersonResolver;
-
-  override connectedCallback(): void {
-    super.connectedCallback();
-    requestPersonResolver(this, (resolved) => {
-      this.providerResolver = resolved;
-      void this.loadPerson();
-    });
+  protected renderHeading(details: PersonInfo): TemplateResult {
+    const titleText =
+      this.heading(details) ?? details.name ?? details.applicationName ?? details.azureId;
+    if (!titleText) {
+      return html``;
+    }
+    return html`<div class="person-cell__heading">${unsafeHTML(titleText)}</div>`;
   }
 
-  protected override updated(changed: Map<PropertyKey, unknown>): void {
-    if (
-      changed.has('dataSource') ||
-      changed.has('azureId') ||
-      changed.has('upn') ||
-      changed.has('resolveId') ||
-      changed.has('resolver')
-    ) {
-      void this.loadPerson();
+  private renderSubHeading(details: PersonInfo): TemplateResult {
+    const subTitleText = this.subHeading ? this.subHeading(details) : undefined;
+    if (details.isExpired) {
+      return html`<div class="person-cell__sub-heading person-cell__sub-heading-expired">Account expired</div>`;
     }
+    return html`${subTitleText ? html`<div class="person-cell__sub-heading">${unsafeHTML(subTitleText)}</div>` : null}`;
   }
 
-  private async loadPerson(): Promise<void> {
-    if (this.dataSource) {
-      this.person = this.dataSource;
-      return;
+  protected override render(): TemplateResult {
+    if (!this.tasks) {
+      return this.renderPending(false);
     }
-    const activeResolver = this.resolver ?? this.providerResolver;
-    const id = this.azureId ?? this.resolveId;
-    if (!activeResolver || (!id && !this.upn)) {
-      return;
-    }
-    try {
-      const lookup = id ? { azureId: id, upn: this.upn } : { upn: this.upn as string };
-      if (this.resolveId && activeResolver.resolve) {
-        const res = await activeResolver.resolve({ resolveIds: [this.resolveId] });
-        this.person = res[0]?.account;
-      } else if (activeResolver.getInfo) {
-        this.person = await activeResolver.getInfo(lookup);
-      } else if (activeResolver.getDetails) {
-        this.person = await activeResolver.getDetails(lookup);
-      }
-    } catch {
-      this.person = undefined;
-    }
-  }
 
-  override render() {
-    const person = this.person;
     const avatarSize =
       this.size === 'small' ? 'x-small' : this.size === 'large' ? 'medium' : 'small';
-    const primary = person ? this.heading(person) : (this.upn ?? this.azureId ?? '');
-    const secondary = person && this.subHeading ? this.subHeading(person) : person?.jobTitle;
 
     return html`
-      <div class="cell" part="cell">
+      <div class="person-cell__item">
+        ${this.tasks.resolve.render({
+          complete: (details) => {
+            const firstDetail = details[0];
+            const person = firstDetail ? mapResolveToPersonInfo(firstDetail) : this.dataSource;
+            if (!person) {
+              return this.renderPending(false);
+            }
+            return html`
+              <div class="person-cell__about">
+                ${
+                  this.showAvatar
+                    ? html`<fusion-person-avatar
+                        .dataSource=${person}
+                        size=${avatarSize}
+                        trigger="disabled"
+                      ></fusion-person-avatar>`
+                    : null
+                }
+                <div class="person-cell__content">
+                  ${this.renderHeading(person)} ${this.renderSubHeading(person)}
+                </div>
+              </div>
+            `;
+          },
+          pending: () => this.renderPending(false),
+          error: () => this.renderPending(true),
+        })}
+      </div>
+    `;
+  }
+
+  protected renderPending(error: boolean): TemplateResult {
+    const avatarSize =
+      this.size === 'small' ? 'x-small' : this.size === 'large' ? 'medium' : 'small';
+    return html`
+      <div class="person-cell__about">
         ${
           this.showAvatar
-            ? html`
-                <fusion-person-avatar
-                  size=${avatarSize}
-                  trigger="hover"
-                  .azureId=${this.azureId}
-                  .upn=${this.upn}
-                  .resolveId=${this.resolveId}
-                  .dataSource=${person}
-                  .resolver=${this.resolver ?? this.providerResolver}
-                ></fusion-person-avatar>
-              `
-            : nothing
+            ? html`<fusion-skeleton
+                size=${avatarSize}
+                variant="circle"
+                icon="image"
+                ?inactive=${error}
+              ></fusion-skeleton>`
+            : null
         }
-        <div class="text">
-          <span class="heading">${primary}</span>
-          ${secondary ? html`<span class="subheading">${secondary}</span>` : nothing}
+        <div class="person-cell__content person-cell__content-gap">
+          <fusion-skeleton size="x-small" variant="text" ?inactive=${error}></fusion-skeleton>
+          ${
+            this.subHeading
+              ? html`<fusion-skeleton size="x-small" variant="text" ?inactive=${error}></fusion-skeleton>`
+              : null
+          }
         </div>
       </div>
     `;
@@ -168,6 +182,7 @@ export class FusionPersonTableCell extends LitElement {
 }
 
 export function defineFusionPersonTableCell(): void {
+  defineFusionSkeleton();
   defineFusionPersonAvatar();
   if (typeof customElements !== 'undefined' && !customElements.get(FUSION_PERSON_TABLE_CELL_TAG)) {
     customElements.define(FUSION_PERSON_TABLE_CELL_TAG, FusionPersonTableCell);

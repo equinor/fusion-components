@@ -6,6 +6,7 @@ import {
   type SearchableDropdownResolver,
   type SearchableDropdownResult,
   type SearchableDropdownResultItem,
+  type SearchableDropdownSelectEvent,
 } from '@equinor/fusion-components-web/searchable-dropdown';
 import { createComponent, type EventName } from '@lit/react';
 import * as React from 'react';
@@ -21,9 +22,13 @@ export const SearchableDropdown = /* @__PURE__ */ createComponent({
   elementClass: FusionSearchableDropdown,
   react: React,
   events: {
-    onSelect: 'select' as EventName<CustomEvent<{ selected: SearchableDropdownResultItem[] }>>,
-    onSearch: 'search' as EventName<CustomEvent<{ query: string }>>,
+    onSelect: 'select' as EventName<SearchableDropdownSelectEvent>,
   },
 });
 
-export type { SearchableDropdownResolver, SearchableDropdownResult, SearchableDropdownResultItem };
+export type {
+  SearchableDropdownResolver,
+  SearchableDropdownResult,
+  SearchableDropdownResultItem,
+  SearchableDropdownSelectEvent,
+};

@@ -17,6 +17,7 @@ import {
   type PersonItemSize,
   type PersonResolver,
   type PersonSearchResult,
+  type PersonSelectEvent,
   type PersonSuggestResult,
 } from '@equinor/fusion-components-web/person';
 import { createComponent, type EventName } from '@lit/react';
@@ -57,8 +58,7 @@ export const PersonSelect = /* @__PURE__ */ createComponent({
   elementClass: FusionPersonSelect,
   react: React,
   events: {
-    onSelect: 'select' as EventName<CustomEvent<{ selected: PersonInfo | null }>>,
-    onChange: 'change' as EventName<CustomEvent<{ selected: PersonInfo | null }>>,
+    onSelect: 'select' as EventName<PersonSelectEvent>,
   },
 });
 
@@ -69,5 +69,6 @@ export type {
   PersonItemSize,
   PersonResolver,
   PersonSearchResult,
+  PersonSelectEvent,
   PersonSuggestResult,
 };

@@ -17,9 +17,8 @@ export class FusionMarkdownViewer extends LitElement {
   static override styles = css`
     :host {
       display: block;
-      font-family: var(--fusion-font-family, 'Equinor', sans-serif);
-      color: var(--fusion-text-color, #3d3d3d);
-      font-size: 0.9375rem;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      color: #333;
       line-height: 1.6;
     }
 
@@ -41,117 +40,179 @@ export class FusionMarkdownViewer extends LitElement {
     h4,
     h5,
     h6 {
-      margin: 1.25em 0 0.5em;
+      margin: 1.5rem 0 1rem 0;
       font-weight: 600;
-      line-height: 1.3;
-      color: var(--eds_text__static_icons__default, #3d3d3d);
+      line-height: 1.25;
     }
 
     h1 {
-      font-size: 1.75rem;
+      font-size: 2rem;
+      border-bottom: 1px solid #eaecef;
+      padding-bottom: 0.3rem;
     }
 
     h2 {
-      font-size: 1.375rem;
-      border-bottom: 1px solid var(--fusion-border-color, #dcdcdc);
-      padding-bottom: 0.25rem;
+      font-size: 1.5rem;
+      border-bottom: 1px solid #eaecef;
+      padding-bottom: 0.3rem;
     }
 
     h3 {
-      font-size: 1.125rem;
+      font-size: 1.25rem;
+    }
+
+    h4 {
+      font-size: 1rem;
+    }
+
+    h5 {
+      font-size: 0.875rem;
+    }
+
+    h6 {
+      font-size: 0.85rem;
+      color: #6a737d;
     }
 
     p {
-      margin: 0.625em 0;
+      margin: 1rem 0;
     }
 
     a {
-      color: var(--fusion-primary-color, #007079);
+      color: #0366d6;
+      text-decoration: none;
+    }
+
+    a:hover {
       text-decoration: underline;
     }
 
     blockquote {
-      margin: 0.75em 0;
-      padding: 0.5rem 1rem;
-      border-left: 3px solid var(--fusion-primary-color, #007079);
-      background: var(--fusion-surface-subtle, #f7f7f7);
-      color: var(--fusion-text-subtle, #565656);
+      margin: 1rem 0;
+      padding: 0 1rem;
+      color: #6a737d;
+      border-left: 0.25rem solid #dfe2e5;
+    }
+
+    hr {
+      height: 0.25rem;
+      margin: 2rem 0;
+      background-color: #e1e4e8;
+      border: 0;
     }
 
     ul,
     ol {
-      margin: 0.625em 0;
-      padding-left: 1.5rem;
+      margin: 1rem 0;
+      padding-left: 2rem;
+    }
+
+    li {
+      margin: 0.25rem 0;
     }
 
     code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.875em;
-      background: var(--fusion-surface-subtle, #f7f7f7);
-      border-radius: 3px;
-      padding: 0.125em 0.35em;
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+      font-size: 0.875rem;
+      line-height: 1.4;
+    }
+
+    :not(pre) > code {
+      background-color: #f5f5f5;
+      padding: 0.125rem 0.25rem;
+      border-radius: 0.125rem;
+      font-size: 0.9em;
     }
 
     pre {
-      margin: 0.75em 0;
-      padding: 0.875rem 1rem;
-      border-radius: var(--fusion-radius-sm, 4px);
-      background: #1e2429;
-      color: #f4f6f8;
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: 0.25rem;
+      background-color: #f5f5f5;
       overflow-x: auto;
     }
 
     pre code {
-      background: transparent;
+      background: none;
       padding: 0;
-      color: inherit;
-      font-size: 0.85rem;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      margin: 0.75em 0;
+      border-spacing: 0;
+      margin: 1rem 0;
       font-size: 0.875rem;
+      line-height: 1.4;
     }
 
     th,
     td {
-      border: 1px solid var(--fusion-border-color, #dcdcdc);
+      border: 1px solid #e1e5e9;
       padding: 0.5rem 0.75rem;
       text-align: left;
+      vertical-align: top;
     }
 
     th {
-      background: var(--fusion-surface-subtle, #f7f7f7);
+      background-color: #f8f9fa;
       font-weight: 600;
+      color: #495057;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f8f9fa;
+    }
+
+    tr:hover {
+      background-color: #e9ecef;
     }
 
     .token.comment,
     .token.prolog,
     .token.doctype,
     .token.cdata {
-      color: #8b949e;
+      color: #708090;
     }
 
-    .token.keyword,
-    .token.operator {
-      color: #79c0ff;
+    .token.punctuation {
+      color: #999;
     }
 
+    .token.property,
+    .token.tag,
+    .token.boolean,
+    .token.number,
+    .token.constant,
+    .token.symbol,
+    .token.deleted {
+      color: #905;
+    }
+
+    .token.selector,
+    .token.attr-name,
     .token.string,
-    .token.attr-value {
-      color: #a5d6ff;
+    .token.char,
+    .token.builtin,
+    .token.inserted {
+      color: #690;
+    }
+
+    .token.operator,
+    .token.entity,
+    .token.url {
+      color: #9a6e3a;
+    }
+
+    .token.atrule,
+    .token.attr-value,
+    .token.keyword {
+      color: #07a;
     }
 
     .token.function,
     .token.class-name {
-      color: #d2a8ff;
-    }
-
-    .token.number,
-    .token.boolean {
-      color: #ffa657;
+      color: #dd4a68;
     }
   `;
 

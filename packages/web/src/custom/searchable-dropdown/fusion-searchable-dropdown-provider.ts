@@ -1,13 +1,14 @@
-import { html, LitElement } from 'lit';
-import { property } from 'lit/decorators.js';
-import type { SearchableDropdownResolver } from './types.js';
+import { html, LitElement, type TemplateResult } from 'lit';
+import {
+  SEARCHABLE_DROPDOWN_CONNECT_EVENT,
+  type SearchableDropdownConnectDetail,
+  type SearchableDropdownConnectEvent,
+  type SearchableDropdownResolver,
+} from './types.js';
 
 export const FUSION_SEARCHABLE_DROPDOWN_PROVIDER_TAG = 'fusion-searchable-dropdown-provider';
-export const SEARCHABLE_DROPDOWN_CONNECT_EVENT = 'fusion-searchable-dropdown-connect';
 
-export interface SearchableDropdownConnectDetail {
-  callback: (resolver: SearchableDropdownResolver) => void;
-}
+export { SEARCHABLE_DROPDOWN_CONNECT_EVENT, type SearchableDropdownConnectDetail };
 
 /**
  * Context provider element supplying a `SearchableDropdownResolver` to descendant
@@ -16,23 +17,54 @@ export interface SearchableDropdownConnectDetail {
  * @element fusion-searchable-dropdown-provider
  */
 export class FusionSearchableDropdownProvider extends LitElement {
-  @property({ attribute: false })
-  resolver?: SearchableDropdownResolver;
+  #resolver?: SearchableDropdownResolver;
+  #resolvers = new Set<SearchableDropdownConnectDetail['updateResolver']>();
+
+  public get resolver(): SearchableDropdownResolver | undefined {
+    return this.#resolver;
+  }
+
+  public set resolver(resolver: SearchableDropdownResolver | undefined) {
+    this.#resolver = resolver;
+    this.connectResolver(resolver);
+  }
 
   constructor() {
     super();
     this.addEventListener(SEARCHABLE_DROPDOWN_CONNECT_EVENT, this.handleConnect as EventListener);
   }
 
-  private readonly handleConnect = (event: CustomEvent<SearchableDropdownConnectDetail>): void => {
-    if (!this.resolver) {
-      return;
-    }
-    event.stopPropagation();
-    event.detail.callback(this.resolver);
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.addEventListener(SEARCHABLE_DROPDOWN_CONNECT_EVENT, this.handleConnect as EventListener);
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.removeEventListener(
+      SEARCHABLE_DROPDOWN_CONNECT_EVENT,
+      this.handleConnect as EventListener,
+    );
+  }
+
+  private readonly handleConnect = (e: SearchableDropdownConnectEvent): void => {
+    e.stopPropagation();
+    const { updateResolver, disconnectedCallback } = e.detail;
+    this.#resolvers.add(updateResolver);
+    disconnectedCallback(() => {
+      this.#resolvers.delete(updateResolver);
+    });
+    updateResolver(this.#resolver);
   };
 
-  override render() {
+  public connectResolver(resolver?: SearchableDropdownResolver): void {
+    this.#resolver = resolver;
+    for (const update of this.#resolvers) {
+      update(resolver);
+    }
+  }
+
+  protected override render(): TemplateResult {
     return html`<slot></slot>`;
   }
 }

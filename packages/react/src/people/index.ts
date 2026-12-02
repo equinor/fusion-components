@@ -5,6 +5,10 @@ import {
   FusionPeopleViewer,
   type PeopleDisplayMode,
   type PeopleTableColumn,
+  type PersonAddedEvent,
+  type PersonRemovedEvent,
+  type SelectionChangedEvent,
+  type TableColumns,
 } from '@equinor/fusion-components-web/people';
 import { createComponent, type EventName } from '@lit/react';
 import * as React from 'react';
@@ -14,9 +18,9 @@ export const PeopleViewer = /* @__PURE__ */ createComponent({
   elementClass: FusionPeopleViewer,
   react: React,
   events: {
-    onPersonClick: 'person-click' as EventName<CustomEvent<{ person: unknown }>>,
-    onPersonRemove: 'person-remove' as EventName<CustomEvent<{ person: unknown }>>,
-    onSelectionChanged: 'selection-changed' as EventName<CustomEvent<{ people: unknown[] }>>,
+    onSelectionChanged: 'selection-changed' as EventName<SelectionChangedEvent>,
+    onPersonAdded: 'person-added' as EventName<PersonAddedEvent>,
+    onPersonRemoved: 'person-removed' as EventName<PersonRemovedEvent>,
   },
 });
 
@@ -25,10 +29,17 @@ export const PeoplePicker = /* @__PURE__ */ createComponent({
   elementClass: FusionPeoplePicker,
   react: React,
   events: {
-    onSelectionChanged: 'selection-changed' as EventName<CustomEvent<{ people: unknown[] }>>,
-    onPersonAdded: 'person-added' as EventName<CustomEvent<{ person: unknown }>>,
-    onPersonRemoved: 'person-removed' as EventName<CustomEvent<{ person: unknown }>>,
+    onSelectionChanged: 'selection-changed' as EventName<SelectionChangedEvent>,
+    onPersonAdded: 'person-added' as EventName<PersonAddedEvent>,
+    onPersonRemoved: 'person-removed' as EventName<PersonRemovedEvent>,
   },
 });
 
-export type { PeopleDisplayMode, PeopleTableColumn };
+export type {
+  PeopleDisplayMode,
+  PeopleTableColumn,
+  PersonAddedEvent,
+  PersonRemovedEvent,
+  SelectionChangedEvent,
+  TableColumns,
+};

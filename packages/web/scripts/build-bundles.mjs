@@ -52,6 +52,8 @@ const entryPoints = {
   ...Object.fromEntries(
     CUSTOM_COMPONENTS.map((name) => [name, resolve(rootDir, `dist/custom/${name}/index.js`)]),
   ),
+  'person-mock': resolve(rootDir, 'dist/custom/person/mock.js'),
+  'searchable-dropdown-mock': resolve(rootDir, 'dist/custom/searchable-dropdown/mock.js'),
 };
 
 await build({

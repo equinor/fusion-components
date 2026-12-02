@@ -1,83 +1,87 @@
-import { css, html, LitElement, nothing } from 'lit';
-import { property, state } from 'lit/decorators.js';
+import { type CSSResult, css, html, type TemplateResult, unsafeCSS } from 'lit';
+import { property } from 'lit/decorators.js';
+import { defineFusionSkeleton } from '../../lib/skeleton/fusion-skeleton.js';
+import { defineFusionSkeletonWrapper } from '../../lib/skeleton/fusion-skeleton-wrapper.js';
+import { theme } from '../../styles/theme.js';
+import { PersonBaseElement } from './base.js';
 import { defineFusionPersonAvatar } from './fusion-person-avatar.js';
-import { requestPersonResolver } from './fusion-person-provider.js';
-import type { PersonInfo, PersonItemSize, PersonResolver } from './types.js';
+import { personStyle } from './style.css.js';
+import type { PersonInfo, PersonItemSize } from './types.js';
+import { mapResolveToPersonInfo } from './utils.js';
 
 export const FUSION_PERSON_LIST_ITEM_TAG = 'fusion-person-list-item';
 
+const listItemStyle: CSSResult = css`
+  :host {
+    --fwc-avatar-size: 2.5rem;
+    --fwc-person-list-item-background: initial;
+  }
+  :host([size='small']) {
+    --fwc-avatar-size: 2rem;
+  }
+  :host([size='large']) {
+    --fwc-avatar-size: 3.5rem;
+  }
+  .person-list__avatar {
+    display: flex;
+  }
+  .person-list__item {
+    display: flex;
+    justify-content: space-between;
+    column-gap: ${unsafeCSS(theme.spacing.comfortable.medium.getVariable('padding'))};
+    background-color: var(--fwc-person-list-item-background);
+    border: 1px solid;
+    border-color: ${unsafeCSS(theme.colors.ui.background__medium.getVariable('color'))};
+    padding: calc(
+        ${unsafeCSS(theme.spacing.comfortable.medium_small.getVariable('padding'))} * var(--content-resize, 1)
+      )
+      calc(${unsafeCSS(theme.spacing.comfortable.medium.getVariable('padding'))} * var(--content-resize, 1));
+    border-radius: ${unsafeCSS(theme.spacing.comfortable.small.getVariable('padding'))};
+    transition: box-shadow 0.2s ease;
+  }
+  .person-list__item.person-list__item-clickable:hover {
+    box-shadow: ${unsafeCSS(theme.elevation.raised.getVariable('shadow'))};
+    background-color: ${unsafeCSS(theme.colors.ui.background__light.getVariable('color'))};
+  }
+  .person-list__item-clickable {
+    cursor: pointer;
+  }
+  .person-list__about {
+    display: flex;
+    align-items: center;
+    column-gap: ${unsafeCSS(theme.spacing.comfortable.medium.getVariable('padding'))};
+  }
+  .person-list__content {
+    display: flex;
+    flex-direction: column;
+  }
+  .person-list__heading {
+    font-size: calc(${unsafeCSS(theme.typography.heading.h6.getVariable('fontSize'))} * var(--content-resize, 1));
+    line-height: calc(${unsafeCSS(theme.typography.heading.h6.getVariable('lineHeight'))} * var(--content-resize, 1));
+  }
+  .person-list__sub-heading {
+    font-size: calc(
+      ${unsafeCSS(theme.typography.paragraph.caption.getVariable('fontSize'))} * var(--content-resize, 1)
+    );
+  }
+  .person-list__sub-heading-expired {
+    color: ${unsafeCSS(theme.colors.interactive.danger__text.getVariable('color'))};
+  }
+  .person-list__toolbar {
+    display: flex;
+    align-items: center;
+    gap: ${unsafeCSS(theme.spacing.comfortable.x_small.getVariable('padding'))};
+  }
+`;
+
 /**
- * Compact person row combining `<fusion-person-avatar>`, display name, job
- * title/department, and optional trailing action slot.
+ * Element for displaying a person list item row with avatar, name, department,
+ * and optional trailing toolbar slot.
  *
  * @element fusion-person-list-item
- * @slot - Trailing action content (e.g., buttons or chips).
  */
-export class FusionPersonListItem extends LitElement {
-  static override styles = css`
-    :host {
-      display: block;
-      font-family: inherit;
-      color: var(--eds-color-text-neutral-strong);
-    }
-
-    .row {
-      display: flex;
-      align-items: center;
-      gap: var(--eds-spacing-horizontal-sm);
-      padding: var(--eds-spacing-vertical-xs) var(--eds-spacing-horizontal-sm);
-      border-radius: var(--eds-spacing-border-radius-rounded);
-      transition: background-color 120ms ease;
-    }
-
-    :host([clickable]) .row {
-      cursor: pointer;
-    }
-
-    :host([clickable]) .row:hover {
-      background-color: var(--eds-color-bg-neutral-fill-muted-hover);
-    }
-
-    .info {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-
-    .name {
-      font-size: 0.875rem;
-      font-weight: 500;
-      line-height: 1.3;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .sub {
-      font-size: 0.75rem;
-      color: var(--eds-color-text-neutral-subtle);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .actions {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--eds-spacing-horizontal-2xs);
-      flex: 0 0 auto;
-    }
-  `;
-
-  @property({ type: String, attribute: 'azure-id' })
-  azureId?: string;
-
-  @property({ type: String })
-  upn?: string;
-
-  @property({ type: String, attribute: 'resolve-id' })
-  resolveId?: string;
+export class FusionPersonListItem extends PersonBaseElement {
+  static override styles: CSSResult[] = [listItemStyle, personStyle];
 
   @property({ type: String, reflect: true })
   size: PersonItemSize = 'medium';
@@ -85,87 +89,83 @@ export class FusionPersonListItem extends LitElement {
   @property({ type: Boolean, reflect: true })
   clickable = false;
 
-  @property({ attribute: false })
-  dataSource?: PersonInfo;
-
-  @property({ attribute: false })
-  resolver?: PersonResolver;
-
-  @state()
-  private person?: PersonInfo;
-
-  private providerResolver?: PersonResolver;
-
-  override connectedCallback(): void {
-    super.connectedCallback();
-    requestPersonResolver(this, (resolved) => {
-      this.providerResolver = resolved;
-      void this.loadPerson();
-    });
+  protected renderTitle(details: PersonInfo): TemplateResult {
+    return html`${details.name ? html`<header class="person-list__heading">${details.name}</header>` : null}`;
   }
 
-  protected override updated(changed: Map<PropertyKey, unknown>): void {
-    if (
-      changed.has('dataSource') ||
-      changed.has('azureId') ||
-      changed.has('upn') ||
-      changed.has('resolveId') ||
-      changed.has('resolver')
-    ) {
-      void this.loadPerson();
+  private renderDepartment(details: PersonInfo): TemplateResult {
+    if (details.isExpired) {
+      return html`<div class="person-list__sub-heading person-list__sub-heading-expired">Account expired</div>`;
     }
-  }
-
-  private async loadPerson(): Promise<void> {
-    if (this.dataSource) {
-      this.person = this.dataSource;
-      return;
-    }
-    const activeResolver = this.resolver ?? this.providerResolver;
-    const id = this.azureId ?? this.resolveId;
-    if (!activeResolver || (!id && !this.upn)) {
-      return;
-    }
-    try {
-      const lookup = id ? { azureId: id, upn: this.upn } : { upn: this.upn as string };
-      if (this.resolveId && activeResolver.resolve) {
-        const res = await activeResolver.resolve({ resolveIds: [this.resolveId] });
-        this.person = res[0]?.account;
-      } else if (activeResolver.getInfo) {
-        this.person = await activeResolver.getInfo(lookup);
-      } else if (activeResolver.getDetails) {
-        this.person = await activeResolver.getDetails(lookup);
-      }
-    } catch {
-      this.person = undefined;
-    }
-  }
-
-  override render() {
-    const avatarSize = this.size === 'small' ? 'small' : this.size === 'large' ? 'large' : 'medium';
-    const subline = [this.person?.jobTitle, this.person?.department].filter(Boolean).join(' · ');
     return html`
-      <div class="row" part="row">
-        <fusion-person-avatar
-          size=${avatarSize}
-          trigger="none"
-          .azureId=${this.azureId}
-          .upn=${this.upn}
-          .resolveId=${this.resolveId}
-          .dataSource=${this.person}
-          .resolver=${this.resolver ?? this.providerResolver}
-        ></fusion-person-avatar>
-        <div class="info">
-          <span class="name">${this.person?.name ?? this.upn ?? this.azureId ?? 'Unknown person'}</span>
-          ${subline ? html`<span class="sub">${subline}</span>` : nothing}
+      <div class="person-list__sub-heading">
+        ${details.department ?? details.applicationId ?? details.azureId ?? html`&nbsp;`}
+      </div>
+    `;
+  }
+
+  protected override render(): TemplateResult {
+    if (!this.tasks) {
+      return this.renderPending();
+    }
+    return html`
+      <div class="person-list__item ${this.clickable ? 'person-list__item-clickable' : ''}">
+        ${this.tasks.resolve.render({
+          complete: (details) => {
+            const firstDetail = details[0];
+            const person = firstDetail ? mapResolveToPersonInfo(firstDetail) : this.dataSource;
+            if (!person) {
+              return this.renderPending();
+            }
+            return html`
+              <div class="person-list__about">
+                <div class="person-list__avatar">
+                  <fusion-person-avatar .dataSource=${person} size="small"></fusion-person-avatar>
+                </div>
+                <div class="person-list__content">
+                  ${this.renderTitle(person)} ${this.renderDepartment(person)}
+                </div>
+              </div>
+              <slot class="person-list__toolbar"></slot>
+            `;
+          },
+          pending: () => this.renderPending(),
+          error: () =>
+            html`<fusion-skeleton size="medium" variant="text" inactive></fusion-skeleton>`,
+        })}
+      </div>
+    `;
+  }
+
+  protected renderPending(): TemplateResult {
+    const iconSize = this.size === 'small' ? 'x-small' : 'small';
+    return html`
+      <div class="person-list__about">
+        <div class="person-list__avatar">
+          <fusion-skeleton
+            class="person-list__avatar"
+            size=${iconSize}
+            variant="circle"
+            icon="image"
+          ></fusion-skeleton>
         </div>
-        <div class="actions"><slot></slot></div>
+        <div class="person-list__content">
+          <fusion-skeleton-wrapper direction="vertical">
+            <fusion-skeleton size="small" variant="text"></fusion-skeleton>
+            <fusion-skeleton size="small" variant="text"></fusion-skeleton>
+          </fusion-skeleton-wrapper>
+        </div>
+      </div>
+      <div class="person-list__toolbar">
+        <fusion-skeleton size="small" variant="circle"></fusion-skeleton>
       </div>
     `;
   }
 }
 
 export function defineFusionPersonListItem(): void {
+  defineFusionSkeleton();
+  defineFusionSkeletonWrapper();
   defineFusionPersonAvatar();
   if (typeof customElements !== 'undefined' && !customElements.get(FUSION_PERSON_LIST_ITEM_TAG)) {
     customElements.define(FUSION_PERSON_LIST_ITEM_TAG, FusionPersonListItem);

@@ -155,6 +155,9 @@ export class FusionListItem extends LitElement {
   @property({ type: Boolean, reflect: true, attribute: 'has-meta' })
   hasMeta = false;
 
+  @property({ attribute: false })
+  dataSource?: unknown;
+
   get text(): string {
     return (this.textContent ?? '').trim();
   }

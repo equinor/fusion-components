@@ -76,7 +76,6 @@ export {
   type PersonItemSize,
   type PersonManager,
   type PersonPosition,
-  type PersonResolveItem,
   type PersonResolveResult,
   type PersonResolver,
   type PersonResolverArgs,

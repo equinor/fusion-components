@@ -1,5 +1,6 @@
-import { css, html, LitElement } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
+import { defineFusionIcon } from '../icon/fusion-icon.js';
 
 export const FUSION_SKELETON_TAG = 'fusion-skeleton';
 
@@ -24,11 +25,14 @@ export class FusionSkeleton extends LitElement {
     }
 
     .skeleton {
-      display: block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       background-color: var(--eds-color-bg-neutral-fill-muted-default);
       border-radius: var(--eds-spacing-border-radius-rounded);
       overflow: hidden;
       position: relative;
+      color: var(--eds-color-text-neutral-subtle);
     }
 
     .skeleton[data-variant='text'] {
@@ -145,7 +149,13 @@ export class FusionSkeleton extends LitElement {
   @property({ type: Boolean, reflect: true })
   inactive = false;
 
+  @property({ type: String })
+  icon?: string;
+
   override render() {
+    if (this.icon) {
+      defineFusionIcon();
+    }
     return html`
       <span
         class="skeleton"
@@ -156,7 +166,9 @@ export class FusionSkeleton extends LitElement {
         data-size=${this.size}
         data-variant=${this.variant}
         data-inactive=${String(this.inactive)}
-      ></span>
+      >
+        ${this.icon ? html`<fusion-icon icon=${this.icon}></fusion-icon>` : nothing}
+      </span>
     `;
   }
 }

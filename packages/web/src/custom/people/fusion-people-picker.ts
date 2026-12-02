@@ -1,361 +1,339 @@
-import { css, html, LitElement, nothing } from 'lit';
-import { property, state } from 'lit/decorators.js';
-import { defineFusionCheckbox } from '../../lib/checkbox/fusion-checkbox.js';
-import { defineFusionChip } from '../../lib/chip/fusion-chip.js';
 import {
-  defineFusionTextInput,
-  type FusionTextInput,
-} from '../../lib/textinput/fusion-textinput.js';
-import { defineFusionPersonListItem } from '../person/fusion-person-list-item.js';
-import { requestPersonResolver } from '../person/fusion-person-provider.js';
-import type { PersonInfo, PersonResolver } from '../person/types.js';
-import { defineFusionPeopleViewer } from './fusion-people-viewer.js';
+  type CSSResult,
+  css,
+  html,
+  type ReactiveController,
+  type TemplateResult,
+  unsafeCSS,
+} from 'lit';
+import { property, query, state } from 'lit/decorators.js';
+import { repeat } from 'lit/directives/repeat.js';
+import { defineFusionDotsProgress } from '../../lib/progress-indicator/fusion-dots-progress.js';
+import { theme } from '../../styles/theme.js';
+import { PersonSuggestTask } from '../person/tasks.js';
+import type { PersonSuggestResults } from '../person/types.js';
+import { ClickOutsideController } from './click-outside-controller.js';
+import { PeopleBaseElement, peopleBaseStyle } from './fusion-people-base.js';
 import {
-  DEFAULT_PEOPLE_TABLE_COLUMNS,
-  type PeopleDisplayMode,
-  type PeopleSelectionEventDetail,
-  type PeopleTableColumn,
-} from './types.js';
+  defineFusionPeoplePickerList,
+  type FusionPeoplePickerList,
+} from './fusion-people-picker-list.js';
+import {
+  defineFusionPeoplePickerSearch,
+  type FusionPeoplePickerSearch,
+} from './fusion-people-picker-search.js';
+import { defineFusionPeoplePill } from './fusion-people-pill.js';
+import type { PickerElementProps } from './types.js';
+import { booleanishConverter, mapToPersonInfo } from './utils.js';
 
 export const FUSION_PEOPLE_PICKER_TAG = 'fusion-people-picker';
 
+class PickerNavigateController implements ReactiveController {
+  #host: FusionPeoplePicker;
+
+  constructor(host: FusionPeoplePicker) {
+    this.#host = host;
+    this.#host.addController(this);
+    this.handleKeyDownSearchInput = this.handleKeyDownSearchInput.bind(this);
+    this.handleNavigateToSearch = this.handleNavigateToSearch.bind(this);
+  }
+
+  hostConnected(): void {
+    this.#host.addEventListener('navigate-to-search', this.handleNavigateToSearch as EventListener);
+  }
+
+  hostDisconnected(): void {
+    this.#host.removeEventListener(
+      'navigate-to-search',
+      this.handleNavigateToSearch as EventListener,
+    );
+    this.#host.removeController(this);
+  }
+
+  private handleNavigateToSearch(event: CustomEvent<void>): void {
+    event.stopPropagation();
+    this.#host.searchElement?.focus();
+  }
+
+  handleKeyDownSearchInput(event: KeyboardEvent): void {
+    const { controllers, tasks, listElement, display, search } = this.#host;
+    if (event.key === 'Enter') {
+      const { value: people } = tasks.suggest?.value ?? {};
+      if (!people?.length) {
+        return;
+      }
+
+      const firstPerson = people[0];
+      if (!firstPerson || firstPerson.azureUniqueId === 'no-results-found') {
+        return;
+      }
+      if (controllers.selected.selectedPeople.has(firstPerson.azureUniqueId)) {
+        controllers.selected.removePerson(firstPerson.azureUniqueId);
+      } else {
+        controllers.selected.addPerson(mapToPersonInfo(firstPerson));
+      }
+    }
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      listElement?.controllers.navigate.focusItemAtIndex(0);
+    }
+
+    if (event.key === 'Backspace' && display === 'list' && !search) {
+      const { selectedPeople } = controllers.selected;
+      if (selectedPeople.size > 0) {
+        const lastId = [...selectedPeople.keys()][selectedPeople.size - 1];
+        if (lastId) {
+          controllers.selected.removePerson(lastId);
+        }
+      }
+    }
+
+    if (event.key === 'Escape') {
+      this.#host.clearSearch();
+    }
+  }
+}
+
+export const pickerStyle: CSSResult = css`
+  #person-picker {
+    position: relative;
+    background: white;
+    width: 100%;
+    padding: 2px;
+    border: none;
+    box-sizing: border-box;
+    box-shadow: inset 0px -1px 0px 0px ${unsafeCSS(theme.colors.text.static_icons__tertiary.getVariable('color'))};
+    outline: none;
+  }
+
+  #person-picker.list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fwc-spacing-medium, 0.5rem);
+  }
+
+  #person-picker:focus-within {
+    box-shadow: none;
+    outline: 2px solid ${unsafeCSS(theme.colors.interactive.primary__resting.getVariable('color'))};
+  }
+
+  #picker {
+    display: flex;
+    width: 100%;
+    flex-flow: row wrap;
+    gap: 0.5rem;
+  }
+
+  #search-results {
+    width: 100%;
+  }
+
+  #person-picker.list #search-results {
+    position: absolute;
+    top: 105%;
+    left: 0;
+    z-index: 1000;
+  }
+
+  #search-results > p {
+    margin: 0.25rem 0;
+    font-size: ${unsafeCSS(theme.typography.paragraph.meta.getVariable('fontSize'))};
+    font-style: italic;
+  }
+
+  #search-results > p.error {
+    color: ${unsafeCSS(theme.colors.interactive.danger__text.getVariable('color'))};
+  }
+`;
+
 /**
- * Interactive single- or multi-person picker backed by `PersonResolver`, with
- * optional list/table preview of selected people.
+ * Interactive single- or multi-person picker backed by `PersonSuggestTask` &
+ * `PersonResolveTask`, with pill/list/table display modes and keyboard navigation.
  *
  * @element fusion-people-picker
- * @fires selection-changed - Dispatched with `{ people: PersonInfo[] }` when selection updates.
+ * @fires selection-changed - Dispatched with `PersonInfo[]` when selection updates.
+ * @fires person-added - Dispatched with `PersonInfo` when a person is added.
+ * @fires person-removed - Dispatched with `PersonInfo` when a person is removed.
  */
-export class FusionPeoplePicker extends LitElement {
-  static override styles = css`
-    :host {
-      display: flex;
-      flex-direction: column;
-      gap: var(--eds-spacing-vertical-sm);
-      font-family: inherit;
-      color: var(--eds-color-text-neutral-strong);
-      width: 100%;
-    }
+export class FusionPeoplePicker extends PeopleBaseElement implements PickerElementProps {
+  static override styles: CSSResult[] = [peopleBaseStyle, pickerStyle];
 
-    .search-box {
-      position: relative;
-    }
+  private _timeoutId: ReturnType<typeof setTimeout> | null = null;
 
-    .results {
-      position: absolute;
-      top: calc(100% + 4px);
-      left: 0;
-      right: 0;
-      z-index: var(--fusion-dropdown-z-index, 1000);
-      max-height: 18rem;
-      overflow-y: auto;
-      border-radius: var(--eds-spacing-border-radius-rounded);
-      border: 1px solid var(--eds-color-border-neutral-subtle);
-      background-color: var(--eds-color-bg-neutral-surface);
-      box-shadow: var(--eds-elevation-high);
-      padding: var(--eds-spacing-vertical-2xs);
-    }
-
-    .result-row {
-      display: flex;
-      align-items: center;
-      gap: var(--eds-spacing-horizontal-xs);
-      padding-inline: var(--eds-spacing-horizontal-2xs);
-      border-radius: var(--eds-spacing-border-radius-rounded);
-      cursor: pointer;
-    }
-
-    .result-row:hover {
-      background-color: var(--eds-color-bg-neutral-fill-muted-hover);
-    }
-
-    .result-row fusion-person-list-item {
-      flex: 1 1 auto;
-    }
-
-    .empty {
-      padding: var(--eds-spacing-vertical-md);
-      text-align: center;
-    }
-
-    .empty-title {
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: var(--eds-color-text-neutral-strong);
-    }
-
-    .empty-subtitle {
-      font-size: 0.75rem;
-      color: var(--eds-color-text-neutral-subtle);
-      margin-top: 2px;
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--eds-spacing-horizontal-xs);
-    }
-  `;
+  constructor() {
+    super();
+    this.tasks.suggest = new PersonSuggestTask(this);
+    this.controllers.navigate = new PickerNavigateController(this);
+    this.controllers.clickOutside = new ClickOutsideController(this);
+  }
 
   @property({ type: String })
-  placeholder = 'Search for people...';
+  placeholder = 'Search for...';
 
-  @property({ type: Boolean, reflect: true })
-  multiple = true;
-
-  @property({ type: Boolean, reflect: true, attribute: 'show-selected-people' })
+  @property({ type: Boolean, converter: booleanishConverter })
   showSelectedPeople = true;
 
-  @property({ type: String, reflect: true })
-  display: PeopleDisplayMode = 'list';
+  @property({ type: Boolean, converter: booleanishConverter })
+  override systemAccounts = false;
 
-  @property({ type: Boolean, reflect: true, attribute: 'display-toggle' })
-  displayToggle = false;
+  @property({ type: String })
+  noResultTitle = '';
 
-  @property({ type: Boolean, attribute: 'system-accounts' })
-  systemAccounts = false;
-
-  @property({ type: String, attribute: 'no-result-title' })
-  noResultTitle = 'No people found';
-
-  @property({ type: String, attribute: 'no-result-subtitle' })
-  noResultSubtitle = 'Try refining your search query';
-
-  @property({ attribute: false })
-  people: PersonInfo[] = [];
-
-  @property({ attribute: 'resolve-ids' })
-  resolveIds: string[] | string = [];
-
-  @property({ attribute: false })
-  tableColumns: PeopleTableColumn[] = DEFAULT_PEOPLE_TABLE_COLUMNS;
-
-  @property({ attribute: false })
-  resolver?: PersonResolver;
+  @property({ type: String })
+  noResultSubtitle = '';
 
   @state()
-  private searchText = '';
+  search = '';
 
-  @state()
-  private open = false;
+  @query('fusion-people-picker-search')
+  searchElement?: FusionPeoplePickerSearch;
 
-  @state()
-  private loading = false;
-
-  @state()
-  private suggestions: PersonInfo[] = [];
-
-  @state()
-  private selectedPeople: PersonInfo[] = [];
-
-  private providerResolver?: PersonResolver;
-
-  private get activeResolver(): PersonResolver | undefined {
-    return this.resolver ?? this.providerResolver;
-  }
+  @query('fusion-people-picker-list')
+  listElement?: FusionPeoplePickerList;
 
   override connectedCallback(): void {
     super.connectedCallback();
-    document.addEventListener('pointerdown', this.handleOutsideClick);
-    requestPersonResolver(this, (resolved) => {
-      this.providerResolver = resolved;
-      void this.syncInitialPeople();
-    });
+    defineFusionDotsProgress();
+    defineFusionPeoplePickerList();
+    defineFusionPeoplePill();
+    defineFusionPeoplePickerSearch();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    document.removeEventListener('pointerdown', this.handleOutsideClick);
-  }
-
-  protected override updated(changed: Map<PropertyKey, unknown>): void {
-    if (changed.has('people') || changed.has('resolveIds') || changed.has('resolver')) {
-      void this.syncInitialPeople();
+    if (this._timeoutId) {
+      clearTimeout(this._timeoutId);
+      this._timeoutId = null;
     }
   }
 
-  private async syncInitialPeople(): Promise<void> {
-    if (this.people.length > 0) {
-      this.selectedPeople = [...this.people];
-      return;
+  handleInput(event: InputEvent): void {
+    if (this._timeoutId) {
+      clearTimeout(this._timeoutId);
     }
-    const ids = Array.isArray(this.resolveIds)
-      ? this.resolveIds
-      : typeof this.resolveIds === 'string' && this.resolveIds.trim()
-        ? this.resolveIds
-            .split(',')
-            .map((part) => part.trim())
-            .filter(Boolean)
-        : [];
-    if (ids.length === 0) {
-      return;
-    }
-    const resolver = this.activeResolver;
-    if (!resolver) {
-      return;
-    }
-    try {
-      if (resolver.resolve) {
-        const res = await resolver.resolve({ resolveIds: ids });
-        this.selectedPeople = res
-          .filter((item) => item.success && item.account)
-          .map((item) => item.account as PersonInfo);
-      } else if (resolver.getInfo) {
-        const loaded = await Promise.all(
-          ids.map((id) => resolver.getInfo?.(id.includes('@') ? { upn: id } : { azureId: id })),
-        );
-        this.selectedPeople = loaded.filter((p): p is PersonInfo => Boolean(p));
-      }
-    } catch {
-      this.selectedPeople = [];
-    }
+
+    const searchQuery = (event.target as HTMLInputElement).value;
+    this._timeoutId = setTimeout(() => {
+      this.search = searchQuery;
+    }, 300);
   }
 
-  private readonly handleOutsideClick = (event: PointerEvent): void => {
-    if (!event.composedPath().includes(this)) {
-      this.open = false;
-    }
-  };
-
-  private async runSearch(search: string): Promise<void> {
-    const resolver = this.activeResolver;
-    if (!resolver) {
-      return;
-    }
-    this.loading = true;
-    try {
-      if (resolver.suggest) {
-        const res = await resolver.suggest({ search, systemAccounts: this.systemAccounts });
-        this.suggestions = res.value;
-      } else if (resolver.search) {
-        this.suggestions = await resolver.search({ search });
-      }
-    } catch {
-      this.suggestions = [];
-    } finally {
-      this.loading = false;
-    }
+  handleClearInput(): void {
+    this.search = '';
   }
 
-  private handleInput(event: Event): void {
-    const input = event.target as FusionTextInput;
-    this.searchText = input.value;
-    this.open = true;
-    void this.runSearch(this.searchText);
+  clearSearch(): void {
+    this.handleClearInput();
+    this.searchElement?.clear();
   }
 
-  private handleFocus(): void {
-    this.open = true;
-    if (this.suggestions.length === 0) {
-      void this.runSearch(this.searchText);
+  public close(): void {
+    this.clearSearch();
+    this.searchElement?.blur();
+  }
+
+  renderPills() {
+    if (!this.showSelectedPeople && !this.multiple) {
+      return undefined;
     }
-  }
 
-  private emitSelection(next: PersonInfo[]): void {
-    this.selectedPeople = next;
-    this.people = next;
-    this.dispatchEvent(
-      new CustomEvent<PeopleSelectionEventDetail>('selection-changed', {
-        detail: { people: next },
-        bubbles: true,
-        composed: true,
-      }),
+    return repeat(
+      [...this.controllers.selected.selectedPeople.values()],
+      (person) => person.azureId,
+      (person) => html`<fusion-people-pill .dataSource=${person}></fusion-people-pill>`,
     );
   }
 
-  private togglePerson(person: PersonInfo): void {
-    const exists = this.selectedPeople.some((entry) => entry.azureId === person.azureId);
-    if (this.multiple) {
-      const next = exists
-        ? this.selectedPeople.filter((entry) => entry.azureId !== person.azureId)
-        : [...this.selectedPeople, person];
-      this.emitSelection(next);
-    } else {
-      this.emitSelection(exists ? [] : [person]);
-      this.open = false;
-    }
-  }
+  renderPickerList() {
+    return this.tasks.suggest?.render({
+      complete: (people: PersonSuggestResults) => {
+        const items = people.value.map((person) => {
+          if (people.value.length === 1 && person.azureUniqueId === 'no-results-found') {
+            return {
+              ...person,
+              name: this.noResultTitle || person.name,
+              accountLabel: this.noResultSubtitle || person.accountLabel,
+            };
+          }
+          return person;
+        });
 
-  private handleViewerSelectionChanged(event: CustomEvent<PeopleSelectionEventDetail>): void {
-    event.stopPropagation();
-    this.emitSelection(event.detail.people);
-  }
-
-  override render() {
-    return html`
-      <div class="search-box">
-        <fusion-textinput
-          .placeholder=${this.placeholder}
-          .value=${this.searchText}
-          icon="search"
-          @input=${this.handleInput}
-          @focus=${this.handleFocus}
-        ></fusion-textinput>
-        ${
-          this.open
-            ? html`
-                <div class="results" part="results">
-                  ${
-                    this.loading
-                      ? html`<div class="empty"><div class="empty-title">Searching...</div></div>`
-                      : this.suggestions.length > 0
-                        ? this.suggestions.map((person) => {
-                            const checked = this.selectedPeople.some(
-                              (entry) => entry.azureId === person.azureId,
-                            );
-                            return html`
-                              <div class="result-row" @click=${() => this.togglePerson(person)}>
-                                ${
-                                  this.multiple
-                                    ? html`<fusion-checkbox .checked=${checked} @click=${(e: Event) => e.stopPropagation()} @change=${() => this.togglePerson(person)}></fusion-checkbox>`
-                                    : nothing
-                                }
-                                <fusion-person-list-item
-                                  size="small"
-                                  .dataSource=${person}
-                                  .resolver=${this.activeResolver}
-                                ></fusion-person-list-item>
-                              </div>
-                            `;
-                          })
-                        : html`
-                            <div class="empty">
-                              <div class="empty-title">${this.noResultTitle}</div>
-                              ${this.noResultSubtitle ? html`<div class="empty-subtitle">${this.noResultSubtitle}</div>` : nothing}
-                            </div>
-                          `
-                  }
-                </div>
-              `
-            : nothing
+        return html`
+          <fusion-people-picker-list
+            .dataSources=${items.map((person) => mapToPersonInfo(person))}
+            totalCount=${`${people.count}/${people.totalCount}`}
+            @toggle-system-accounts=${(e: CustomEvent<{ systemAccounts: boolean }>) => {
+              this.systemAccounts = e.detail.systemAccounts;
+            }}
+          ></fusion-people-picker-list>
+        `;
+      },
+      pending: () =>
+        html`<p><fusion-dots-progress size="small" color="primary"></fusion-dots-progress></p>`,
+      error: () => {
+        const msg = 'Failed to suggest people from people api';
+        if (!this.errors.includes(msg)) {
+          this.errors = [...this.errors, msg];
         }
-      </div>
+        return html``;
+      },
+    });
+  }
 
-      ${
-        this.showSelectedPeople
-          ? html`
-              <fusion-people-viewer
-                editable
-                .people=${this.selectedPeople}
-                .display=${this.display}
-                ?display-toggle=${this.displayToggle}
-                .tableColumns=${this.tableColumns}
-                .resolver=${this.activeResolver}
-                @selection-changed=${this.handleViewerSelectionChanged}
-              ></fusion-people-viewer>
-            `
-          : nothing
-      }
+  renderContent(): TemplateResult {
+    const renderPicker = ({ pills = true }: { pills?: boolean } = {}) => html`
+      <div id="person-picker" tabindex="0" class=${this.display}>
+        <div id="picker">
+          ${pills ? this.renderPills() : ''}
+          <fusion-people-picker-search
+            placeholder=${this.placeholder}
+            @focusin=${() => this.controllers.clickOutside?.addClickOutsideListener()}
+            @input=${this.handleInput}
+            @clearinput=${this.handleClearInput}
+            @keydown=${this.controllers.navigate?.handleKeyDownSearchInput}
+          >
+          </fusion-people-picker-search>
+        </div>
+        <div id="search-results">${this.renderPickerList()}</div>
+      </div>
+    `;
+
+    if (this.display === 'list') {
+      return renderPicker();
+    }
+
+    return html`
+      <div id="table">
+        <table>
+          <thead>
+            <tr>
+              ${this.renderTableColumns()}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan=${this.tableColumns.length}>${renderPicker({ pills: false })}</td>
+            </tr>
+            ${this.renderTableRows()}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  override render(): TemplateResult {
+    return html`
+      <div id="root">${this.renderViewMode()} ${this.renderContent()} ${this.renderErrors()}</div>
     `;
   }
 }
 
 export function defineFusionPeoplePicker(): void {
-  defineFusionCheckbox();
-  defineFusionChip();
-  defineFusionPersonListItem();
-  defineFusionPeopleViewer();
-  defineFusionTextInput();
+  defineFusionDotsProgress();
+  defineFusionPeoplePickerList();
+  defineFusionPeoplePill();
+  defineFusionPeoplePickerSearch();
   if (typeof customElements !== 'undefined' && !customElements.get(FUSION_PEOPLE_PICKER_TAG)) {
     customElements.define(FUSION_PEOPLE_PICKER_TAG, FusionPeoplePicker);
   }

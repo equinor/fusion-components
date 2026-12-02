@@ -1,8 +1,14 @@
 import {
   add,
+  alarm,
+  apps,
   arrow_back,
+  arrow_drop_down,
+  arrow_drop_up,
   arrow_forward,
+  blocked,
   calendar,
+  call,
   check,
   check_circle_outlined,
   chevron_down,
@@ -11,15 +17,18 @@ import {
   chevron_up,
   close,
   code,
+  comment_chat,
   copy,
   delete_to_trash,
   download,
   edit,
   email,
   error_outlined,
+  external_link,
   filter_alt,
   format_bold,
   format_clear,
+  format_italics,
   format_list_bulleted,
   format_list_numbered,
   format_quote,
@@ -27,6 +36,7 @@ import {
   help_outline,
   home,
   type IconData,
+  image,
   info_circle,
   launch,
   link,
@@ -52,9 +62,11 @@ import {
   title,
   undo,
   upload,
+  view_week,
   visibility,
   visibility_off,
   warning_outlined,
+  world,
 } from '@equinor/eds-icons';
 import { css, html, LitElement, nothing, svg } from 'lit';
 import { property } from 'lit/decorators.js';
@@ -75,9 +87,15 @@ const iconRegistry = new Map<string, FusionIconData>();
 
 const CORE_EDS_ICONS: Record<string, IconData> = {
   add,
+  alarm,
+  apps,
   arrow_back,
+  arrow_drop_down,
+  arrow_drop_up,
   arrow_forward,
+  blocked,
   calendar,
+  call,
   check,
   check_circle_outlined,
   chevron_down,
@@ -86,21 +104,25 @@ const CORE_EDS_ICONS: Record<string, IconData> = {
   chevron_up,
   close,
   code,
+  comment_chat,
   copy,
   delete_to_trash,
   download,
   edit,
   email,
   error_outlined,
+  external_link,
   filter_alt,
   format_bold,
   format_clear,
+  format_italics,
   format_list_bulleted,
   format_list_numbered,
   format_quote,
   format_strikethrough,
   help_outline,
   home,
+  image,
   info_circle,
   launch,
   link,
@@ -127,9 +149,11 @@ const CORE_EDS_ICONS: Record<string, IconData> = {
   title,
   undo,
   upload,
+  view_week,
   visibility,
   visibility_off,
   warning_outlined,
+  world,
 };
 
 for (const [iconName, iconData] of Object.entries(CORE_EDS_ICONS)) {
@@ -183,12 +207,13 @@ export class FusionIcon extends LitElement {
       justify-content: center;
       vertical-align: middle;
       line-height: 0;
-      width: var(--fusion-icon-size, 24px);
-      height: var(--fusion-icon-size, 24px);
+      width: var(--fusion-icon-size, var(--fwc-icon-size, 1.5em));
+      height: var(--fusion-icon-size, var(--fwc-icon-size, 1.5em));
       color: currentColor;
       flex-shrink: 0;
     }
 
+    ::slotted(svg),
     svg {
       width: 100%;
       height: 100%;
@@ -213,9 +238,13 @@ export class FusionIcon extends LitElement {
   @property({ type: String, attribute: 'svg-path-data' })
   svgPathData?: string;
 
-  /** Preset size token or pixel number. */
+  /** Preset size token or pixel number. Omit to inherit `1.5em` (like `fwc-icon`). */
   @property({ reflect: true })
-  size: FusionIconSize = 'md';
+  size?: FusionIconSize;
+
+  /** Optional icon type (e.g. `eds`), preserved for upstream `fwc-icon` compatibility. */
+  @property({ type: String })
+  type?: string;
 
   /** Accessible label. Omit for purely decorative icons (`aria-hidden="true"`). */
   @property({ type: String })
@@ -235,7 +264,10 @@ export class FusionIcon extends LitElement {
     return undefined;
   }
 
-  private resolveDimension(): string {
+  private resolveDimension(): string | undefined {
+    if (this.size === undefined || this.size === null || String(this.size) === '') {
+      return undefined;
+    }
     if (typeof this.size === 'number' && Number.isFinite(this.size)) {
       return `${this.size}px`;
     }
@@ -264,7 +296,7 @@ export class FusionIcon extends LitElement {
       <svg
         part="svg"
         viewBox="0 0 ${resolved.width} ${resolved.height}"
-        style="width: var(--fusion-icon-size, ${dim}); height: var(--fusion-icon-size, ${dim});"
+        style=${dim ? `width: var(--fusion-icon-size, ${dim}); height: var(--fusion-icon-size, ${dim});` : nothing}
         role=${this.label ? 'img' : nothing}
         aria-label=${this.label ?? nothing}
         aria-hidden=${isDecorative ? 'true' : nothing}

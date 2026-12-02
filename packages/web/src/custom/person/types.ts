@@ -1,11 +1,27 @@
-export type AzureIdOrUpn = { azureId?: string; upn: string } | { azureId: string; upn?: string };
+export type AzureIdOrUpnObj = { azureId?: string; upn: string } | { azureId: string; upn?: string };
+export type AzureIdOrUpn = AzureIdOrUpnObj;
+
+export type PersonPresence = {
+  azureId: string;
+  availability: PersonAvailability;
+};
 
 export type PersonAccountType =
   | 'Employee'
   | 'Consultant'
   | 'Enterprise'
   | 'External'
-  | 'External Hire';
+  | 'External Hire'
+  | 'Person'
+  | 'SystemAccount'
+  | 'Unknown'
+  | 'EnterpriseExternal'
+  | 'Local'
+  | 'TemporaryEmployee'
+  | 'System'
+  | 'Admin'
+  | 'MeetingRoom'
+  | string;
 
 export type AccountClassification = 'Internal' | 'External';
 
@@ -23,12 +39,33 @@ export type PersonAvailability =
 
 export type PersonItemSize = 'small' | 'medium' | 'large';
 export type PersonAvatarSize = 'x-small' | 'small' | 'medium' | 'large';
-export type PersonCardTrigger = 'hover' | 'click' | 'none';
+export type PersonCardTrigger = 'hover' | 'click' | 'none' | 'disabled';
+
+export type ServicePrincipalType =
+  | 'Application'
+  | 'ManagedIdentity'
+  | 'ServicePrincipal'
+  | 'Unknown';
+
+export type PersonSuggestResultAccountType = 'Person' | 'SystemAccount' | 'Unknown';
+
+export type PersonSuggestResultPersonAccountType =
+  | 'Unknown'
+  | 'Employee'
+  | 'Consultant'
+  | 'Enterprise'
+  | 'EnterpriseExternal'
+  | 'External'
+  | 'Local'
+  | 'TemporaryEmployee'
+  | 'System'
+  | 'Admin'
+  | 'MeetingRoom';
 
 export interface PersonPosition {
   id: string;
   name: string;
-  project?: {
+  project: {
     id: string;
     name: string;
   };
@@ -58,6 +95,9 @@ export interface PersonInfo {
   isExpired?: boolean;
   avatarUrl?: string;
   avatarColor?: string;
+  applicationId?: string;
+  applicationName?: string;
+  servicePrincipalType?: ServicePrincipalType;
   employeeNumber?: string;
 }
 
@@ -69,35 +109,66 @@ export interface PersonDetails extends PersonInfo {
 export type PersonSearchResult = PersonInfo[];
 
 export interface PersonSuggestResult {
+  azureUniqueId: string;
+  name?: string;
+  accountType: PersonSuggestResultAccountType;
+  accountLabel: string;
+  person?: {
+    accountType?: PersonSuggestResultPersonAccountType;
+    jobTitle?: string;
+    department?: string;
+    fullDepartment?: string;
+    employeeNumber?: string;
+    managerAzureUniqueId?: string;
+    mail?: string;
+    upn?: string;
+    mobilePhone?: string;
+  };
+  application?: {
+    applicationId?: string;
+    applicationName?: string;
+    servicePrincipalType?: ServicePrincipalType;
+  };
+  avatarColor: string;
+  avatarUrl: string;
+  isExpired: boolean;
+}
+
+export interface PersonSuggestResults {
   totalCount: number;
   count: number;
-  value: PersonInfo[];
+  value: PersonSuggestResult[];
 }
 
-export interface PersonResolveItem {
+export interface PersonResolveResult {
   success: boolean;
-  statusCode?: number;
+  statusCode: number;
+  errorMessage: string | null;
   identifier: string;
-  account?: PersonInfo;
+  account: PersonSuggestResult | null;
 }
 
-export type PersonResolveResult = PersonResolveItem[];
+export type PersonResolveResults = PersonResolveResult[];
 
-export type PersonResolverArgs<T = Record<string, never>> = T & { signal?: AbortSignal };
+export type PersonResolverArgs<T = unknown> = T extends object
+  ? { [K in keyof T]: T[K] } & { signal?: AbortSignal }
+  : { signal?: AbortSignal };
+
+export type PersonResolverResult<T = unknown> = T | Promise<T>;
 
 export interface PersonResolver {
-  getDetails?: (args: PersonResolverArgs<AzureIdOrUpn>) => PersonDetails | Promise<PersonDetails>;
-  getInfo?: (args: PersonResolverArgs<AzureIdOrUpn>) => PersonInfo | Promise<PersonInfo>;
-  getPhoto?: (args: PersonResolverArgs<AzureIdOrUpn>) => string | Promise<string>;
+  getDetails?: (args: PersonResolverArgs<AzureIdOrUpnObj>) => PersonResolverResult<PersonDetails>;
+  getInfo?: (args: PersonResolverArgs<AzureIdOrUpnObj>) => PersonResolverResult<PersonInfo>;
+  getPhoto?: (args: PersonResolverArgs<AzureIdOrUpnObj>) => PersonResolverResult<string>;
   search?: (
     args: PersonResolverArgs<{ search: string }>,
-  ) => PersonSearchResult | Promise<PersonSearchResult>;
+  ) => PersonResolverResult<PersonSearchResult>;
   suggest?: (
-    args: PersonResolverArgs<{ search: string; systemAccounts?: boolean }>,
-  ) => PersonSuggestResult | Promise<PersonSuggestResult>;
+    args: PersonResolverArgs<{ search: string; systemAccounts: boolean }>,
+  ) => PersonResolverResult<PersonSuggestResults>;
   resolve?: (
     args: PersonResolverArgs<{ resolveIds: string[] }>,
-  ) => PersonResolveResult | Promise<PersonResolveResult>;
+  ) => PersonResolverResult<PersonResolveResults>;
 }
 
 export function getPersonInitials(name?: string): string {

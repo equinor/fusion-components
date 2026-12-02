@@ -61,7 +61,7 @@ export class FusionTextInput extends LitElement {
       min-height: 36px;
       padding-inline: var(--eds-spacing-horizontal-sm);
       border-radius: var(--eds-spacing-border-radius-rounded);
-      background-color: var(--eds-color-bg-neutral-fill-muted-default);
+      background-color: var(--eds-color-bg-neutral-canvas, #f7f7f7);
       border: 1px solid transparent;
       border-bottom: 1px solid var(--eds-color-border-neutral-strong);
       box-sizing: border-box;
@@ -231,6 +231,14 @@ export class FusionTextInput extends LitElement {
     this.inputEl?.focus(options);
   }
 
+  override blur(): void {
+    this.inputEl?.blur();
+  }
+
+  select(): void {
+    this.inputEl?.select();
+  }
+
   setCustomValidity(message: string): void {
     this.inputEl?.setCustomValidity(message);
     this.validationError = message;
@@ -313,6 +321,7 @@ export class FusionTextInput extends LitElement {
           : nothing
       }
       <div class="field" part="field" data-invalid=${String(isInvalid)}>
+        <slot name="leading"></slot>
         ${this.icon ? html`<fusion-icon name=${this.icon}></fusion-icon>` : nothing}
         ${this.prefixText ? html`<span class="affix">${this.prefixText}</span>` : nothing}
         <input
@@ -341,6 +350,7 @@ export class FusionTextInput extends LitElement {
         />
         ${this.suffixText ? html`<span class="affix">${this.suffixText}</span>` : nothing}
         ${this.iconTrailing ? html`<fusion-icon name=${this.iconTrailing}></fusion-icon>` : nothing}
+        <slot name="trailing"></slot>
       </div>
       ${
         hasMeta

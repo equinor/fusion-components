@@ -1,13 +1,33 @@
-import { css, html, LitElement, nothing } from 'lit';
-import { property, state } from 'lit/decorators.js';
-import { defineFusionIconButton } from '../../lib/icon-button/fusion-icon-button.js';
+import { TaskStatus } from '@lit/task';
+import {
+  type CSSResult,
+  css,
+  type HTMLTemplateResult,
+  html,
+  LitElement,
+  type PropertyValues,
+  type ReactiveController,
+  unsafeCSS,
+} from 'lit';
+import { property, query, queryAll, state } from 'lit/decorators.js';
+import { cache } from 'lit/directives/cache.js';
+import { classMap } from 'lit/directives/class-map.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import { repeat } from 'lit/directives/repeat.js';
+import { defineFusionIcon } from '../../lib/icon/fusion-icon.js';
+import { defineFusionList, type FusionList } from '../../lib/list/fusion-list.js';
+import type { FusionListItem } from '../../lib/list/fusion-list-item.js';
+import { defineFusionDotsProgress } from '../../lib/progress-indicator/fusion-dots-progress.js';
 import {
   defineFusionTextInput,
   type FusionTextInput,
 } from '../../lib/textinput/fusion-textinput.js';
+import { theme } from '../../styles/theme.js';
+import { sddStyles } from '../searchable-dropdown/element.css.js';
+import { defineFusionPersonAvatar } from './fusion-person-avatar.js';
 import { defineFusionPersonListItem } from './fusion-person-list-item.js';
-import { requestPersonResolver } from './fusion-person-provider.js';
-import type { PersonInfo, PersonResolver } from './types.js';
+import { PersonInfoTask, type PersonSearchControllerHost, PersonSearchTask } from './tasks.js';
+import type { PersonInfo, PersonSearchResult } from './types.js';
 
 export const FUSION_PERSON_SELECT_TAG = 'fusion-person-select';
 
@@ -15,197 +35,129 @@ export interface PersonSelectEventDetail {
   selected: PersonInfo | null;
 }
 
-/**
- * Searchable single-person selector backed by `PersonResolver`.
- *
- * @element fusion-person-select
- * @fires select - Dispatched with `{ selected: PersonInfo | null }`.
- */
-export class FusionPersonSelect extends LitElement {
-  static override styles = css`
-    :host {
-      display: block;
-      position: relative;
-      font-family: inherit;
-      color: var(--eds-color-text-neutral-strong);
-      width: 100%;
-    }
+export class PersonSelectEvent extends CustomEvent<PersonSelectEventDetail> {
+  static readonly eventName = 'select';
+  constructor(args: CustomEventInit<PersonSelectEventDetail>) {
+    super(PersonSelectEvent.eventName, args);
+  }
+}
 
-    .selected-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--eds-spacing-horizontal-xs);
-      padding: var(--eds-spacing-vertical-2xs) var(--eds-spacing-horizontal-xs);
-      border: 1px solid var(--eds-color-border-neutral-subtle);
-      border-radius: var(--eds-spacing-border-radius-rounded);
-      background-color: var(--eds-color-bg-neutral-surface);
-    }
+interface ExplicitActionEvent extends Event {
+  readonly detail: { index: number };
+  readonly explicitOriginalTarget?: HTMLInputElement;
+}
 
-    .dropdown {
-      position: absolute;
-      top: calc(100% + 4px);
-      left: 0;
-      right: 0;
-      z-index: var(--fusion-dropdown-z-index, 1000);
-      max-height: 18rem;
-      overflow-y: auto;
-      border-radius: var(--eds-spacing-border-radius-rounded);
-      border: 1px solid var(--eds-color-border-neutral-subtle);
-      background-color: var(--eds-color-bg-neutral-surface);
-      box-shadow: var(--eds-elevation-high);
-      padding: var(--eds-spacing-vertical-2xs);
-    }
+export class PersonSelectController implements ReactiveController {
+  protected timer?: ReturnType<typeof setTimeout>;
+  protected _isOpen = false;
+  public selectedIds: Set<string> = new Set();
 
-    .empty {
-      padding: var(--eds-spacing-vertical-sm) var(--eds-spacing-horizontal-sm);
-      font-size: 0.875rem;
-      color: var(--eds-color-text-neutral-subtle);
-    }
-  `;
+  #host: FusionPersonSelect;
 
-  @property({ type: String })
-  label = '';
-
-  @property({ type: String })
-  placeholder = 'Search for person...';
-
-  @property({ type: Boolean, reflect: true })
-  dense = false;
-
-  @property({ type: Boolean, reflect: true })
-  disabled = false;
-
-  @property({ type: Boolean, attribute: 'clear-on-select' })
-  clearOnSelect = false;
-
-  @property({ attribute: 'selected-person' })
-  selectedPerson: PersonInfo | string | null = null;
-
-  @property({ attribute: false })
-  resolver?: PersonResolver;
-
-  @state()
-  private queryText = '';
-
-  @state()
-  private open = false;
-
-  @state()
-  private loading = false;
-
-  @state()
-  private results: PersonInfo[] = [];
-
-  @state()
-  private resolvedSelected: PersonInfo | null = null;
-
-  private providerResolver?: PersonResolver;
-
-  private get activeResolver(): PersonResolver | undefined {
-    return this.resolver ?? this.providerResolver;
+  constructor(host: FusionPersonSelect) {
+    this.#host = host;
+    this.#host.addController(this);
+    this.handleSelect = this.handleSelect.bind(this);
+    this.handleKeyup = this.handleKeyup.bind(this);
   }
 
-  override connectedCallback(): void {
-    super.connectedCallback();
-    document.addEventListener('pointerdown', this.handleOutsideClick);
-    requestPersonResolver(this, (resolved) => {
-      this.providerResolver = resolved;
-      void this.resolveInitialSelection();
-    });
-  }
-
-  override disconnectedCallback(): void {
-    super.disconnectedCallback();
-    document.removeEventListener('pointerdown', this.handleOutsideClick);
-  }
-
-  protected override updated(changed: Map<PropertyKey, unknown>): void {
-    if (changed.has('selectedPerson') || changed.has('resolver')) {
-      void this.resolveInitialSelection();
-    }
-  }
-
-  private async resolveInitialSelection(): Promise<void> {
-    if (!this.selectedPerson) {
-      this.resolvedSelected = null;
-      return;
-    }
-    if (typeof this.selectedPerson === 'object') {
-      this.resolvedSelected = this.selectedPerson;
-      return;
-    }
-    const resolver = this.activeResolver;
-    if (!resolver) {
-      return;
-    }
-    const lookup = this.selectedPerson.includes('@')
-      ? { upn: this.selectedPerson }
-      : { azureId: this.selectedPerson };
-    try {
-      if (resolver.getInfo) {
-        this.resolvedSelected = await resolver.getInfo(lookup);
-      } else if (resolver.getDetails) {
-        this.resolvedSelected = await resolver.getDetails(lookup);
+  public hostConnected(): void {
+    this.resolveSelectedPerson();
+    requestAnimationFrame(() => {
+      if (this.#host.textInputElement && this.#host.autofocus) {
+        this.#host.textInputElement.focus();
       }
-    } catch {
-      this.resolvedSelected = null;
+    });
+    document.body.addEventListener('click', this._handleGlobalClick);
+  }
+
+  public resolveSelectedPerson(): void {
+    const { selectedPerson } = this.#host;
+    const selectedPersonId = (() => {
+      if (selectedPerson === null) {
+        return null;
+      }
+      if (typeof selectedPerson === 'object') {
+        return selectedPerson.azureId ?? selectedPerson.upn;
+      }
+      return selectedPerson;
+    })();
+
+    if (selectedPersonId === undefined) {
+      return;
+    }
+
+    if (!selectedPersonId) {
+      this.clear();
+      return;
+    }
+
+    if (selectedPersonId.includes('@')) {
+      this.#host.upn = selectedPersonId;
+      this.#host.azureId = undefined;
+      return;
+    }
+
+    if (
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-5][0-9a-f]{3}-[089ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        selectedPersonId,
+      )
+    ) {
+      this.#host.azureId = selectedPersonId;
+      this.#host.upn = undefined;
     }
   }
 
-  private readonly handleOutsideClick = (event: PointerEvent): void => {
-    if (!event.composedPath().includes(this)) {
-      this.open = false;
+  public async selectPersonInfo(person: PersonInfo): Promise<void> {
+    await this.#host.updateComplete;
+    this.selectedIds.clear();
+    this.selectedIds.add(person.azureId);
+    this.#firePersonSelectEvent(person);
+    this.#host.requestUpdate();
+  }
+
+  public hostDisconnected(): void {
+    if (this.timer) {
+      clearTimeout(this.timer);
+    }
+    document.body.removeEventListener('click', this._handleGlobalClick);
+    document.body.removeEventListener('keyup', this._handleGlobalKeyUp);
+  }
+
+  private _handleGlobalClick = (e: MouseEvent): void => {
+    const path = e.composedPath?.() ?? [];
+    if (path.includes(this.#host)) {
+      return;
+    }
+    if (this.isOpen) {
+      this.isOpen = false;
     }
   };
 
-  private async runSearch(search: string): Promise<void> {
-    const resolver = this.activeResolver;
-    if (!resolver) {
+  private _handleGlobalKeyUp = (e: KeyboardEvent): void => {
+    if (e.key === 'Escape') {
+      if (this.#host.textInputElement) {
+        this.isOpen = false;
+      }
+    } else if (e.key === 'Tab') {
+      if (document.activeElement?.id !== this.#host.id) {
+        this.isOpen = false;
+      }
+    }
+  };
+
+  public handleSelect(event: ExplicitActionEvent): void {
+    event.stopPropagation();
+    if (event.explicitOriginalTarget && event.explicitOriginalTarget.type === 'checkbox') {
       return;
     }
-    this.loading = true;
-    try {
-      if (resolver.search) {
-        this.results = await resolver.search({ search });
-      } else if (resolver.suggest) {
-        const res = await resolver.suggest({ search, systemAccounts: false });
-        this.results = res.value;
-      }
-    } catch {
-      this.results = [];
-    } finally {
-      this.loading = false;
-    }
+    this.#setSelected(event.detail.index);
+    this.#host.requestUpdate();
   }
 
-  private handleInput(event: Event): void {
-    const input = event.target as FusionTextInput;
-    this.queryText = input.value;
-    this.open = true;
-    void this.runSearch(this.queryText);
-  }
-
-  private handleFocus(): void {
-    this.open = true;
-    if (this.results.length === 0) {
-      void this.runSearch(this.queryText);
-    }
-  }
-
-  private handleSelect(person: PersonInfo): void {
-    this.open = false;
-    if (this.clearOnSelect) {
-      this.resolvedSelected = null;
-      this.selectedPerson = null;
-      this.queryText = '';
-    } else {
-      this.resolvedSelected = person;
-      this.selectedPerson = person;
-      this.queryText = person.name ?? '';
-    }
-    this.dispatchEvent(
-      new CustomEvent<PersonSelectEventDetail>('select', {
+  #firePersonSelectEvent(person: PersonInfo | null): void {
+    this.#host.dispatchEvent(
+      new PersonSelectEvent({
         detail: { selected: person },
         bubbles: true,
         composed: true,
@@ -213,83 +165,470 @@ export class FusionPersonSelect extends LitElement {
     );
   }
 
-  private handleClear(): void {
-    this.resolvedSelected = null;
-    this.selectedPerson = null;
-    this.queryText = '';
-    this.dispatchEvent(
-      new CustomEvent<PersonSelectEventDetail>('select', {
-        detail: { selected: null },
+  #setSelected(index: number): void {
+    const selectedElement = this.#host.listItems[index];
+    if (!selectedElement) {
+      return;
+    }
+
+    const dataSource = selectedElement.dataSource as PersonInfo | undefined;
+    const azureId = dataSource?.azureId;
+    if (!azureId) {
+      return;
+    }
+
+    let personData: PersonInfo | null = dataSource ?? null;
+
+    if (this.#host.multiple) {
+      if (this.selectedIds.has(azureId)) {
+        this.selectedIds.delete(azureId);
+      } else {
+        this.selectedIds.add(azureId);
+      }
+    } else {
+      this.isOpen = false;
+      if (this.selectedIds.has(azureId)) {
+        this.selectedIds.clear();
+        personData = null;
+      } else {
+        this.selectedIds.clear();
+        this.selectedIds.add(azureId);
+      }
+    }
+
+    this.#firePersonSelectEvent(personData);
+
+    if (personData === null || this.#host.selectedPerson === null) {
+      this.clearInput();
+      this.selectedIds.clear();
+    }
+  }
+
+  public deSelectPerson(person?: PersonInfo): boolean {
+    if (!person?.azureId || !this.selectedIds.has(person.azureId)) {
+      return false;
+    }
+    this.clear();
+    this.#host.requestUpdate();
+    return true;
+  }
+
+  public clearInput(): void {
+    this.#host.value = '';
+    this.#host.search = '';
+    if (this.#host.textInputElement) {
+      this.#host.textInputElement.value = '';
+    }
+    this.#host.azureId = '';
+    this.#host.upn = '';
+  }
+
+  public clear(): void {
+    this.clearInput();
+    if (this.selectedIds.size) {
+      this.selectedIds.clear();
+    }
+    this.#firePersonSelectEvent(null);
+  }
+
+  public closeClick = (e: MouseEvent | KeyboardEvent): void => {
+    if (e.type === 'keydown') {
+      const me = e as KeyboardEvent;
+      if (me.key !== 'Enter' && me.key !== 'Space' && me.key !== ' ') {
+        return;
+      }
+      const closeIcon = this.#host.renderRoot.querySelector('.trailing') as HTMLElement | null;
+      closeIcon?.blur();
+    }
+
+    this.#host.textInputElement?.blur();
+    if (this.isOpen) {
+      this.isOpen = false;
+    }
+
+    if (this.selectedIds.size) {
+      this.clear();
+    } else {
+      this.clearInput();
+    }
+
+    this.#host.dispatchEvent(
+      new CustomEvent<{ date: number }>('dropdownClosed', {
+        detail: { date: Date.now() },
         bubbles: true,
         composed: true,
       }),
     );
+  };
+
+  public set isOpen(state: boolean) {
+    this._isOpen = state;
+    if (this._isOpen) {
+      document.body.addEventListener('keyup', this._handleGlobalKeyUp);
+      this.#host.textInputElement?.focus();
+    } else {
+      document.body.removeEventListener('keyup', this._handleGlobalKeyUp);
+      this.#host.textInputElement?.blur();
+    }
+    this.#host.requestUpdate();
   }
 
-  override render() {
-    if (this.resolvedSelected) {
-      return html`
-        <div class="selected-row" part="selected">
-          <fusion-person-list-item
-            size=${this.dense ? 'small' : 'medium'}
-            .dataSource=${this.resolvedSelected}
-            .resolver=${this.activeResolver}
-          ></fusion-person-list-item>
-          <fusion-icon-button
-            icon="close"
-            size="small"
-            aria-label="Clear selected person"
-            ?disabled=${this.disabled}
-            @click=${this.handleClear}
-          ></fusion-icon-button>
-        </div>
-      `;
+  public get isOpen(): boolean {
+    return this._isOpen;
+  }
+
+  public handleKeyup(event: KeyboardEvent): void {
+    const target = event.target as HTMLInputElement;
+    if (event.key === 'ArrowDown') {
+      if (this._isOpen && this.#host.listItems.length) {
+        this.#host.listElement?.focusItemAtIndex(0);
+      }
+      return;
     }
 
-    return html`
-      <fusion-textinput
-        .label=${this.label}
-        .placeholder=${this.placeholder}
-        .value=${this.queryText}
-        icon="search"
-        ?dense=${this.dense}
-        ?disabled=${this.disabled}
-        @input=${this.handleInput}
-        @focus=${this.handleFocus}
-      ></fusion-textinput>
-      ${
-        this.open && !this.disabled
-          ? html`
-              <div class="dropdown" part="dropdown">
-                ${
-                  this.loading
-                    ? html`<div class="empty">Searching...</div>`
-                    : this.results.length > 0
-                      ? this.results.map(
-                          (person) => html`
-                            <fusion-person-list-item
-                              clickable
-                              size=${this.dense ? 'small' : 'medium'}
-                              .dataSource=${person}
-                              .resolver=${this.activeResolver}
-                              @click=${() => this.handleSelect(person)}
-                            ></fusion-person-list-item>
-                          `,
-                        )
-                      : html`<div class="empty">No matching people found</div>`
-                }
-              </div>
-            `
-          : nothing
+    if (this.timer) {
+      clearTimeout(this.timer);
+    }
+    this.timer = setTimeout(() => {
+      const value = (target?.value ?? '').trim().toLowerCase();
+      this.#host.search = value;
+      this.#host.requestUpdate();
+    }, 350);
+  }
+}
+
+const personSelectStyles: CSSResult[] = [
+  sddStyles,
+  css`
+    fusion-list {
+      --fwc-list-side-padding: 0.5rem;
+    }
+    fusion-list-item {
+      --fwc-list-item-vertical-padding: 0;
+    }
+    fusion-person-list-item {
+      --fwc-person-list-item-background: #ffffff;
+    }
+    .selected-persons fusion-textinput {
+      opacity: 0;
+    }
+    #selected-persons {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: row;
+      position: absolute;
+      top: 1px;
+      left: 0;
+      width: 100%;
+    }
+    #selected-persons li {
+      flex: 1 0 auto;
+    }
+    .trailing {
+      color: ${unsafeCSS(theme.colors.interactive.primary__resting.getVariable('color'))};
+    }
+  `,
+];
+
+/**
+ * Interactive single/multi person search dropdown backed by `<fusion-person-provider>`.
+ *
+ * @element fusion-person-select
+ * @fires select - Dispatched with `{ selected: PersonInfo | null }`.
+ */
+export class FusionPersonSelect extends LitElement implements PersonSearchControllerHost {
+  static override styles: CSSResult[] = personSelectStyles;
+
+  @property({ type: String })
+  label = '';
+
+  @property({ type: String })
+  placeholder = '';
+
+  @property({ type: String })
+  variant = 'page';
+
+  @property({ type: String })
+  leadingIcon = 'search';
+
+  @state()
+  trailingIcon = 'close';
+
+  @property({ type: String })
+  meta = '';
+
+  @property({ type: String })
+  value = '';
+
+  @property({ type: String })
+  graphic = '';
+
+  @property({ type: String })
+  initialText = 'Start typing to search';
+
+  @property({ type: Boolean })
+  multiple = false;
+
+  @property({ type: String })
+  dropdownHeight = '250px';
+
+  @property({ type: Boolean })
+  disabled = false;
+
+  @state()
+  azureId?: string;
+
+  @state()
+  upn?: string;
+
+  @state()
+  search = '';
+
+  @property({
+    attribute: 'selected-person',
+    converter(value) {
+      if (value?.length) {
+        try {
+          return JSON.parse(value);
+        } catch {
+          if (value.includes('@')) {
+            return { upn: value.toLowerCase() };
+          }
+          return { azureId: value.toLowerCase() };
+        }
       }
+      return null;
+    },
+  })
+  selectedPerson: PersonInfo | string | null | undefined = undefined;
+
+  @property({ type: Boolean })
+  override autofocus = false;
+
+  @query('fusion-textinput')
+  textInputElement!: FusionTextInput;
+
+  @query('fusion-list')
+  listElement!: FusionList;
+
+  @queryAll('fusion-list-item:not([disabled])')
+  listItems!: NodeListOf<FusionListItem>;
+
+  protected tasks = {
+    info: new PersonInfoTask(this),
+    search: new PersonSearchTask(this),
+  };
+
+  public controllers = {
+    element: new PersonSelectController(this),
+  };
+
+  focusTextInput(): void {
+    requestAnimationFrame(() => {
+      this.textInputElement?.focus();
+    });
+  }
+
+  protected override updated(props: PropertyValues): void {
+    super.updated(props);
+    if (props.has('selectedPerson')) {
+      this.controllers.element.resolveSelectedPerson();
+    }
+  }
+
+  private selectedPersonTask(): void {
+    if (!this.search) {
+      if (this.selectedPerson && this.tasks.info.status === TaskStatus.COMPLETE) {
+        if (!this.controllers.element.selectedIds.size && this.tasks.info.value) {
+          void this.controllers.element.selectPersonInfo(this.tasks.info.value as PersonInfo);
+        }
+      }
+    }
+  }
+
+  protected renderList(): HTMLTemplateResult {
+    if (!this.controllers.element.isOpen) {
+      return html``;
+    }
+
+    const pendingListItem = (): HTMLTemplateResult => html`
+      <fusion-list-item disabled>
+        <fusion-dots-progress size="small" color="primary"></fusion-dots-progress>
+      </fusion-list-item>
+    `;
+
+    const errorListItem = (e: unknown): HTMLTemplateResult => html`
+      <fusion-list-item disabled class="item-error">
+        <span class="item-text"><span class="item-title">${String(e)}</span></span>
+      </fusion-list-item>
+    `;
+
+    const renderListItems = (result: PersonSearchResult): HTMLTemplateResult => {
+      if (!result.length && this.search.length < 3) {
+        return html`
+          <fusion-list-item disabled aria-disabled="true">
+            ${this.initialText || 'Start typing to search.'}
+          </fusion-list-item>
+        `;
+      }
+      if (!result.length && this.search.length) {
+        return html`
+          <fusion-list-item disabled aria-disabled="true">
+            No matching person found
+          </fusion-list-item>
+        `;
+      }
+
+      return html`
+        ${repeat(
+          result,
+          (item) => item.azureId,
+          (item) => html`
+            <fusion-list-item
+              graphic="avatar"
+              ?activated=${this.controllers.element.selectedIds.has(item.azureId)}
+              .dataSource=${item}
+            >
+              <fusion-person-avatar
+                .azureId=${item.azureId}
+                .dataSource=${item}
+                size="small"
+                slot="graphic"
+                trigger="none"
+              ></fusion-person-avatar>
+              <span class="item-text">
+                ${item.name ? html`<span class="item-title">${item.name}</span>` : null}
+                ${item.mail ? html`<span class="item-subtitle" slot="secondary">${item.mail}</span>` : null}
+              </span>
+            </fusion-list-item>
+          `,
+        )}
+      `;
+    };
+
+    return html`
+      <fusion-list
+        activatable
+        ?multi=${this.multiple}
+        @action=${this.controllers.element.handleSelect}
+      >
+        ${this.tasks.search.render({
+          complete: renderListItems,
+          pending: pendingListItem,
+          error: errorListItem,
+        })}
+      </fusion-list>
+    `;
+  }
+
+  protected selectedPersonsTemplate(): HTMLTemplateResult {
+    const { selectedIds } = this.controllers.element;
+    if (selectedIds.size < 1 || this.controllers.element.isOpen) {
+      return html``;
+    }
+    const people = Array.from(selectedIds).map((sel) => ({ azureId: sel }));
+    return html`${cache(
+      html`<ul id="selected-persons">
+        ${repeat(
+          people,
+          (item) => item.azureId,
+          (item) => html`
+            <li>
+              <fusion-person-list-item
+                size="small"
+                azureid=${item.azureId}
+                @click=${() => {
+                  this.controllers.element.isOpen = true;
+                }}
+              ></fusion-person-list-item>
+            </li>
+          `,
+        )}
+      </ul>`,
+    )}`;
+  }
+
+  protected override render(): HTMLTemplateResult {
+    const dense = ['page-dense', 'header', 'header-filled'].includes(this.variant);
+    const variant = ['header', 'page-outlined'].includes(this.variant) ? 'outlined' : 'filled';
+
+    const cssClasses = {
+      'fwc-sdd': true,
+      'list-open': this.controllers.element.isOpen,
+      dense,
+      'variant-filled': variant === 'filled',
+      'variant-outlined': variant === 'outlined',
+      'selected-persons':
+        this.controllers.element.selectedIds.size > 0 && !this.controllers.element.isOpen,
+    };
+
+    this.selectedPersonTask();
+
+    return html`
+      <div id=${this.id} class=${classMap(cssClasses)}>
+        <div class="input">
+          <slot name="leading"></slot>
+          ${this.selectedPersonsTemplate()}
+          <fusion-textinput
+            label=${ifDefined(this.label || undefined)}
+            type="text"
+            .value=${this.value}
+            name="searchabledropdown"
+            variant=${variant}
+            ?disabled=${this.disabled}
+            icon=${this.leadingIcon}
+            ?dense=${dense}
+            placeholder=${this.placeholder}
+            @focus=${() => {
+              this.controllers.element.isOpen = true;
+            }}
+            @keyup=${this.controllers.element.handleKeyup}
+            @input=${(e: Event) => {
+              const target = e.target as FusionTextInput;
+              this.value = target.value;
+            }}
+          >
+            ${
+              this.controllers.element.selectedIds.size || this.controllers.element.isOpen
+                ? html`
+                    <fusion-icon
+                      slot="trailing"
+                      tabindex=${this.controllers.element.isOpen ? '0' : '-1'}
+                      class="trailing interactive"
+                      icon=${this.trailingIcon}
+                      @click=${this.controllers.element.closeClick}
+                      @keydown=${this.controllers.element.closeClick}
+                    ></fusion-icon>
+                  `
+                : null
+            }
+          </fusion-textinput>
+        </div>
+        ${
+          this.controllers.element.isOpen
+            ? html`
+                <div class="list">
+                  <div class="list-scroll" style="max-height: ${this.dropdownHeight};">
+                    ${this.renderList()}
+                  </div>
+                </div>
+              `
+            : null
+        }
+      </div>
     `;
   }
 }
 
 export function defineFusionPersonSelect(): void {
-  defineFusionIconButton();
-  defineFusionPersonListItem();
+  defineFusionIcon();
+  defineFusionList();
+  defineFusionDotsProgress();
   defineFusionTextInput();
+  defineFusionPersonAvatar();
+  defineFusionPersonListItem();
   if (typeof customElements !== 'undefined' && !customElements.get(FUSION_PERSON_SELECT_TAG)) {
     customElements.define(FUSION_PERSON_SELECT_TAG, FusionPersonSelect);
   }

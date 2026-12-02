@@ -26,13 +26,13 @@ import {
   PeopleViewer,
   PersonAvatar,
   PersonCard,
-  type PersonInfo,
   PersonListItem,
   PersonProvider,
-  type PersonResolver,
   PersonSelect,
   Popover,
   Radio,
+  SearchableDropdown,
+  SearchableDropdownProvider,
   Select,
   Skeleton,
   StarProgress,
@@ -83,6 +83,8 @@ import {
   type FusionTextArea,
   type FusionTextInput,
 } from '@equinor/fusion-components-web';
+import { MOCK_PEOPLE, mockPersonResolver } from '@equinor/fusion-components-web/person/mock';
+import { mockSearchableDropdownResolver } from '@equinor/fusion-components-web/searchable-dropdown/mock';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 type LogEntry = {
@@ -92,62 +94,9 @@ type LogEntry = {
 
 type TabId = 'web' | 'react' | 'wave2' | 'markdown' | 'a2ui';
 
-const DEMO_ADA: PersonInfo = {
-  azureId: 'demo-ada',
-  name: 'Ada Lovelace',
-  jobTitle: 'Principal Engineer',
-  department: 'Fusion Core',
-  mail: 'ada@equinor.com',
-  upn: 'ada@equinor.com',
-  accountType: 'Employee',
-};
-
-const DEMO_PEOPLE: PersonInfo[] = [
-  DEMO_ADA,
-  {
-    azureId: 'demo-grace',
-    name: 'Grace Hopper',
-    jobTitle: 'Staff Architect',
-    department: 'Platform Engineering',
-    mail: 'grace@equinor.com',
-    upn: 'grace@equinor.com',
-    accountType: 'Consultant',
-  },
-  {
-    azureId: 'demo-alan',
-    name: 'Alan Turing',
-    jobTitle: 'Lead Security Researcher',
-    department: 'Cyber Defense',
-    mail: 'alan@equinor.com',
-    upn: 'alan@equinor.com',
-    accountType: 'External',
-  },
-];
-
-const DEMO_PERSON_RESOLVER: PersonResolver = {
-  getInfo: ({ azureId, upn }) =>
-    DEMO_PEOPLE.find((p) => p.azureId === azureId || p.upn === upn) ?? DEMO_ADA,
-  getDetails: ({ azureId, upn }) =>
-    DEMO_PEOPLE.find((p) => p.azureId === azureId || p.upn === upn) ?? DEMO_ADA,
-  search: ({ search }) => {
-    const q = search.toLowerCase();
-    return DEMO_PEOPLE.filter(
-      (p) =>
-        (p.name ?? '').toLowerCase().includes(q) ||
-        (p.department ?? '').toLowerCase().includes(q) ||
-        (p.jobTitle ?? '').toLowerCase().includes(q),
-    );
-  },
-  suggest: ({ search }) => {
-    const q = search.toLowerCase();
-    const matches = DEMO_PEOPLE.filter((p) => (p.name ?? '').toLowerCase().includes(q));
-    return {
-      totalCount: matches.length,
-      count: matches.length,
-      value: matches,
-    };
-  },
-};
+const DEMO_PEOPLE = MOCK_PEOPLE.slice(0, 3);
+const DEMO_PRIMARY_PERSON = DEMO_PEOPLE[0];
+const DEMO_SECONDARY_PERSON = DEMO_PEOPLE[1];
 
 const INITIAL_MARKDOWN = `# Fusion Markdown Package
 
@@ -704,14 +653,16 @@ export function Playground() {
 
             <Divider />
 
-            <PersonProvider resolver={DEMO_PERSON_RESOLVER}>
+            <PersonProvider resolver={mockPersonResolver}>
               <div
                 style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'flex-start' }}
               >
-                <PersonAvatar azureId="demo-ada" size="large" />
-                <PersonCard azureId="demo-ada" />
-                <div style={{ minWidth: '240px', flex: '1 1 240px' }}>
-                  <PersonListItem azureId="demo-grace" />
+                <PersonAvatar azureId={DEMO_PRIMARY_PERSON?.azureId} size="large" />
+                <PersonCard azureId={DEMO_PRIMARY_PERSON?.azureId} />
+                <div
+                  style={{ minWidth: '240px', flex: '1 1 240px', display: 'grid', gap: '0.75rem' }}
+                >
+                  <PersonListItem azureId={DEMO_SECONDARY_PERSON?.azureId} />
                   <PersonSelect
                     label="Assign owner"
                     placeholder="Search demo people..."
@@ -721,16 +672,34 @@ export function Playground() {
                       )
                     }
                   />
+                  <SearchableDropdownProvider resolver={mockSearchableDropdownResolver}>
+                    <SearchableDropdown
+                      label="Searchable dropdown (mock provider)"
+                      placeholder="Type to search apps/facilities..."
+                      onSelect={(e) =>
+                        appendLog(
+                          `[wave2] <SearchableDropdown> selected=${e.detail.selected.map((item) => item.title).join(', ') || 'none'}`,
+                        )
+                      }
+                    />
+                  </SearchableDropdownProvider>
                 </div>
               </div>
               <div style={{ marginTop: '1rem', display: 'grid', gap: '1rem' }}>
-                <PeopleViewer people={DEMO_PEOPLE} display="table" />
                 <PeoplePicker
-                  people={[DEMO_ADA]}
+                  people={DEMO_PRIMARY_PERSON ? [DEMO_PRIMARY_PERSON] : []}
+                  placeholder="Type to search and add people..."
                   onSelectionChanged={(e) =>
-                    appendLog(`[wave2] <PeoplePicker> count=${e.detail.people.length}`)
+                    appendLog(`[wave2] <PeoplePicker> count=${e.detail.length}`)
+                  }
+                  onPersonAdded={(e) =>
+                    appendLog(`[wave2] <PeoplePicker> added=${e.detail.name ?? e.detail.azureId}`)
+                  }
+                  onPersonRemoved={(e) =>
+                    appendLog(`[wave2] <PeoplePicker> removed=${e.detail.name ?? e.detail.azureId}`)
                   }
                 />
+                <PeopleViewer people={DEMO_PEOPLE} display="table" />
               </div>
             </PersonProvider>
           </div>
