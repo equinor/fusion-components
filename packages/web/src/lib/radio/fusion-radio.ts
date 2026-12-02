@@ -69,8 +69,8 @@ export class FusionRadio extends LitElement {
     .circle {
       width: var(--_size);
       height: var(--_size);
-      border-radius: var(--eds-spacing-border-radius-pill);
-      border: 2px solid var(--eds-color-border-accent-strong);
+      border-radius: var(--eds-spacing-border-radius-pill, 9999px);
+      border: 2px solid var(--eds-color-border-accent-strong, #007079);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -81,8 +81,8 @@ export class FusionRadio extends LitElement {
     .dot {
       width: calc(var(--_size) * 0.5);
       height: calc(var(--_size) * 0.5);
-      border-radius: var(--eds-spacing-border-radius-pill);
-      background-color: var(--eds-color-bg-accent-fill-emphasis-default);
+      border-radius: var(--eds-spacing-border-radius-pill, 9999px);
+      background-color: var(--eds-color-bg-accent-fill-emphasis-default, #007079);
       transform: scale(0);
       transition: transform 120ms ease;
     }
@@ -92,16 +92,16 @@ export class FusionRadio extends LitElement {
     }
 
     input:focus-visible + .circle {
-      outline: 2px solid var(--eds-color-border-focus);
+      outline: 2px solid var(--eds-color-border-focus, #007079);
       outline-offset: 2px;
     }
 
     :host([disabled]) .circle {
-      border-color: var(--eds-color-border-disabled);
+      border-color: var(--eds-color-border-disabled, #bebebe);
     }
 
     :host([disabled]) .dot {
-      background-color: var(--eds-color-bg-fill-emphasis-disabled);
+      background-color: var(--eds-color-bg-fill-emphasis-disabled, #eaeaea);
     }
   `;
 

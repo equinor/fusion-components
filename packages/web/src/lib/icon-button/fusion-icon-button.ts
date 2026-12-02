@@ -10,8 +10,9 @@ export type FusionIconButtonColor =
   | 'neutral'
   | 'success'
   | 'warning'
-  | 'danger';
-export type FusionIconButtonSize = 'x-small' | 'small' | 'medium' | 'large';
+  | 'danger'
+  | 'disabled';
+export type FusionIconButtonSize = 'x-small' | 'small' | 'medium' | 'large' | 'x-large';
 export type FusionIconButtonTarget = '_self' | '_blank' | '_parent' | '_top';
 
 export interface FusionIconButtonClickDetail {

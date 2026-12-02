@@ -87,6 +87,23 @@ const avatarStyle: CSSResult = css`
 export class FusionPersonAvatar extends PersonBaseElement {
   static override styles: CSSResult[] = [avatarStyle];
 
+  static override get observedAttributes(): string[] {
+    return [...super.observedAttributes, 'picture-src', 'show-letter'];
+  }
+
+  override attributeChangedCallback(
+    name: string,
+    oldVal: string | null,
+    newVal: string | null,
+  ): void {
+    if (name === 'picture-src') {
+      this.pictureSrc = newVal ?? undefined;
+    } else if (name === 'show-letter') {
+      this.showLetter = newVal !== null;
+    }
+    super.attributeChangedCallback(name, oldVal, newVal);
+  }
+
   @property({ type: String, reflect: true })
   size?: PersonAvatarSize;
 

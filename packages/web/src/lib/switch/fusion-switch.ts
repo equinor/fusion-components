@@ -34,9 +34,9 @@ export class FusionSwitch extends LitElement {
       width: 38px;
       height: 22px;
       padding: 2px;
-      border-radius: var(--eds-spacing-border-radius-pill);
-      border: 1px solid var(--eds-color-border-neutral-strong);
-      background-color: var(--eds-color-bg-neutral-fill-muted-default);
+      border-radius: var(--eds-spacing-border-radius-pill, 9999px);
+      border: 1px solid var(--eds-color-border-neutral-strong, #6f6f6f);
+      background-color: var(--eds-color-bg-neutral-fill-muted-default, #dcdcdc);
       cursor: pointer;
       box-sizing: border-box;
       transition:
@@ -45,41 +45,41 @@ export class FusionSwitch extends LitElement {
     }
 
     button:hover:not(:disabled) {
-      background-color: var(--eds-color-bg-neutral-fill-muted-hover);
+      background-color: var(--eds-color-bg-neutral-fill-muted-hover, #c8c8c8);
     }
 
     button[aria-checked='true'] {
-      background-color: var(--eds-color-bg-accent-fill-emphasis-default);
-      border-color: var(--eds-color-bg-accent-fill-emphasis-default);
+      background-color: var(--eds-color-bg-accent-fill-emphasis-default, #007079);
+      border-color: var(--eds-color-bg-accent-fill-emphasis-default, #007079);
     }
 
     button[aria-checked='true']:hover:not(:disabled) {
-      background-color: var(--eds-color-bg-accent-fill-emphasis-hover);
-      border-color: var(--eds-color-bg-accent-fill-emphasis-hover);
+      background-color: var(--eds-color-bg-accent-fill-emphasis-hover, #004f55);
+      border-color: var(--eds-color-bg-accent-fill-emphasis-hover, #004f55);
     }
 
     button:focus-visible {
-      outline: 2px solid var(--eds-color-border-focus);
+      outline: 2px solid var(--eds-color-border-focus, #007079);
       outline-offset: 2px;
     }
 
     button:disabled {
       cursor: not-allowed;
-      background-color: var(--eds-color-bg-disabled);
-      border-color: var(--eds-color-border-disabled);
+      background-color: var(--eds-color-bg-disabled, #eaeaea);
+      border-color: var(--eds-color-border-disabled, #bebebe);
     }
 
     button[aria-checked='true']:disabled {
-      background-color: var(--eds-color-bg-fill-emphasis-disabled);
-      border-color: var(--eds-color-bg-fill-emphasis-disabled);
+      background-color: var(--eds-color-bg-fill-emphasis-disabled, #eaeaea);
+      border-color: var(--eds-color-bg-fill-emphasis-disabled, #eaeaea);
     }
 
     .thumb {
       width: 16px;
       height: 16px;
-      border-radius: var(--eds-spacing-border-radius-pill);
-      background-color: var(--eds-color-bg-neutral-surface);
-      box-shadow: var(--eds-elevation-low);
+      border-radius: var(--eds-spacing-border-radius-pill, 9999px);
+      background-color: var(--eds-color-bg-neutral-surface, #ffffff);
+      box-shadow: var(--eds-elevation-low, 0 1px 2px rgba(0, 0, 0, 0.2));
       transform: translateX(0);
       transition: transform 140ms ease;
     }

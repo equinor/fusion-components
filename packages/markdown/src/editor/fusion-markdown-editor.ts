@@ -118,14 +118,17 @@ export class FusionMarkdownEditor extends LitElement {
       cursor: auto;
     }
 
-    :host([menu-size='small']) {
-      --content-resize: 0.8;
+    :host([menu-size='small']),
+    :host([menusize='small']) {
+      --content-resize: 0.75;
     }
-    :host([menu-size='medium']) {
+    :host([menu-size='medium']),
+    :host([menusize='medium']) {
       --content-resize: 1;
     }
-    :host([menu-size='large']) {
-      --content-resize: 1.2;
+    :host([menu-size='large']),
+    :host([menusize='large']) {
+      --content-resize: 1.35;
     }
 
     .container {
@@ -223,7 +226,36 @@ export class FusionMarkdownEditor extends LitElement {
       border-radius: 4px;
       overflow-x: auto;
     }
+
+    .toolbar-btn fusion-icon {
+      width: calc(18px * var(--content-resize, 1));
+      height: calc(18px * var(--content-resize, 1));
+    }
   `;
+
+  static override get observedAttributes(): string[] {
+    return [...super.observedAttributes, 'menusize', 'minheight', 'menuitems'];
+  }
+
+  override attributeChangedCallback(
+    name: string,
+    oldVal: string | null,
+    newVal: string | null,
+  ): void {
+    if (name === 'menusize' && newVal) {
+      this.menuSize = newVal as FusionMarkdownMenuSize;
+    } else if (name === 'minheight') {
+      this.minHeight = newVal ?? undefined;
+    } else if (name === 'menuitems') {
+      this.menuItems = newVal
+        ? (newVal
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean) as FusionMarkdownMenuItem[])
+        : DEFAULT_MENU_ITEMS;
+    }
+    super.attributeChangedCallback(name, oldVal, newVal);
+  }
 
   @property({
     type: Array,
@@ -416,7 +448,7 @@ export class FusionMarkdownEditor extends LitElement {
               >
                 ${
                   meta.icon
-                    ? html`<fusion-icon name=${meta.icon} size="16"></fusion-icon>`
+                    ? html`<fusion-icon name=${meta.icon}></fusion-icon>`
                     : html`<span>${meta.text}</span>`
                 }
               </button>

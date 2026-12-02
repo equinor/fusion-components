@@ -28,6 +28,23 @@ const isSyntheticDomEnvironment = (): boolean => {
  * Resolves person identity lazily once intersecting the viewport (or immediately in synthetic test DOMs).
  */
 export abstract class PersonBaseElement extends LitElement implements PersonBaseElementProps {
+  static override get observedAttributes(): string[] {
+    return [...super.observedAttributes, 'azure-id', 'resolve-id'];
+  }
+
+  override attributeChangedCallback(
+    name: string,
+    oldVal: string | null,
+    newVal: string | null,
+  ): void {
+    if (name === 'azure-id') {
+      this.azureId = newVal ?? undefined;
+    } else if (name === 'resolve-id') {
+      this.resolveId = newVal ?? undefined;
+    }
+    super.attributeChangedCallback(name, oldVal, newVal);
+  }
+
   @property({ type: String })
   public azureId?: string;
 

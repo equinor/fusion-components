@@ -20,11 +20,12 @@ export class FusionIconButtonToggle extends LitElement {
   static override styles = css`
     :host {
       display: inline-flex;
+      vertical-align: middle;
       --_size: 2.5rem;
       --_icon-size: 1.5rem;
-      --_color: var(--eds-color-text-accent-strong);
-      --_bg-hover: var(--eds-color-bg-accent-fill-muted-hover);
-      --_bg-active: var(--eds-color-bg-accent-fill-muted-active);
+      --_color: var(--eds-color-text-accent-strong, #007079);
+      --_bg-hover: var(--eds-color-bg-accent-fill-muted-hover, #deedee);
+      --_bg-active: var(--eds-color-bg-accent-fill-muted-active, #c3e0e2);
     }
 
     :host([size='x-small']) {
@@ -47,16 +48,40 @@ export class FusionIconButtonToggle extends LitElement {
       --_icon-size: 1.75rem;
     }
 
-    :host([data-active-color='secondary']) {
-      --_color: var(--eds-color-text-neutral-strong);
-      --_bg-hover: var(--eds-color-bg-neutral-fill-muted-hover);
-      --_bg-active: var(--eds-color-bg-neutral-fill-muted-active);
+    :host([size='x-large']) {
+      --_size: 3.5rem;
+      --_icon-size: 2.25rem;
+    }
+
+    :host([data-active-color='secondary']),
+    :host([data-active-color='neutral']) {
+      --_color: var(--eds-color-text-neutral-strong, #243746);
+      --_bg-hover: var(--eds-color-bg-neutral-fill-muted-hover, #dcdcdc);
+      --_bg-active: var(--eds-color-bg-neutral-fill-muted-active, #bebebe);
+    }
+
+    :host([data-active-color='success']) {
+      --_color: var(--eds-color-text-success-strong, #358132);
+      --_bg-hover: var(--eds-color-bg-success-fill-muted-hover, #c1e7c1);
+      --_bg-active: var(--eds-color-bg-success-fill-muted-active, #a1d8a1);
     }
 
     :host([data-active-color='danger']) {
-      --_color: var(--eds-color-text-danger-strong);
-      --_bg-hover: var(--eds-color-bg-danger-fill-muted-hover);
-      --_bg-active: var(--eds-color-bg-danger-fill-muted-active);
+      --_color: var(--eds-color-text-danger-strong, #b30d2f);
+      --_bg-hover: var(--eds-color-bg-danger-fill-muted-hover, #ffc1c1);
+      --_bg-active: var(--eds-color-bg-danger-fill-muted-active, #ffa3a3);
+    }
+
+    :host([data-active-color='warning']) {
+      --_color: var(--eds-color-text-warning-strong, #ad6200);
+      --_bg-hover: var(--eds-color-bg-warning-fill-muted-hover, #ffe7d6);
+      --_bg-active: var(--eds-color-bg-warning-fill-muted-active, #ffd2b3);
+    }
+
+    :host([data-active-color='disabled']) {
+      --_color: var(--eds-color-text-disabled, #bebebe);
+      --_bg-hover: transparent;
+      --_bg-active: transparent;
     }
 
     button {
@@ -67,7 +92,7 @@ export class FusionIconButtonToggle extends LitElement {
       height: var(--_size);
       padding: 0;
       border: 0;
-      border-radius: var(--eds-spacing-border-radius-rounded);
+      border-radius: var(--eds-spacing-border-radius-rounded, 4px);
       background-color: transparent;
       color: var(--_color);
       cursor: pointer;
@@ -75,7 +100,7 @@ export class FusionIconButtonToggle extends LitElement {
     }
 
     :host([rounded]) button {
-      border-radius: var(--eds-spacing-border-radius-pill);
+      border-radius: var(--eds-spacing-border-radius-pill, 9999px);
     }
 
     button:hover:not(:disabled) {
@@ -87,20 +112,51 @@ export class FusionIconButtonToggle extends LitElement {
     }
 
     button:focus-visible {
-      outline: 2px solid var(--eds-color-border-focus);
+      outline: 2px solid var(--eds-color-border-focus, #007079);
       outline-offset: 2px;
     }
 
     button:disabled {
       cursor: not-allowed;
-      color: var(--eds-color-text-disabled);
+      color: var(--eds-color-text-disabled, #bebebe);
     }
 
     fusion-icon {
+      --fusion-icon-size: var(--_icon-size);
       width: var(--_icon-size);
       height: var(--_icon-size);
     }
+
+    ::slotted(svg),
+    ::slotted(img) {
+      width: var(--_icon-size);
+      height: var(--_icon-size);
+      fill: currentColor;
+      object-fit: contain;
+      display: block;
+    }
   `;
+
+  static override get observedAttributes(): string[] {
+    return [...super.observedAttributes, 'onicon', 'officon', 'oncolor', 'offcolor'];
+  }
+
+  override attributeChangedCallback(
+    name: string,
+    oldVal: string | null,
+    newVal: string | null,
+  ): void {
+    if (name === 'onicon') {
+      this.onIcon = newVal ?? undefined;
+    } else if (name === 'officon') {
+      this.offIcon = newVal ?? undefined;
+    } else if (name === 'oncolor') {
+      this.onColor = (newVal as FusionIconButtonColor | null) ?? undefined;
+    } else if (name === 'offcolor') {
+      this.offColor = (newVal as FusionIconButtonColor | null) ?? undefined;
+    }
+    super.attributeChangedCallback(name, oldVal, newVal);
+  }
 
   @property({ type: Boolean, reflect: true })
   on = false;
@@ -111,11 +167,14 @@ export class FusionIconButtonToggle extends LitElement {
   @property({ type: String, attribute: 'off-icon' })
   offIcon?: FusionIconName | string;
 
+  @property({ type: String, reflect: true })
+  color?: FusionIconButtonColor;
+
   @property({ type: String, attribute: 'on-color' })
-  onColor: FusionIconButtonColor = 'primary';
+  onColor?: FusionIconButtonColor;
 
   @property({ type: String, attribute: 'off-color' })
-  offColor: FusionIconButtonColor = 'secondary';
+  offColor?: FusionIconButtonColor;
 
   @property({ type: String, reflect: true })
   size: FusionIconButtonSize = 'medium';
@@ -136,7 +195,10 @@ export class FusionIconButtonToggle extends LitElement {
   ariaLabelOff?: string;
 
   protected override willUpdate(): void {
-    const activeColor = this.on ? this.onColor : this.offColor;
+    const fallbackColor = this.color ?? 'primary';
+    const activeColor = this.on
+      ? (this.onColor ?? fallbackColor)
+      : (this.offColor ?? fallbackColor);
     this.dataset.activeColor = activeColor;
   }
 

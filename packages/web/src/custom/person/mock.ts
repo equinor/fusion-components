@@ -170,8 +170,46 @@ export function generateMockIds(min: number, max: number, seed = 123): string[] 
   return Array.from({ length: count }, () => deterministicUuid(rng));
 }
 
-function createMockAvatarSvg(avatarColor: string, name: string): string {
-  return createInitialsAvatarUrl(name, avatarColor);
+const PORTRAIT_BACKGROUNDS = ['#e5eff1', '#ece8f6', '#eef2e6', '#f5ece4', '#e4eef5'] as const;
+const PORTRAIT_SKIN_TONES = ['#f3cfb3', '#e8b896', '#d99e77', '#c5855c', '#8d5524'] as const;
+const PORTRAIT_HAIR_COLORS = ['#2c222b', '#4a3728', '#7b4b2a', '#b58143', '#5c5c5c'] as const;
+const PORTRAIT_SHIRT_COLORS = ['#007079', '#243746', '#3d5a80', '#5a4a78', '#2f6f4e'] as const;
+
+function createMockAvatarSvg(
+  avatarColor: string,
+  name: string,
+  options?: { isSystemAccount?: boolean; forceInitials?: boolean },
+): string {
+  if (options?.isSystemAccount || options?.forceInitials) {
+    return createInitialsAvatarUrl(name, avatarColor);
+  }
+  const rng = mulberry32(hashString(`portrait:${name}`));
+  const bg = pick(rng, PORTRAIT_BACKGROUNDS);
+  const skin = pick(rng, PORTRAIT_SKIN_TONES);
+  const hair = pick(rng, PORTRAIT_HAIR_COLORS);
+  const shirt = pick(rng, PORTRAIT_SHIRT_COLORS);
+  const clipId = `c${hashString(name).toString(36)}`;
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+      <defs>
+        <clipPath id="${clipId}">
+          <circle cx="32" cy="32" r="28" />
+        </clipPath>
+      </defs>
+      <circle cx="32" cy="32" r="32" fill="${avatarColor}" />
+      <g clip-path="url(#${clipId})">
+        <rect width="64" height="64" fill="${bg}" />
+        <path d="M10 64 C10 47 20 42 32 42 C44 42 54 47 54 64 Z" fill="${shirt}" />
+        <rect x="27" y="36" width="10" height="9" rx="4" fill="${skin}" />
+        <circle cx="32" cy="27" r="12" fill="${skin}" />
+        <path d="M19 26 C19 16 25 12 32 12 C39 12 45 16 45 26 C42 21 38 19 32 19 C26 19 22 21 19 26 Z" fill="${hair}" />
+        <circle cx="27.5" cy="27" r="1.4" fill="#1f2933" />
+        <circle cx="36.5" cy="27" r="1.4" fill="#1f2933" />
+        <path d="M28 32 Q32 35 36 32" stroke="#7a4b3a" stroke-width="1.5" fill="none" stroke-linecap="round" />
+      </g>
+    </svg>
+  `;
+  return `data:image/svg+xml;base64,${btoa(svg)}`;
 }
 
 /**
@@ -200,6 +238,7 @@ export function generateMockPerson(args: {
   const avatarUrl = createMockAvatarSvg(
     avatarColor,
     isSystemAccount ? (applicationName ?? name) : name,
+    { isSystemAccount },
   );
 
   const managerFirst = pick(rng, FIRST_NAMES);

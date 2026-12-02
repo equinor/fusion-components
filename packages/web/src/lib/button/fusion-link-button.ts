@@ -18,13 +18,13 @@ export class FusionLinkButton extends LitElement {
   static override styles = css`
     :host {
       display: inline-flex;
-      --_btn-bg: var(--eds-color-bg-accent-fill-emphasis-default);
-      --_btn-bg-hover: var(--eds-color-bg-accent-fill-emphasis-hover);
-      --_btn-bg-active: var(--eds-color-bg-accent-fill-emphasis-active);
-      --_btn-color: var(--eds-color-text-accent-strong-on-emphasis);
+      --_btn-bg: var(--eds-color-bg-accent-fill-emphasis-default, #007079);
+      --_btn-bg-hover: var(--eds-color-bg-accent-fill-emphasis-hover, #004f55);
+      --_btn-bg-active: var(--eds-color-bg-accent-fill-emphasis-active, #003b40);
+      --_btn-color: var(--eds-color-text-accent-strong-on-emphasis, #ffffff);
       --_btn-border: transparent;
       --_btn-height: 2.25rem;
-      --_btn-padding-x: var(--eds-spacing-horizontal-md);
+      --_btn-padding-x: var(--eds-spacing-horizontal-md, 1rem);
       --_btn-font-size: 0.875rem;
     }
 
@@ -34,77 +34,78 @@ export class FusionLinkButton extends LitElement {
     }
 
     :host([color='secondary']) {
-      --_btn-bg: var(--eds-color-bg-neutral-fill-emphasis-default);
-      --_btn-bg-hover: var(--eds-color-bg-neutral-fill-emphasis-hover);
-      --_btn-bg-active: var(--eds-color-bg-neutral-fill-emphasis-active);
-      --_btn-color: var(--eds-color-text-neutral-strong-on-emphasis);
+      --_btn-bg: var(--eds-color-bg-neutral-fill-emphasis-default, #243746);
+      --_btn-bg-hover: var(--eds-color-bg-neutral-fill-emphasis-hover, #182530);
+      --_btn-bg-active: var(--eds-color-bg-neutral-fill-emphasis-active, #0f1820);
+      --_btn-color: var(--eds-color-text-neutral-strong-on-emphasis, #ffffff);
     }
 
     :host([color='danger']) {
-      --_btn-bg: var(--eds-color-bg-danger-fill-emphasis-default);
-      --_btn-bg-hover: var(--eds-color-bg-danger-fill-emphasis-hover);
-      --_btn-bg-active: var(--eds-color-bg-danger-fill-emphasis-active);
-      --_btn-color: var(--eds-color-text-danger-strong-on-emphasis);
+      --_btn-bg: var(--eds-color-bg-danger-fill-emphasis-default, #eb0000);
+      --_btn-bg-hover: var(--eds-color-bg-danger-fill-emphasis-hover, #b30d2f);
+      --_btn-bg-active: var(--eds-color-bg-danger-fill-emphasis-active, #8c0a24);
+      --_btn-color: var(--eds-color-text-danger-strong-on-emphasis, #ffffff);
     }
 
     :host([variant='outlined']) {
       --_btn-bg: transparent;
-      --_btn-bg-hover: var(--eds-color-bg-accent-fill-muted-hover);
-      --_btn-bg-active: var(--eds-color-bg-accent-fill-muted-active);
-      --_btn-color: var(--eds-color-text-accent-strong);
-      --_btn-border: var(--eds-color-border-accent-strong);
+      --_btn-bg-hover: var(--eds-color-bg-accent-fill-muted-hover, #deedee);
+      --_btn-bg-active: var(--eds-color-bg-accent-fill-muted-active, #c3e0e2);
+      --_btn-color: var(--eds-color-text-accent-strong, #007079);
+      --_btn-border: var(--eds-color-border-accent-strong, #007079);
     }
 
     :host([variant='outlined'][color='secondary']) {
-      --_btn-bg-hover: var(--eds-color-bg-neutral-fill-muted-hover);
-      --_btn-bg-active: var(--eds-color-bg-neutral-fill-muted-active);
-      --_btn-color: var(--eds-color-text-neutral-strong);
-      --_btn-border: var(--eds-color-border-neutral-strong);
+      --_btn-bg-hover: var(--eds-color-bg-neutral-fill-muted-hover, #e6eaed);
+      --_btn-bg-active: var(--eds-color-bg-neutral-fill-muted-active, #d5dce0);
+      --_btn-color: var(--eds-color-text-neutral-strong, #243746);
+      --_btn-border: var(--eds-color-border-neutral-strong, #243746);
     }
 
     :host([variant='outlined'][color='danger']) {
-      --_btn-bg-hover: var(--eds-color-bg-danger-fill-muted-hover);
-      --_btn-bg-active: var(--eds-color-bg-danger-fill-muted-active);
-      --_btn-color: var(--eds-color-text-danger-strong);
-      --_btn-border: var(--eds-color-border-danger-strong);
+      --_btn-bg-hover: var(--eds-color-bg-danger-fill-muted-hover, #ffebee);
+      --_btn-bg-active: var(--eds-color-bg-danger-fill-muted-active, #ffcdd2);
+      --_btn-color: var(--eds-color-text-danger-strong, #eb0000);
+      --_btn-border: var(--eds-color-border-danger-strong, #eb0000);
     }
 
     :host([variant='ghost']) {
       --_btn-bg: transparent;
-      --_btn-bg-hover: var(--eds-color-bg-accent-fill-muted-hover);
-      --_btn-bg-active: var(--eds-color-bg-accent-fill-muted-active);
-      --_btn-color: var(--eds-color-text-accent-strong);
+      --_btn-bg-hover: var(--eds-color-bg-accent-fill-muted-hover, #deedee);
+      --_btn-bg-active: var(--eds-color-bg-accent-fill-muted-active, #c3e0e2);
+      --_btn-color: var(--eds-color-text-accent-strong, #007079);
       --_btn-border: transparent;
     }
 
     :host([variant='ghost'][color='secondary']) {
-      --_btn-bg-hover: var(--eds-color-bg-neutral-fill-muted-hover);
-      --_btn-bg-active: var(--eds-color-bg-neutral-fill-muted-active);
-      --_btn-color: var(--eds-color-text-neutral-strong);
+      --_btn-bg-hover: var(--eds-color-bg-neutral-fill-muted-hover, #e6eaed);
+      --_btn-bg-active: var(--eds-color-bg-neutral-fill-muted-active, #d5dce0);
+      --_btn-color: var(--eds-color-text-neutral-strong, #243746);
     }
 
     :host([variant='ghost'][color='danger']) {
-      --_btn-bg-hover: var(--eds-color-bg-danger-fill-muted-hover);
-      --_btn-bg-active: var(--eds-color-bg-danger-fill-muted-active);
-      --_btn-color: var(--eds-color-text-danger-strong);
+      --_btn-bg-hover: var(--eds-color-bg-danger-fill-muted-hover, #ffebee);
+      --_btn-bg-active: var(--eds-color-bg-danger-fill-muted-active, #ffcdd2);
+      --_btn-color: var(--eds-color-text-danger-strong, #eb0000);
     }
 
     :host([dense]) {
-      --_btn-height: 1.75rem;
-      --_btn-padding-x: var(--eds-spacing-horizontal-sm);
-      --_btn-font-size: 0.8125rem;
+      --_btn-height: 1.5rem;
+      --_btn-padding-x: 0.5rem;
+      --_btn-font-size: 0.75rem;
     }
 
     a {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: var(--eds-spacing-horizontal-xs);
+      gap: var(--eds-spacing-horizontal-xs, 0.5rem);
       width: 100%;
       min-height: var(--_btn-height);
+      height: var(--_btn-height);
       padding: 0 var(--_btn-padding-x);
       border: 1px solid var(--_btn-border);
-      border-radius: var(--eds-spacing-border-radius-rounded);
+      border-radius: var(--eds-spacing-border-radius-rounded, 4px);
       background-color: var(--_btn-bg);
       color: var(--_btn-color);
       font-family: inherit;
@@ -117,7 +118,8 @@ export class FusionLinkButton extends LitElement {
       transition: background-color 120ms ease, border-color 120ms ease;
     }
 
-    :host([expand-content]) a {
+    :host([expand-content]) a,
+    :host([expandcontent]) a {
       justify-content: space-between;
     }
 
@@ -130,17 +132,50 @@ export class FusionLinkButton extends LitElement {
     }
 
     a:focus-visible {
-      outline: 2px solid var(--eds-color-border-focus);
+      outline: 2px solid var(--eds-color-border-focus, #007079);
       outline-offset: 2px;
     }
 
     a[aria-disabled='true'] {
       pointer-events: none;
-      background-color: var(--eds-color-bg-disabled);
-      color: var(--eds-color-text-disabled);
-      border-color: var(--eds-color-border-disabled);
+      background-color: var(--eds-color-bg-disabled, #eaeaea);
+      color: var(--eds-color-text-disabled, #6f6f6f);
+      border-color: var(--eds-color-border-disabled, #bebebe);
+    }
+
+    :host([variant='outlined']) a[aria-disabled='true'] {
+      background-color: transparent;
+      border-color: var(--eds-color-border-disabled, #bebebe);
+    }
+
+    :host([variant='ghost']) a[aria-disabled='true'] {
+      background-color: transparent;
+      border-color: transparent;
+    }
+
+    fusion-icon {
+      width: 1.125rem;
+      height: 1.125rem;
+      flex-shrink: 0;
     }
   `;
+
+  static override get observedAttributes(): string[] {
+    return [...super.observedAttributes, 'expandcontent', 'trailingicon'];
+  }
+
+  override attributeChangedCallback(
+    name: string,
+    oldVal: string | null,
+    newVal: string | null,
+  ): void {
+    if (name === 'expandcontent') {
+      this.expandContent = newVal !== null;
+    } else if (name === 'trailingicon') {
+      this.trailingIcon = newVal !== null;
+    }
+    super.attributeChangedCallback(name, oldVal, newVal);
+  }
 
   @property({ type: String })
   href = '';

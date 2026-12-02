@@ -26,16 +26,26 @@ export class FusionFormField extends LitElement {
       width: 100%;
     }
 
-    :host([align-end]) .root {
-      flex-direction: row-reverse;
-    }
-
-    :host([space-between]) {
+    :host([align-end]),
+    :host([alignend]) {
       display: flex;
       width: 100%;
     }
 
-    :host([space-between]) .root {
+    :host([align-end]) .root,
+    :host([alignend]) .root {
+      flex-direction: row-reverse;
+      justify-content: flex-start;
+    }
+
+    :host([space-between]),
+    :host([spacebetween]) {
+      display: flex;
+      width: 100%;
+    }
+
+    :host([space-between]) .root,
+    :host([spacebetween]) .root {
       justify-content: space-between;
     }
 
@@ -52,6 +62,23 @@ export class FusionFormField extends LitElement {
       text-overflow: ellipsis;
     }
   `;
+
+  static override get observedAttributes(): string[] {
+    return [...super.observedAttributes, 'alignend', 'spacebetween'];
+  }
+
+  override attributeChangedCallback(
+    name: string,
+    oldVal: string | null,
+    newVal: string | null,
+  ): void {
+    if (name === 'alignend') {
+      this.alignEnd = newVal !== null;
+    } else if (name === 'spacebetween') {
+      this.spaceBetween = newVal !== null;
+    }
+    super.attributeChangedCallback(name, oldVal, newVal);
+  }
 
   @property({ type: String })
   label = '';

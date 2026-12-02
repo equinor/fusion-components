@@ -25,6 +25,8 @@ import {
   email,
   error_outlined,
   external_link,
+  favorite_filled,
+  favorite_outlined,
   filter_alt,
   format_bold,
   format_clear,
@@ -66,6 +68,8 @@ import {
   visibility,
   visibility_off,
   warning_outlined,
+  wifi,
+  wifi_off,
   world,
 } from '@equinor/eds-icons';
 import { css, html, LitElement, nothing, svg } from 'lit';
@@ -112,6 +116,8 @@ const CORE_EDS_ICONS: Record<string, IconData> = {
   email,
   error_outlined,
   external_link,
+  favorite_filled,
+  favorite_outlined,
   filter_alt,
   format_bold,
   format_clear,
@@ -153,6 +159,8 @@ const CORE_EDS_ICONS: Record<string, IconData> = {
   visibility,
   visibility_off,
   warning_outlined,
+  wifi,
+  wifi_off,
   world,
 };
 

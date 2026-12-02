@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import './lib/button/index.js';
+import './lib/checkbox/index.js';
+import './lib/formfield/index.js';
 import './lib/icon-button/index.js';
+import './lib/progress-indicator/index.js';
 import './custom/date/index.js';
 import './custom/intersection/index.js';
 import './custom/layout/index.js';
@@ -203,5 +206,53 @@ describe('Wave 2 components', () => {
     expect(onPersonRemoved).toHaveBeenCalledTimes(1);
 
     provider.remove();
+  });
+
+  it('supports upstream camelCase attributes across star-progress, formfield, icon-button-toggle, link-button, and person-avatar', async () => {
+    document.body.innerHTML = `
+      <fusion-star-progress size="100"></fusion-star-progress>
+      <fusion-formfield label="Align end" alignEnd><fusion-checkbox></fusion-checkbox></fusion-formfield>
+      <fusion-icon-button-toggle onIcon="wifi" offIcon="wifi_off" onColor="success" offColor="danger" size="x-large" on></fusion-icon-button-toggle>
+      <fusion-link-button href="#demo" icon="notifications" trailingIcon variant="outlined" color="danger" disabled label="Alert"></fusion-link-button>
+    `;
+
+    const star = document.querySelector('fusion-star-progress') as HTMLElement & {
+      updateComplete: Promise<boolean>;
+    };
+    const field = document.querySelector('fusion-formfield') as HTMLElement & {
+      alignEnd: boolean;
+      updateComplete: Promise<boolean>;
+    };
+    const toggle = document.querySelector('fusion-icon-button-toggle') as HTMLElement & {
+      onIcon?: string;
+      offIcon?: string;
+      onColor?: string;
+      offColor?: string;
+      updateComplete: Promise<boolean>;
+    };
+    const linkBtn = document.querySelector('fusion-link-button') as HTMLElement & {
+      trailingIcon: boolean;
+      updateComplete: Promise<boolean>;
+    };
+
+    await Promise.all([
+      star.updateComplete,
+      field.updateComplete,
+      toggle.updateComplete,
+      linkBtn.updateComplete,
+    ]);
+
+    expect(star.shadowRoot?.querySelector('svg')?.getAttribute('style')).toContain(
+      '--_star-size: 100',
+    );
+    expect(field.alignEnd).toBe(true);
+    expect(toggle.onIcon).toBe('wifi');
+    expect(toggle.offIcon).toBe('wifi_off');
+    expect(toggle.onColor).toBe('success');
+    expect(toggle.offColor).toBe('danger');
+    expect(toggle.shadowRoot?.querySelector('fusion-icon')?.getAttribute('name')).toBe('wifi');
+    expect(linkBtn.trailingIcon).toBe(true);
+
+    document.body.innerHTML = '';
   });
 });

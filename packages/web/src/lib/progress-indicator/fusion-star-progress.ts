@@ -4,9 +4,17 @@ import type { FusionProgressColor, FusionProgressSize } from './fusion-circular-
 
 export const FUSION_STAR_PROGRESS_TAG = 'fusion-star-progress';
 
+const NAMED_STAR_SIZES: Record<FusionProgressSize, number> = {
+  'x-small': 20,
+  small: 28,
+  medium: 40,
+  large: 56,
+  'x-large': 72,
+};
+
 /**
  * Fusion Equinor-star animated progress indicator with optional status text,
- * styled with EDS v2 tokens.
+ * styled with EDS v2 tokens and Equinor Energy Red by default.
  *
  * @element fusion-star-progress
  * @slot - Optional text displayed beneath the star indicator.
@@ -14,61 +22,41 @@ export const FUSION_STAR_PROGRESS_TAG = 'fusion-star-progress';
 export class FusionStarProgress extends LitElement {
   static override styles = css`
     :host {
-      display: inline-flex;
+      display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: var(--eds-spacing-vertical-xs);
       font-family: inherit;
-      color: var(--eds-color-text-neutral-subtle);
+      color: var(--fwc-star-progress-color, var(--eds_logo__fill_positive, #eb0037));
+      --_star-size: var(--fwc-star-progress-size, 200);
+    }
+
+    :host([color='primary']) {
+      color: var(--fwc-star-progress-color, var(--eds_logo__fill_positive, #eb0037));
+    }
+
+    :host([color='neutral']) {
+      color: var(--eds-color-text-neutral-strong);
+    }
+
+    :host([color='success']) {
+      color: var(--eds-color-text-success-strong);
+    }
+
+    :host([color='warning']) {
+      color: var(--eds-color-text-warning-strong);
+    }
+
+    :host([color='danger']) {
+      color: var(--eds-color-text-danger-strong);
     }
 
     svg {
       display: block;
-    }
-
-    svg[data-size='x-small'] {
-      height: 20px;
-      width: 17px;
-    }
-
-    svg[data-size='small'] {
-      height: 28px;
-      width: 24px;
-    }
-
-    svg[data-size='medium'] {
-      height: 40px;
-      width: 34px;
-    }
-
-    svg[data-size='large'] {
-      height: 56px;
-      width: 47px;
-    }
-
-    svg[data-size='x-large'] {
-      height: 72px;
-      width: 60px;
-    }
-
-    svg[data-color='primary'] {
-      color: var(--eds-color-text-accent-strong);
-    }
-
-    svg[data-color='neutral'] {
-      color: var(--eds-color-text-neutral-strong);
-    }
-
-    svg[data-color='success'] {
-      color: var(--eds-color-text-success-strong);
-    }
-
-    svg[data-color='warning'] {
-      color: var(--eds-color-text-warning-strong);
-    }
-
-    svg[data-color='danger'] {
-      color: var(--eds-color-text-danger-strong);
+      height: calc(var(--_star-size) * 1px);
+      width: calc(var(--_star-size) / 1.2 * 1px);
+      fill: currentColor;
     }
 
     .graphics path {
@@ -130,11 +118,15 @@ export class FusionStarProgress extends LitElement {
     }
   `;
 
+  /**
+   * Star height in pixels (e.g. `100`, `200`, matching upstream `fwc-star-progress`)
+   * or a named size (`x-small` | `small` | `medium` | `large` | `x-large`).
+   */
   @property({ type: String, reflect: true })
-  size: FusionProgressSize = 'medium';
+  size: FusionProgressSize | number | string = '200';
 
   @property({ type: String, reflect: true })
-  color: FusionProgressColor = 'primary';
+  color?: FusionProgressColor;
 
   @property({ type: String })
   text?: string;
@@ -142,14 +134,31 @@ export class FusionStarProgress extends LitElement {
   @property({ type: String })
   label = 'Loading';
 
+  private resolvePixelSize(): number {
+    if (typeof this.size === 'number' && Number.isFinite(this.size) && this.size > 0) {
+      return this.size;
+    }
+    const raw = String(this.size ?? '').trim();
+    if (raw in NAMED_STAR_SIZES) {
+      return NAMED_STAR_SIZES[raw as FusionProgressSize];
+    }
+    const parsed = Number.parseFloat(raw);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return parsed;
+    }
+    return 200;
+  }
+
   override render() {
+    const px = this.resolvePixelSize();
     return html`
       <svg
         part="svg"
         role="progressbar"
         aria-label=${this.text || this.label}
-        data-size=${this.size}
-        data-color=${this.color}
+        data-size=${String(this.size)}
+        data-color=${this.color ?? 'primary'}
+        style="--_star-size: ${px};"
         viewBox="0 0 40 48"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"

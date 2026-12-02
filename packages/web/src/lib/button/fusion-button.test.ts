@@ -14,9 +14,26 @@ describe('FusionButton', () => {
 
     const nativeButton = el.shadowRoot?.querySelector('button');
     expect(nativeButton).not.toBeNull();
-    expect(nativeButton?.dataset.variant).toBe('primary');
+    expect(nativeButton?.dataset.variant).toBe('contained');
+    expect(nativeButton?.dataset.color).toBe('primary');
     expect(nativeButton?.dataset.size).toBe('md');
     expect(nativeButton?.disabled).toBe(false);
+  });
+
+  it('supports dense, outlined, ghost, expandContent, and trailingIcon attributes', async () => {
+    document.body.innerHTML = `
+      <fusion-button variant="outlined" color="danger" dense expandContent trailingIcon icon="notifications" label="Alert"></fusion-button>
+    `;
+    const el = document.querySelector(FUSION_BUTTON_TAG) as FusionButton;
+    await el.updateComplete;
+
+    const nativeButton = el.shadowRoot?.querySelector('button');
+    expect(nativeButton?.dataset.variant).toBe('outlined');
+    expect(nativeButton?.dataset.color).toBe('danger');
+    expect(el.dense).toBe(true);
+    expect(el.expandContent).toBe(true);
+    expect(el.trailingIcon).toBe(true);
+    expect(nativeButton?.querySelector('fusion-icon')?.getAttribute('name')).toBe('notifications');
   });
 
   it('dispatches fusion-click with variant detail when clicked', async () => {

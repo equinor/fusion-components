@@ -24,11 +24,39 @@ export class FusionCheckbox extends LitElement {
       justify-content: center;
       vertical-align: middle;
       cursor: pointer;
-      --_box-size: var(--fusion-checkbox-size, 18px);
-      --_touch-pad: var(--fusion-checkbox-spacing, 9px);
+      --_box-size: var(--fwc-checkbox-size, var(--fusion-checkbox-size, 18px));
+      --_touch-pad: var(
+        --fwc-checkbox-spacing,
+        var(--fusion-checkbox-spacing, calc(var(--_box-size) / 2))
+      );
     }
 
-    :host([reduced-touch-target]) {
+    :host([size='x-small']) {
+      --_box-size: 8px;
+    }
+
+    :host([size='smaller']) {
+      --_box-size: 12px;
+    }
+
+    :host([size='small']) {
+      --_box-size: 16px;
+    }
+
+    :host([size='medium']) {
+      --_box-size: 24px;
+    }
+
+    :host([size='large']) {
+      --_box-size: 32px;
+    }
+
+    :host([size='x-large']) {
+      --_box-size: 64px;
+    }
+
+    :host([reduced-touch-target]),
+    :host([reducedtouchtarget]) {
       --_touch-pad: 4px;
     }
 
@@ -66,10 +94,10 @@ export class FusionCheckbox extends LitElement {
     .box {
       width: var(--_box-size);
       height: var(--_box-size);
-      border-radius: var(--eds-spacing-border-radius-rounded);
-      border: 2px solid var(--eds-color-border-accent-strong);
+      border-radius: var(--eds-spacing-border-radius-rounded, 4px);
+      border: 2px solid var(--eds-color-border-accent-strong, #007079);
       background-color: transparent;
-      color: var(--eds-color-text-accent-strong-on-emphasis);
+      color: var(--eds-color-text-accent-strong-on-emphasis, #ffffff);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -81,34 +109,37 @@ export class FusionCheckbox extends LitElement {
 
     input:checked + .box,
     input:indeterminate + .box {
-      background-color: var(--eds-color-bg-accent-fill-emphasis-default);
-      border-color: var(--eds-color-bg-accent-fill-emphasis-default);
+      background-color: var(--eds-color-bg-accent-fill-emphasis-default, #007079);
+      border-color: var(--eds-color-bg-accent-fill-emphasis-default, #007079);
     }
 
     input:focus-visible + .box {
-      outline: 2px solid var(--eds-color-border-focus);
+      outline: 2px solid var(--eds-color-border-focus, #007079);
       outline-offset: 2px;
     }
 
     :host([disabled]) .box {
-      border-color: var(--eds-color-border-disabled);
+      border-color: var(--eds-color-border-disabled, #bebebe);
       background-color: transparent;
-      color: var(--eds-color-text-disabled);
+      color: var(--eds-color-text-disabled, #6f6f6f);
     }
 
     :host([disabled]) input:checked + .box,
     :host([disabled]) input:indeterminate + .box {
-      background-color: var(--eds-color-bg-fill-emphasis-disabled);
-      border-color: var(--eds-color-bg-fill-emphasis-disabled);
+      background-color: var(--eds-color-bg-fill-emphasis-disabled, #eaeaea);
+      border-color: var(--eds-color-bg-fill-emphasis-disabled, #eaeaea);
     }
 
     svg {
-      width: 14px;
-      height: 14px;
+      width: 78%;
+      height: 78%;
       fill: currentColor;
       display: block;
     }
   `;
+
+  @property({ type: String, reflect: true })
+  size?: 'x-small' | 'smaller' | 'small' | 'medium' | 'large' | 'x-large';
 
   @property({ type: Boolean, reflect: true })
   checked = false;

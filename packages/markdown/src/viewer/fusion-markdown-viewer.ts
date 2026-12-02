@@ -3,6 +3,13 @@ import { property, query, state } from 'lit/decorators.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { marked } from 'marked';
 import Prism from 'prismjs';
+import 'prismjs/components/prism-bash.js';
+import 'prismjs/components/prism-clike.js';
+import 'prismjs/components/prism-csharp.js';
+import 'prismjs/components/prism-css.js';
+import 'prismjs/components/prism-json.js';
+import 'prismjs/components/prism-typescript.js';
+import 'prismjs/components/prism-yaml.js';
 
 export const FUSION_MARKDOWN_VIEWER_TAG = 'fusion-markdown-viewer' as const;
 
@@ -246,7 +253,10 @@ export class FusionMarkdownViewer extends LitElement {
     const blocks = root.querySelectorAll('pre code');
     for (const block of blocks) {
       const langClass = Array.from(block.classList).find((c) => c.startsWith('language-'));
-      const lang = langClass ? langClass.replace('language-', '') : 'javascript';
+      if (!langClass) {
+        continue;
+      }
+      const lang = langClass.replace('language-', '');
       const grammar = Prism.languages[lang] ?? Prism.languages.javascript;
       if (grammar && block.textContent) {
         block.innerHTML = Prism.highlight(block.textContent, grammar, lang);

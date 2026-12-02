@@ -98,12 +98,12 @@ class PickerNavigateController implements ReactiveController {
 export const pickerStyle: CSSResult = css`
   #person-picker {
     position: relative;
-    background: white;
+    background: var(--eds-color-bg-input, var(--eds-color-bg-neutral-canvas, #f7f7f7));
     width: 100%;
     padding: 2px;
     border: none;
     box-sizing: border-box;
-    box-shadow: inset 0px -1px 0px 0px ${unsafeCSS(theme.colors.text.static_icons__tertiary.getVariable('color'))};
+    box-shadow: inset 0px -1px 0px 0px var(--eds-color-border-neutral-medium, #6f6f6f);
     outline: none;
   }
 
