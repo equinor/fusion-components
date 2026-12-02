@@ -12,7 +12,28 @@ equinor/fusion-components/
 └── apps/docs/         # @equinor/fusion-components-docs  — Astro site + interactive playground
 ```
 
-All publishable packages expose tree-shakeable subpath exports (for example `@equinor/fusion-components-web/button`, `@equinor/fusion-components-react/badge`, `@equinor/fusion-components-a2ui/surface`).
+All publishable packages expose tree-shakeable subpath exports (for example `@equinor/fusion-components-web/button`, `@equinor/fusion-components-react/badge`, `@equinor/fusion-components-a2ui/surface`) and explicit `sideEffects` declarations so bundler consumers (especially React apps) only include components they actually use without pulling in unrelated `customElements.define(...)` side effects or A2UI runtimes.
+
+## Direct-DOM (zero-compile) browser bundles
+
+`packages/web` ships both standard npm ESM + `.d.ts` modules for bundlers and self-contained browser-ready ESM bundles under `dist/bundle/` (zero bare specifiers):
+
+- `@equinor/fusion-components-web/bundle` — all core web components
+- `@equinor/fusion-components-web/bundle/button` — standalone `<fusion-button>`
+- `@equinor/fusion-components-web/bundle/badge` — standalone `<fusion-badge>`
+- `@equinor/fusion-components-web/bundle/tokens.css` — standalone inlined EDS v2 CSS tokens
+
+Plain HTML pages can load them directly with no build step or import map:
+
+```html
+<link rel="stylesheet" href="./dist/bundle/tokens.css" />
+<script type="module" src="./dist/bundle/button.js"></script>
+<fusion-button variant="primary">Save</fusion-button>
+```
+
+## Package boundary for heavy engines
+
+Core visual primitives live in `packages/web`, `packages/react`, and `packages/a2ui`. Heavy third-party engines (such as Markdown/ProseMirror editors or AG Grid data tables) will live in dedicated packages rather than the core packages so core bundles remain lean and tree-shakeable.
 
 ## Getting started
 

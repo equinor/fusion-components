@@ -32,7 +32,7 @@ export function createFusionCatalog(): Catalog<LitComponentApi> {
   );
 }
 
-export const fusionCatalog: Catalog<LitComponentApi> = createFusionCatalog();
+export const fusionCatalog: Catalog<LitComponentApi> = /* @__PURE__ */ createFusionCatalog();
 
 export {
   FusionA2uiBadge,

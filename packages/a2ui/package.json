@@ -8,7 +8,9 @@
     "dist"
   ],
   "sideEffects": [
-    "./dist/index.js",
+    "./dist/catalog/fusion-badge.js",
+    "./dist/catalog/fusion-button.js",
+    "./dist/surface/fusion-a2ui-surface.js",
     "./dist/surface/index.js"
   ],
   "exports": {

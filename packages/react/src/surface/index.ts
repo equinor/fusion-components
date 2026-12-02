@@ -9,7 +9,7 @@ import {
 import { createComponent, type EventName } from '@lit/react';
 import * as React from 'react';
 
-export const A2uiSurface = createComponent({
+export const A2uiSurface = /* @__PURE__ */ createComponent({
   tagName: FUSION_A2UI_SURFACE_TAG,
   elementClass: FusionA2uiSurface,
   react: React,

@@ -9,7 +9,7 @@ import {
 import { createComponent, type EventName } from '@lit/react';
 import * as React from 'react';
 
-export const Button = createComponent({
+export const Button = /* @__PURE__ */ createComponent({
   tagName: FUSION_BUTTON_TAG,
   elementClass: FusionButton,
   react: React,
