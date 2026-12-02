@@ -7,6 +7,7 @@ export {
   FUSION_ICON_TAG,
   FusionIcon,
   type FusionIconData,
+  type FusionIconName,
   type FusionIconSize,
   getIcon,
   listRegisteredIcons,

@@ -8,6 +8,7 @@ import {
 import { FusionA2uiBadge } from './fusion-badge.js';
 import { FusionA2uiButton } from './fusion-button.js';
 import { FusionA2uiCheckBox } from './fusion-checkbox.js';
+import { FusionA2uiChoicePicker } from './fusion-choice-picker.js';
 import { FusionA2uiDivider } from './fusion-divider.js';
 import { FusionA2uiIcon } from './fusion-icon.js';
 import { FusionA2uiTextField } from './fusion-textfield.js';
@@ -18,6 +19,7 @@ const FUSION_OVERRIDES: LitComponentApi[] = [
   FusionA2uiButton,
   FusionA2uiBadge,
   FusionA2uiCheckBox,
+  FusionA2uiChoicePicker,
   FusionA2uiDivider,
   FusionA2uiIcon,
   FusionA2uiTextField,
@@ -65,6 +67,11 @@ export {
   FusionA2uiCheckBoxApi,
   FusionA2uiCheckBoxElement,
 } from './fusion-checkbox.js';
+export {
+  FusionA2uiChoicePicker,
+  FusionA2uiChoicePickerApi,
+  FusionA2uiChoicePickerElement,
+} from './fusion-choice-picker.js';
 export {
   FusionA2uiDivider,
   FusionA2uiDividerApi,

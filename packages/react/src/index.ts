@@ -15,6 +15,7 @@ export {
   type FusionButtonSize,
   type FusionButtonType,
   type FusionButtonVariant,
+  LinkButton,
 } from './button/index.js';
 export {
   Checkbox,
@@ -27,6 +28,13 @@ export {
   type FusionChipSize,
   type FusionChipVariant,
 } from './chip/index.js';
+export {
+  DateRange,
+  DateTime,
+  type FusionDateRangeVariant,
+  type FusionDateTimePreset,
+  type FusionWeekDay,
+} from './date/index.js';
 export {
   Divider,
   type FusionDividerColor,
@@ -49,7 +57,49 @@ export {
   type FusionIconButtonSize,
   type FusionIconButtonTarget,
   IconButton,
+  IconButtonToggle,
 } from './icon-button/index.js';
+export {
+  type FusionIntersectionDetail,
+  Intersection,
+} from './intersection/index.js';
+export { Layout } from './layout/index.js';
+export {
+  CheckListItem,
+  type FusionListIndex,
+  type FusionListItemGraphic,
+  List,
+  ListItem,
+  RadioListItem,
+} from './list/index.js';
+export { Menu } from './menu/index.js';
+export { Page, PageHeader } from './page/index.js';
+export {
+  type PeopleDisplayMode,
+  PeoplePicker,
+  type PeopleTableColumn,
+  PeopleViewer,
+} from './people/index.js';
+export {
+  type PersonAccountType,
+  PersonAvatar,
+  PersonCard,
+  type PersonDetails,
+  type PersonInfo,
+  type PersonItemSize,
+  PersonListItem,
+  PersonProvider,
+  type PersonResolver,
+  type PersonSearchResult,
+  PersonSelect,
+  type PersonSuggestResult,
+  PersonTableCell,
+} from './person/index.js';
+export { Picture } from './picture/index.js';
+export {
+  type FusionPopoverPlacement,
+  Popover,
+} from './popover/index.js';
 export {
   CircularProgress,
   DotsProgress,
@@ -61,6 +111,15 @@ export {
   type FusionRadioChangeDetail,
   Radio,
 } from './radio/index.js';
+export { Ripple } from './ripple/index.js';
+export {
+  SearchableDropdown,
+  SearchableDropdownProvider,
+  type SearchableDropdownResolver,
+  type SearchableDropdownResult,
+  type SearchableDropdownResultItem,
+} from './searchable-dropdown/index.js';
+export { Select } from './select/index.js';
 export {
   type FusionSkeletonSize,
   type FusionSkeletonVariant,

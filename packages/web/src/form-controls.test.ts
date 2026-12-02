@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { FUSION_CHECKBOX_TAG, type FusionCheckbox } from './checkbox/index.js';
-import { FUSION_FORMFIELD_TAG, type FusionFormField } from './formfield/index.js';
-import { FUSION_ICON_BUTTON_TAG, type FusionIconButton } from './icon-button/index.js';
-import { FUSION_RADIO_TAG, type FusionRadio } from './radio/index.js';
-import { FUSION_SWITCH_TAG, type FusionSwitch } from './switch/index.js';
-import { FUSION_TEXTAREA_TAG, type FusionTextArea } from './textarea/index.js';
-import { FUSION_TEXTINPUT_TAG, type FusionTextInput } from './textinput/index.js';
+import { FUSION_CHECKBOX_TAG, type FusionCheckbox } from './lib/checkbox/index.js';
+import { FUSION_FORMFIELD_TAG, type FusionFormField } from './lib/formfield/index.js';
+import { FUSION_ICON_BUTTON_TAG, type FusionIconButton } from './lib/icon-button/index.js';
+import { FUSION_RADIO_TAG, type FusionRadio } from './lib/radio/index.js';
+import { FUSION_SWITCH_TAG, type FusionSwitch } from './lib/switch/index.js';
+import { FUSION_TEXTAREA_TAG, type FusionTextArea } from './lib/textarea/index.js';
+import { FUSION_TEXTINPUT_TAG, type FusionTextInput } from './lib/textinput/index.js';
 
 describe('Wave 1 form controls', () => {
   afterEach(() => {

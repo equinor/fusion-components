@@ -189,21 +189,28 @@ describe('FusionA2uiSurface', () => {
 
     const textInput = surfaceEl.shadowRoot?.querySelector('fusion-textinput');
     expect(textInput).not.toBeNull();
-    expect((textInput as unknown as { value: string }).value).toBe('Deploy v2');
+    // Narrow custom element instance queried from Shadow DOM to read its reactive value property
+    const textInputEl = textInput as unknown as { value: string };
+    expect(textInputEl.value).toBe('Deploy v2');
 
     const textArea = surfaceEl.shadowRoot?.querySelector('fusion-textarea');
     expect(textArea).not.toBeNull();
-    expect((textArea as unknown as { value: string }).value).toBe('Verify EDS tokens');
+    // Narrow custom element instance queried from Shadow DOM to read its reactive value property
+    const textAreaEl = textArea as unknown as { value: string };
+    expect(textAreaEl.value).toBe('Verify EDS tokens');
 
     const divider = surfaceEl.shadowRoot?.querySelector('fusion-divider');
     expect(divider?.getAttribute('orientation')).toBe('horizontal');
 
     const checkbox = surfaceEl.shadowRoot?.querySelector('fusion-checkbox');
     expect(checkbox).not.toBeNull();
-    await (checkbox as unknown as { updateComplete: Promise<boolean> }).updateComplete;
+    // Narrow custom element instance queried from Shadow DOM to await Lit updateComplete
+    const checkboxEl = checkbox as unknown as { updateComplete: Promise<boolean> };
+    await checkboxEl.updateComplete;
     checkbox?.shadowRoot?.querySelector('input')?.click();
     await flushMicrotasks();
 
+    // Narrow upstream a2ui-surface element to inspect its internal surface data model in unit test
     const innerSurface = surfaceEl.shadowRoot?.querySelector('a2ui-surface') as unknown as {
       surface?: { dataModel: { get: (path: string) => unknown } };
     };

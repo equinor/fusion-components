@@ -8,7 +8,7 @@ const outDir = resolve(rootDir, 'dist/bundle');
 
 await mkdir(outDir, { recursive: true });
 
-const COMPONENTS = [
+const LIB_COMPONENTS = [
   'avatar',
   'badge',
   'button',
@@ -18,18 +18,39 @@ const COMPONENTS = [
   'formfield',
   'icon',
   'icon-button',
+  'list',
+  'menu',
+  'popover',
   'progress-indicator',
   'radio',
+  'ripple',
+  'select',
   'skeleton',
   'switch',
   'textarea',
   'textinput',
 ];
 
+const CUSTOM_COMPONENTS = [
+  'date',
+  'intersection',
+  'layout',
+  'page',
+  'people',
+  'person',
+  'picture',
+  'searchable-dropdown',
+];
+
 const entryPoints = {
   index: resolve(rootDir, 'dist/index.js'),
+  lib: resolve(rootDir, 'dist/lib/index.js'),
+  custom: resolve(rootDir, 'dist/custom/index.js'),
   ...Object.fromEntries(
-    COMPONENTS.map((name) => [name, resolve(rootDir, `dist/${name}/index.js`)]),
+    LIB_COMPONENTS.map((name) => [name, resolve(rootDir, `dist/lib/${name}/index.js`)]),
+  ),
+  ...Object.fromEntries(
+    CUSTOM_COMPONENTS.map((name) => [name, resolve(rootDir, `dist/custom/${name}/index.js`)]),
   ),
 };
 

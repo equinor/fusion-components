@@ -8,17 +8,32 @@ const bundleDir = resolve(packageRoot, 'dist/bundle');
 
 const BUNDLE_FILES = [
   'index.js',
+  'lib.js',
+  'custom.js',
   'avatar.js',
   'badge.js',
   'button.js',
   'checkbox.js',
   'chip.js',
+  'date.js',
   'divider.js',
   'formfield.js',
   'icon.js',
   'icon-button.js',
+  'intersection.js',
+  'layout.js',
+  'list.js',
+  'menu.js',
+  'page.js',
+  'people.js',
+  'person.js',
+  'picture.js',
+  'popover.js',
   'progress-indicator.js',
   'radio.js',
+  'ripple.js',
+  'searchable-dropdown.js',
+  'select.js',
   'skeleton.js',
   'switch.js',
   'textarea.js',
@@ -66,15 +81,42 @@ describe('direct-DOM browser ESM bundles', () => {
       'fusion-avatar',
       'fusion-badge',
       'fusion-button',
+      'fusion-check-list-item',
       'fusion-checkbox',
       'fusion-chip',
       'fusion-circular-progress',
+      'fusion-daterange',
+      'fusion-datetime',
       'fusion-divider',
       'fusion-dots-progress',
       'fusion-formfield',
       'fusion-icon',
       'fusion-icon-button',
+      'fusion-icon-button-toggle',
+      'fusion-intersection',
+      'fusion-layout',
+      'fusion-link-button',
+      'fusion-list',
+      'fusion-list-item',
+      'fusion-menu',
+      'fusion-page',
+      'fusion-page-header',
+      'fusion-people-picker',
+      'fusion-people-viewer',
+      'fusion-person-avatar',
+      'fusion-person-card',
+      'fusion-person-list-item',
+      'fusion-person-provider',
+      'fusion-person-select',
+      'fusion-person-table-cell',
+      'fusion-picture',
+      'fusion-popover',
       'fusion-radio',
+      'fusion-radio-list-item',
+      'fusion-ripple',
+      'fusion-searchable-dropdown',
+      'fusion-searchable-dropdown-provider',
+      'fusion-select',
       'fusion-skeleton',
       'fusion-star-progress',
       'fusion-switch',
@@ -88,13 +130,17 @@ describe('direct-DOM browser ESM bundles', () => {
     const button = document.createElement('fusion-button');
     button.textContent = 'Direct DOM';
     document.body.append(button);
-    await (button as unknown as { updateComplete: Promise<boolean> }).updateComplete;
+    // Bundle test dynamically imports the element at runtime without importing LitElement types
+    const buttonLit = button as unknown as { updateComplete: Promise<boolean> };
+    await buttonLit.updateComplete;
     expect(button.shadowRoot?.querySelector('button')).not.toBeNull();
     button.remove();
 
     const checkbox = document.createElement('fusion-checkbox');
     document.body.append(checkbox);
-    await (checkbox as unknown as { updateComplete: Promise<boolean> }).updateComplete;
+    // Bundle test dynamically imports the element at runtime without importing LitElement types
+    const checkboxLit = checkbox as unknown as { updateComplete: Promise<boolean> };
+    await checkboxLit.updateComplete;
     expect(checkbox.shadowRoot?.querySelector('input[type="checkbox"]')).not.toBeNull();
     checkbox.remove();
 

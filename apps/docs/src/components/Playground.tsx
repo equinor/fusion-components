@@ -1,3 +1,4 @@
+import { MarkdownEditor, MarkdownViewer } from '@equinor/fusion-components-markdown/react';
 import {
   Avatar,
   Badge,
@@ -5,6 +6,8 @@ import {
   Checkbox,
   Chip,
   CircularProgress,
+  DateRange,
+  DateTime,
   Divider,
   DotsProgress,
   FormField,
@@ -15,7 +18,22 @@ import {
   type FusionButtonVariant,
   Icon,
   IconButton,
+  IconButtonToggle,
+  LinkButton,
+  List,
+  ListItem,
+  PeoplePicker,
+  PeopleViewer,
+  PersonAvatar,
+  PersonCard,
+  type PersonInfo,
+  PersonListItem,
+  PersonProvider,
+  type PersonResolver,
+  PersonSelect,
+  Popover,
   Radio,
+  Select,
   Skeleton,
   StarProgress,
   Switch,
@@ -72,7 +90,77 @@ type LogEntry = {
   text: string;
 };
 
-type TabId = 'web' | 'react' | 'a2ui';
+type TabId = 'web' | 'react' | 'wave2' | 'markdown' | 'a2ui';
+
+const DEMO_ADA: PersonInfo = {
+  azureId: 'demo-ada',
+  name: 'Ada Lovelace',
+  jobTitle: 'Principal Engineer',
+  department: 'Fusion Core',
+  mail: 'ada@equinor.com',
+  upn: 'ada@equinor.com',
+  accountType: 'Employee',
+};
+
+const DEMO_PEOPLE: PersonInfo[] = [
+  DEMO_ADA,
+  {
+    azureId: 'demo-grace',
+    name: 'Grace Hopper',
+    jobTitle: 'Staff Architect',
+    department: 'Platform Engineering',
+    mail: 'grace@equinor.com',
+    upn: 'grace@equinor.com',
+    accountType: 'Consultant',
+  },
+  {
+    azureId: 'demo-alan',
+    name: 'Alan Turing',
+    jobTitle: 'Lead Security Researcher',
+    department: 'Cyber Defense',
+    mail: 'alan@equinor.com',
+    upn: 'alan@equinor.com',
+    accountType: 'External',
+  },
+];
+
+const DEMO_PERSON_RESOLVER: PersonResolver = {
+  getInfo: ({ azureId, upn }) =>
+    DEMO_PEOPLE.find((p) => p.azureId === azureId || p.upn === upn) ?? DEMO_ADA,
+  getDetails: ({ azureId, upn }) =>
+    DEMO_PEOPLE.find((p) => p.azureId === azureId || p.upn === upn) ?? DEMO_ADA,
+  search: ({ search }) => {
+    const q = search.toLowerCase();
+    return DEMO_PEOPLE.filter(
+      (p) =>
+        (p.name ?? '').toLowerCase().includes(q) ||
+        (p.department ?? '').toLowerCase().includes(q) ||
+        (p.jobTitle ?? '').toLowerCase().includes(q),
+    );
+  },
+  suggest: ({ search }) => {
+    const q = search.toLowerCase();
+    const matches = DEMO_PEOPLE.filter((p) => (p.name ?? '').toLowerCase().includes(q));
+    return {
+      totalCount: matches.length,
+      count: matches.length,
+      value: matches,
+    };
+  },
+};
+
+const INITIAL_MARKDOWN = `# Fusion Markdown Package
+
+Dedicated **ProseMirror** + **Marked** + **Prism** package isolated from \`@equinor/fusion-components-web\`.
+
+- Pure Lit 3 custom elements (\`fusion-markdown-editor\` & \`fusion-markdown-viewer\`)
+- Zero bare specifiers in browser bundles
+- Tree-shakeable React wrappers via \`@equinor/fusion-components-markdown/react\`
+
+\`\`\`ts
+import '@equinor/fusion-components-markdown/viewer';
+\`\`\`
+`;
 
 const A2UI_PRESETS: Record<string, readonly ProcessableMessage[]> = {
   releaseGate: [
@@ -449,6 +537,9 @@ export function Playground() {
   const [badgeSize, setBadgeSize] = useState<FusionBadgeSize>('md');
 
   const [a2uiJson, setA2uiJson] = useState(() => JSON.stringify(A2UI_PRESETS.releaseGate, null, 2));
+  const [markdownValue, setMarkdownValue] = useState(INITIAL_MARKDOWN);
+  const [popoverOpen, setPopoverOpen] = useState(false);
+  const [selectedEnv, setSelectedEnv] = useState('prod');
   const nextLogId = useRef(1);
   const [logs, setLogs] = useState<LogEntry[]>([
     {
@@ -506,6 +597,24 @@ export function Playground() {
           type="button"
           role="tab"
           className="tab-button"
+          aria-selected={activeTab === 'wave2'}
+          onClick={() => setActiveTab('wave2')}
+        >
+          Overlays, Dates &amp; People
+        </button>
+        <button
+          type="button"
+          role="tab"
+          className="tab-button"
+          aria-selected={activeTab === 'markdown'}
+          onClick={() => setActiveTab('markdown')}
+        >
+          Markdown Package
+        </button>
+        <button
+          type="button"
+          role="tab"
+          className="tab-button"
           aria-selected={activeTab === 'a2ui'}
           onClick={() => setActiveTab('a2ui')}
         >
@@ -513,7 +622,146 @@ export function Playground() {
         </button>
       </div>
 
-      {activeTab !== 'a2ui' ? (
+      {activeTab === 'wave2' ? (
+        <div className="stage">
+          <div
+            className="preview-box"
+            style={{ flexDirection: 'column', alignItems: 'stretch', gap: '1.25rem' }}
+          >
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1rem' }}>
+              <Select
+                label="Target environment"
+                value={selectedEnv}
+                onChange={(e) => {
+                  setSelectedEnv(e.detail.value);
+                  appendLog(`[wave2] <Select> value=${e.detail.value}`);
+                }}
+              >
+                <ListItem value="dev">Development</ListItem>
+                <ListItem value="qa">Staging / QA</ListItem>
+                <ListItem value="prod">Production</ListItem>
+              </Select>
+              <LinkButton href="#playground" variant="outlined">
+                LinkButton
+              </LinkButton>
+              <IconButtonToggle
+                onIcon="star_filled"
+                offIcon="star_outlined"
+                ariaLabelOn="Remove favorite"
+                ariaLabelOff="Add favorite"
+                onChange={(e) => appendLog(`[wave2] <IconButtonToggle> isOn=${e.detail.isOn}`)}
+              />
+              <div
+                style={{
+                  position: 'relative',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                }}
+              >
+                <Button variant="secondary" onFusionClick={() => setPopoverOpen((prev) => !prev)}>
+                  {popoverOpen ? 'Close popover' : 'Open popover'}
+                </Button>
+                <Popover
+                  show={popoverOpen}
+                  placement="bottom"
+                  onClose={() => setPopoverOpen(false)}
+                >
+                  <div style={{ padding: '0.25rem' }}>
+                    <strong>@floating-ui/dom</strong> popover (zero Popper.js)
+                  </div>
+                </Popover>
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.25rem',
+                  fontSize: '0.875rem',
+                }}
+              >
+                <span>
+                  DateTime: <DateTime date="2026-06-15T10:30:00Z" format="datetime" />
+                </span>
+                <span>
+                  DateRange: <DateRange from="2026-06-01" to="2026-06-30" variant="datetime" />
+                </span>
+              </div>
+            </div>
+
+            <Divider />
+
+            <List
+              multi
+              onAction={(e) => appendLog(`[wave2] <List> action index=${e.detail.index}`)}
+            >
+              <ListItem value="a" selected>
+                EDS v2 Tokens &amp; Lit 3
+              </ListItem>
+              <ListItem value="b">Zero @material/mwc-* dependencies</ListItem>
+              <ListItem value="c">Direct-DOM zero-bare-specifier bundles</ListItem>
+            </List>
+
+            <Divider />
+
+            <PersonProvider resolver={DEMO_PERSON_RESOLVER}>
+              <div
+                style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'flex-start' }}
+              >
+                <PersonAvatar azureId="demo-ada" size="large" />
+                <PersonCard azureId="demo-ada" />
+                <div style={{ minWidth: '240px', flex: '1 1 240px' }}>
+                  <PersonListItem azureId="demo-grace" />
+                  <PersonSelect
+                    label="Assign owner"
+                    placeholder="Search demo people..."
+                    onSelect={(e) =>
+                      appendLog(
+                        `[wave2] <PersonSelect> selected=${e.detail.selected?.name ?? 'none'}`,
+                      )
+                    }
+                  />
+                </div>
+              </div>
+              <div style={{ marginTop: '1rem', display: 'grid', gap: '1rem' }}>
+                <PeopleViewer people={DEMO_PEOPLE} display="table" />
+                <PeoplePicker
+                  people={[DEMO_ADA]}
+                  onSelectionChanged={(e) =>
+                    appendLog(`[wave2] <PeoplePicker> count=${e.detail.people.length}`)
+                  }
+                />
+              </div>
+            </PersonProvider>
+          </div>
+          <div className="card">
+            <h3>Live event log</h3>
+            <ul className="event-log">
+              {logs.map((entry) => (
+                <li key={entry.id}>{entry.text}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : activeTab === 'markdown' ? (
+        <div className="playground-grid">
+          <div className="card">
+            <h3>@equinor/fusion-components-markdown — Editor</h3>
+            <MarkdownEditor
+              value={markdownValue}
+              minHeight="220px"
+              onChange={(e) => {
+                setMarkdownValue(e.detail.value);
+                appendLog(`[markdown] editor updated (${e.detail.value.length} chars)`);
+              }}
+            />
+          </div>
+          <div className="card">
+            <h3>Live Preview (&lt;fusion-markdown-viewer&gt;)</h3>
+            <MarkdownViewer value={markdownValue} />
+          </div>
+        </div>
+      ) : activeTab !== 'a2ui' ? (
         <div className="playground-grid">
           <div className="card controls">
             <h3>Component props</h3>

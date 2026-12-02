@@ -1,0 +1,206 @@
+import { describe, expect, it, vi } from 'vitest';
+import './lib/button/index.js';
+import './lib/icon-button/index.js';
+import './custom/date/index.js';
+import './custom/intersection/index.js';
+import './custom/layout/index.js';
+import './lib/list/index.js';
+import './lib/menu/index.js';
+import './custom/page/index.js';
+import './custom/people/index.js';
+import './custom/person/index.js';
+import './custom/picture/index.js';
+import './lib/popover/index.js';
+import './lib/ripple/index.js';
+import './custom/searchable-dropdown/index.js';
+import './lib/select/index.js';
+import type { FusionPeoplePicker } from './custom/people/fusion-people-picker.js';
+import type { FusionPeopleViewer } from './custom/people/fusion-people-viewer.js';
+import type { FusionPersonCard } from './custom/person/fusion-person-card.js';
+import type { FusionPersonProvider } from './custom/person/fusion-person-provider.js';
+import type { PersonInfo, PersonResolver } from './custom/person/types.js';
+import type { FusionSearchableDropdown } from './custom/searchable-dropdown/fusion-searchable-dropdown.js';
+import type { FusionSearchableDropdownProvider } from './custom/searchable-dropdown/fusion-searchable-dropdown-provider.js';
+import type { FusionIconButtonToggle } from './lib/icon-button/fusion-icon-button-toggle.js';
+import type { FusionList } from './lib/list/fusion-list.js';
+import type { FusionSelect } from './lib/select/fusion-select.js';
+
+const ADA: PersonInfo = {
+  azureId: 'p-1',
+  name: 'Ada Lovelace',
+  jobTitle: 'Principal Engineer',
+  department: 'Fusion Core',
+  mail: 'ada@equinor.com',
+  upn: 'ada@equinor.com',
+  accountType: 'Employee',
+};
+
+const GRACE: PersonInfo = {
+  azureId: 'p-2',
+  name: 'Grace Hopper',
+  jobTitle: 'Staff Architect',
+  department: 'Platform',
+  mail: 'grace@equinor.com',
+  upn: 'grace@equinor.com',
+  accountType: 'Consultant',
+};
+
+const MOCK_PEOPLE: PersonInfo[] = [ADA, GRACE];
+
+const mockPersonResolver: PersonResolver = {
+  getInfo: ({ azureId, upn }) =>
+    MOCK_PEOPLE.find((p) => p.azureId === azureId || p.upn === upn) ?? ADA,
+  getDetails: ({ azureId, upn }) =>
+    MOCK_PEOPLE.find((p) => p.azureId === azureId || p.upn === upn) ?? ADA,
+  search: ({ search }) =>
+    MOCK_PEOPLE.filter((p) =>
+      `${p.name ?? ''} ${p.department ?? ''}`.toLowerCase().includes(search.toLowerCase()),
+    ),
+  suggest: ({ search }) => {
+    const value = MOCK_PEOPLE.filter((p) =>
+      `${p.name ?? ''} ${p.department ?? ''}`.toLowerCase().includes(search.toLowerCase()),
+    );
+    return { totalCount: value.length, count: value.length, value };
+  },
+  resolve: ({ resolveIds }) =>
+    resolveIds.map((id) => {
+      const account = MOCK_PEOPLE.find((p) => p.azureId === id || p.upn === id);
+      return { success: Boolean(account), identifier: id, account };
+    }),
+};
+
+describe('Wave 2 components', () => {
+  it('toggles fusion-icon-button-toggle and emits change event', async () => {
+    const el = document.createElement('fusion-icon-button-toggle') as FusionIconButtonToggle;
+    el.onIcon = 'star_filled';
+    el.offIcon = 'star_outlined';
+    const listener = vi.fn();
+    el.addEventListener('icon-button-toggle-change', listener);
+    document.body.append(el);
+    await el.updateComplete;
+
+    el.shadowRoot?.querySelector('button')?.click();
+    await el.updateComplete;
+    expect(el.on).toBe(true);
+    expect(listener).toHaveBeenCalledTimes(1);
+    el.remove();
+  });
+
+  it('formats fusion-datetime and fusion-daterange', async () => {
+    const dt = document.createElement('fusion-datetime');
+    dt.date = '2026-01-15T12:00:00Z';
+    dt.format = 'yyyy-MM-dd';
+    document.body.append(dt);
+    await dt.updateComplete;
+    expect(dt.querySelector('time')?.textContent?.trim()).toBe('2026-01-15');
+    dt.remove();
+
+    const range = document.createElement('fusion-daterange');
+    range.from = '2026-01-01T00:00:00Z';
+    range.to = '2026-01-04T00:00:00Z';
+    range.variant = 'distance';
+    range.capitalize = true;
+    document.body.append(range);
+    await range.updateComplete;
+    expect(range.textContent?.trim()).toBe('3 days');
+    range.remove();
+  });
+
+  it('handles single and multi selection in fusion-list', async () => {
+    const list = document.createElement('fusion-list') as FusionList;
+    list.multi = true;
+    list.innerHTML = `
+      <fusion-list-item value="a">Alpha</fusion-list-item>
+      <fusion-list-item value="b">Beta</fusion-list-item>
+    `;
+    document.body.append(list);
+    await list.updateComplete;
+
+    list.items[0]?.click();
+    list.items[1]?.click();
+    await list.updateComplete;
+    expect(list.items[0]?.selected).toBe(true);
+    expect(list.items[1]?.selected).toBe(true);
+    list.remove();
+  });
+
+  it('selects an option in fusion-select and emits change', async () => {
+    const select = document.createElement('fusion-select') as FusionSelect;
+    select.label = 'Environment';
+    select.innerHTML = `
+      <fusion-list-item value="ci">CI</fusion-list-item>
+      <fusion-list-item value="prod">Production</fusion-list-item>
+    `;
+    const onChange = vi.fn();
+    select.addEventListener('change', onChange);
+    document.body.append(select);
+    await select.updateComplete;
+
+    select.shadowRoot?.querySelector<HTMLButtonElement>('.trigger')?.click();
+    await select.updateComplete;
+    select.items[1]?.click();
+    await select.updateComplete;
+
+    expect(select.value).toBe('prod');
+    expect(onChange).toHaveBeenCalledTimes(1);
+    select.remove();
+  });
+
+  it('connects fusion-searchable-dropdown to an ancestor provider and filters items', async () => {
+    const provider = document.createElement(
+      'fusion-searchable-dropdown-provider',
+    ) as FusionSearchableDropdownProvider;
+    provider.resolver = {
+      searchQuery: (q) =>
+        [
+          { id: '1', title: 'Johan Sverdrup' },
+          { id: '2', title: 'Troll A' },
+        ].filter((item) => item.title.toLowerCase().includes(q.toLowerCase())),
+    };
+    const dropdown = document.createElement(
+      'fusion-searchable-dropdown',
+    ) as FusionSearchableDropdown;
+    provider.append(dropdown);
+    document.body.append(provider);
+    await dropdown.updateComplete;
+
+    const textInput = dropdown.shadowRoot?.querySelector('fusion-textinput');
+    textInput?.dispatchEvent(new FocusEvent('focus'));
+    await new Promise((r) => setTimeout(r, 10));
+    await dropdown.updateComplete;
+
+    const listItems = dropdown.shadowRoot?.querySelectorAll('fusion-list-item');
+    expect(listItems?.length).toBe(2);
+    provider.remove();
+  });
+
+  it('resolves person details through fusion-person-provider and supports people viewer/picker', async () => {
+    const provider = document.createElement('fusion-person-provider') as FusionPersonProvider;
+    provider.resolver = mockPersonResolver;
+
+    const card = document.createElement('fusion-person-card') as FusionPersonCard;
+    card.azureId = 'p-1';
+    provider.append(card);
+
+    const viewer = document.createElement('fusion-people-viewer') as FusionPeopleViewer;
+    viewer.resolveIds = ['p-1', 'p-2'];
+    viewer.display = 'table';
+    provider.append(viewer);
+
+    const picker = document.createElement('fusion-people-picker') as FusionPeoplePicker;
+    picker.people = [ADA];
+    provider.append(picker);
+
+    document.body.append(provider);
+    await new Promise((r) => setTimeout(r, 20));
+    await card.updateComplete;
+    await viewer.updateComplete;
+    await picker.updateComplete;
+
+    expect(card.shadowRoot?.textContent).toContain('Ada Lovelace');
+    expect(viewer.shadowRoot?.querySelectorAll('tbody tr').length).toBe(2);
+    expect(picker.shadowRoot?.querySelector('fusion-people-viewer')).not.toBeNull();
+
+    provider.remove();
+  });
+});

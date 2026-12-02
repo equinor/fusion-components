@@ -3,6 +3,10 @@ packages:
   - "apps/*"
 allowBuilds:
   esbuild: false
+  tree-sitter: false
+  tree-sitter-javascript: false
+  tree-sitter-typescript: false
 minimumReleaseAgeExclude:
   - "@a2ui/lit@0.17.0"
   - "@a2ui/web_core@0.17.0"
+  - "@equinor/fusion-lint@1.0.2"

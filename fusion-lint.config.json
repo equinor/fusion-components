@@ -1,0 +1,36 @@
+{
+  "preset": "balanced",
+  "rules": {
+    "require-intent-comment/type-assertion": "error",
+    "no-todo-without-issue": "error",
+    "no-separate-export": "error",
+    "single-export-per-file": {
+      "severity": "error",
+      "excludePattern": [
+        "fusion-*.ts",
+        "index.ts",
+        "index.tsx",
+        "surface.ts",
+        "types.ts",
+        "*.test.ts",
+        "*.test.tsx"
+      ]
+    },
+    "filename-convention": {
+      "severity": "error",
+      "excludePattern": [
+        "*.config.ts",
+        "*.config.mjs",
+        "*.d.ts",
+        "*.test.ts",
+        "*.test.tsx",
+        "fusion-*.ts",
+        "index.ts",
+        "index.tsx",
+        "surface.ts",
+        "types.ts"
+      ]
+    }
+  },
+  "ignorePatterns": ["**/dist/**", "**/.astro/**", "**/node_modules/**"]
+}

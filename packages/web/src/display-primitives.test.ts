@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { FUSION_AVATAR_TAG, type FusionAvatar } from './avatar/index.js';
-import { FUSION_CHIP_TAG, type FusionChip } from './chip/index.js';
-import { FUSION_DIVIDER_TAG, type FusionDivider } from './divider/index.js';
-import { FUSION_ICON_TAG, type FusionIcon, registerIcon } from './icon/index.js';
+import { FUSION_AVATAR_TAG, type FusionAvatar } from './lib/avatar/index.js';
+import { FUSION_CHIP_TAG, type FusionChip } from './lib/chip/index.js';
+import { FUSION_DIVIDER_TAG, type FusionDivider } from './lib/divider/index.js';
+import { FUSION_ICON_TAG, type FusionIcon, registerIcon } from './lib/icon/index.js';
 import {
   FUSION_CIRCULAR_PROGRESS_TAG,
   FUSION_DOTS_PROGRESS_TAG,
@@ -10,8 +10,8 @@ import {
   type FusionCircularProgress,
   type FusionDotsProgress,
   type FusionStarProgress,
-} from './progress-indicator/index.js';
-import { FUSION_SKELETON_TAG, type FusionSkeleton } from './skeleton/index.js';
+} from './lib/progress-indicator/index.js';
+import { FUSION_SKELETON_TAG, type FusionSkeleton } from './lib/skeleton/index.js';
 
 describe('Wave 1 display primitives', () => {
   afterEach(() => {

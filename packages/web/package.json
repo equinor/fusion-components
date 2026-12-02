@@ -8,21 +8,34 @@
     "dist"
   ],
   "sideEffects": [
-    "./dist/avatar/index.js",
-    "./dist/badge/index.js",
-    "./dist/button/index.js",
-    "./dist/checkbox/index.js",
-    "./dist/chip/index.js",
-    "./dist/divider/index.js",
-    "./dist/formfield/index.js",
-    "./dist/icon/index.js",
-    "./dist/icon-button/index.js",
-    "./dist/progress-indicator/index.js",
-    "./dist/radio/index.js",
-    "./dist/skeleton/index.js",
-    "./dist/switch/index.js",
-    "./dist/textarea/index.js",
-    "./dist/textinput/index.js",
+    "./dist/lib/avatar/index.js",
+    "./dist/lib/badge/index.js",
+    "./dist/lib/button/index.js",
+    "./dist/lib/checkbox/index.js",
+    "./dist/lib/chip/index.js",
+    "./dist/lib/divider/index.js",
+    "./dist/lib/formfield/index.js",
+    "./dist/lib/icon/index.js",
+    "./dist/lib/icon-button/index.js",
+    "./dist/lib/list/index.js",
+    "./dist/lib/menu/index.js",
+    "./dist/lib/popover/index.js",
+    "./dist/lib/progress-indicator/index.js",
+    "./dist/lib/radio/index.js",
+    "./dist/lib/ripple/index.js",
+    "./dist/lib/select/index.js",
+    "./dist/lib/skeleton/index.js",
+    "./dist/lib/switch/index.js",
+    "./dist/lib/textarea/index.js",
+    "./dist/lib/textinput/index.js",
+    "./dist/custom/date/index.js",
+    "./dist/custom/intersection/index.js",
+    "./dist/custom/layout/index.js",
+    "./dist/custom/page/index.js",
+    "./dist/custom/people/index.js",
+    "./dist/custom/person/index.js",
+    "./dist/custom/picture/index.js",
+    "./dist/custom/searchable-dropdown/index.js",
     "./dist/bundle/*.js",
     "./dist/bundle/*.css",
     "./dist/tokens.css"
@@ -32,129 +45,249 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./lib": {
+      "types": "./dist/lib/index.d.ts",
+      "import": "./dist/lib/index.js"
+    },
+    "./custom": {
+      "types": "./dist/custom/index.d.ts",
+      "import": "./dist/custom/index.js"
+    },
     "./avatar": {
-      "types": "./dist/avatar/index.d.ts",
-      "import": "./dist/avatar/index.js"
+      "types": "./dist/lib/avatar/index.d.ts",
+      "import": "./dist/lib/avatar/index.js"
     },
     "./badge": {
-      "types": "./dist/badge/index.d.ts",
-      "import": "./dist/badge/index.js"
+      "types": "./dist/lib/badge/index.d.ts",
+      "import": "./dist/lib/badge/index.js"
     },
     "./button": {
-      "types": "./dist/button/index.d.ts",
-      "import": "./dist/button/index.js"
+      "types": "./dist/lib/button/index.d.ts",
+      "import": "./dist/lib/button/index.js"
     },
     "./checkbox": {
-      "types": "./dist/checkbox/index.d.ts",
-      "import": "./dist/checkbox/index.js"
+      "types": "./dist/lib/checkbox/index.d.ts",
+      "import": "./dist/lib/checkbox/index.js"
     },
     "./chip": {
-      "types": "./dist/chip/index.d.ts",
-      "import": "./dist/chip/index.js"
+      "types": "./dist/lib/chip/index.d.ts",
+      "import": "./dist/lib/chip/index.js"
+    },
+    "./date": {
+      "types": "./dist/custom/date/index.d.ts",
+      "import": "./dist/custom/date/index.js"
     },
     "./divider": {
-      "types": "./dist/divider/index.d.ts",
-      "import": "./dist/divider/index.js"
+      "types": "./dist/lib/divider/index.d.ts",
+      "import": "./dist/lib/divider/index.js"
     },
     "./formfield": {
-      "types": "./dist/formfield/index.d.ts",
-      "import": "./dist/formfield/index.js"
+      "types": "./dist/lib/formfield/index.d.ts",
+      "import": "./dist/lib/formfield/index.js"
     },
     "./icon": {
-      "types": "./dist/icon/index.d.ts",
-      "import": "./dist/icon/index.js"
+      "types": "./dist/lib/icon/index.d.ts",
+      "import": "./dist/lib/icon/index.js"
     },
     "./icon-button": {
-      "types": "./dist/icon-button/index.d.ts",
-      "import": "./dist/icon-button/index.js"
+      "types": "./dist/lib/icon-button/index.d.ts",
+      "import": "./dist/lib/icon-button/index.js"
+    },
+    "./intersection": {
+      "types": "./dist/custom/intersection/index.d.ts",
+      "import": "./dist/custom/intersection/index.js"
+    },
+    "./layout": {
+      "types": "./dist/custom/layout/index.d.ts",
+      "import": "./dist/custom/layout/index.js"
+    },
+    "./list": {
+      "types": "./dist/lib/list/index.d.ts",
+      "import": "./dist/lib/list/index.js"
+    },
+    "./menu": {
+      "types": "./dist/lib/menu/index.d.ts",
+      "import": "./dist/lib/menu/index.js"
+    },
+    "./page": {
+      "types": "./dist/custom/page/index.d.ts",
+      "import": "./dist/custom/page/index.js"
+    },
+    "./people": {
+      "types": "./dist/custom/people/index.d.ts",
+      "import": "./dist/custom/people/index.js"
+    },
+    "./person": {
+      "types": "./dist/custom/person/index.d.ts",
+      "import": "./dist/custom/person/index.js"
+    },
+    "./picture": {
+      "types": "./dist/custom/picture/index.d.ts",
+      "import": "./dist/custom/picture/index.js"
+    },
+    "./popover": {
+      "types": "./dist/lib/popover/index.d.ts",
+      "import": "./dist/lib/popover/index.js"
     },
     "./progress-indicator": {
-      "types": "./dist/progress-indicator/index.d.ts",
-      "import": "./dist/progress-indicator/index.js"
+      "types": "./dist/lib/progress-indicator/index.d.ts",
+      "import": "./dist/lib/progress-indicator/index.js"
     },
     "./radio": {
-      "types": "./dist/radio/index.d.ts",
-      "import": "./dist/radio/index.js"
+      "types": "./dist/lib/radio/index.d.ts",
+      "import": "./dist/lib/radio/index.js"
+    },
+    "./ripple": {
+      "types": "./dist/lib/ripple/index.d.ts",
+      "import": "./dist/lib/ripple/index.js"
+    },
+    "./searchable-dropdown": {
+      "types": "./dist/custom/searchable-dropdown/index.d.ts",
+      "import": "./dist/custom/searchable-dropdown/index.js"
+    },
+    "./select": {
+      "types": "./dist/lib/select/index.d.ts",
+      "import": "./dist/lib/select/index.js"
     },
     "./skeleton": {
-      "types": "./dist/skeleton/index.d.ts",
-      "import": "./dist/skeleton/index.js"
+      "types": "./dist/lib/skeleton/index.d.ts",
+      "import": "./dist/lib/skeleton/index.js"
     },
     "./switch": {
-      "types": "./dist/switch/index.d.ts",
-      "import": "./dist/switch/index.js"
+      "types": "./dist/lib/switch/index.d.ts",
+      "import": "./dist/lib/switch/index.js"
     },
     "./textarea": {
-      "types": "./dist/textarea/index.d.ts",
-      "import": "./dist/textarea/index.js"
+      "types": "./dist/lib/textarea/index.d.ts",
+      "import": "./dist/lib/textarea/index.js"
     },
     "./textinput": {
-      "types": "./dist/textinput/index.d.ts",
-      "import": "./dist/textinput/index.js"
+      "types": "./dist/lib/textinput/index.d.ts",
+      "import": "./dist/lib/textinput/index.js"
     },
     "./tokens.css": "./dist/tokens.css",
     "./bundle": {
       "types": "./dist/index.d.ts",
       "import": "./dist/bundle/index.js"
     },
+    "./bundle/lib": {
+      "types": "./dist/lib/index.d.ts",
+      "import": "./dist/bundle/lib.js"
+    },
+    "./bundle/custom": {
+      "types": "./dist/custom/index.d.ts",
+      "import": "./dist/bundle/custom.js"
+    },
     "./bundle/avatar": {
-      "types": "./dist/avatar/index.d.ts",
+      "types": "./dist/lib/avatar/index.d.ts",
       "import": "./dist/bundle/avatar.js"
     },
     "./bundle/badge": {
-      "types": "./dist/badge/index.d.ts",
+      "types": "./dist/lib/badge/index.d.ts",
       "import": "./dist/bundle/badge.js"
     },
     "./bundle/button": {
-      "types": "./dist/button/index.d.ts",
+      "types": "./dist/lib/button/index.d.ts",
       "import": "./dist/bundle/button.js"
     },
     "./bundle/checkbox": {
-      "types": "./dist/checkbox/index.d.ts",
+      "types": "./dist/lib/checkbox/index.d.ts",
       "import": "./dist/bundle/checkbox.js"
     },
     "./bundle/chip": {
-      "types": "./dist/chip/index.d.ts",
+      "types": "./dist/lib/chip/index.d.ts",
       "import": "./dist/bundle/chip.js"
     },
+    "./bundle/date": {
+      "types": "./dist/custom/date/index.d.ts",
+      "import": "./dist/bundle/date.js"
+    },
     "./bundle/divider": {
-      "types": "./dist/divider/index.d.ts",
+      "types": "./dist/lib/divider/index.d.ts",
       "import": "./dist/bundle/divider.js"
     },
     "./bundle/formfield": {
-      "types": "./dist/formfield/index.d.ts",
+      "types": "./dist/lib/formfield/index.d.ts",
       "import": "./dist/bundle/formfield.js"
     },
     "./bundle/icon": {
-      "types": "./dist/icon/index.d.ts",
+      "types": "./dist/lib/icon/index.d.ts",
       "import": "./dist/bundle/icon.js"
     },
     "./bundle/icon-button": {
-      "types": "./dist/icon-button/index.d.ts",
+      "types": "./dist/lib/icon-button/index.d.ts",
       "import": "./dist/bundle/icon-button.js"
     },
+    "./bundle/intersection": {
+      "types": "./dist/custom/intersection/index.d.ts",
+      "import": "./dist/bundle/intersection.js"
+    },
+    "./bundle/layout": {
+      "types": "./dist/custom/layout/index.d.ts",
+      "import": "./dist/bundle/layout.js"
+    },
+    "./bundle/list": {
+      "types": "./dist/lib/list/index.d.ts",
+      "import": "./dist/bundle/list.js"
+    },
+    "./bundle/menu": {
+      "types": "./dist/lib/menu/index.d.ts",
+      "import": "./dist/bundle/menu.js"
+    },
+    "./bundle/page": {
+      "types": "./dist/custom/page/index.d.ts",
+      "import": "./dist/bundle/page.js"
+    },
+    "./bundle/people": {
+      "types": "./dist/custom/people/index.d.ts",
+      "import": "./dist/bundle/people.js"
+    },
+    "./bundle/person": {
+      "types": "./dist/custom/person/index.d.ts",
+      "import": "./dist/bundle/person.js"
+    },
+    "./bundle/picture": {
+      "types": "./dist/custom/picture/index.d.ts",
+      "import": "./dist/bundle/picture.js"
+    },
+    "./bundle/popover": {
+      "types": "./dist/lib/popover/index.d.ts",
+      "import": "./dist/bundle/popover.js"
+    },
     "./bundle/progress-indicator": {
-      "types": "./dist/progress-indicator/index.d.ts",
+      "types": "./dist/lib/progress-indicator/index.d.ts",
       "import": "./dist/bundle/progress-indicator.js"
     },
     "./bundle/radio": {
-      "types": "./dist/radio/index.d.ts",
+      "types": "./dist/lib/radio/index.d.ts",
       "import": "./dist/bundle/radio.js"
     },
+    "./bundle/ripple": {
+      "types": "./dist/lib/ripple/index.d.ts",
+      "import": "./dist/bundle/ripple.js"
+    },
+    "./bundle/searchable-dropdown": {
+      "types": "./dist/custom/searchable-dropdown/index.d.ts",
+      "import": "./dist/bundle/searchable-dropdown.js"
+    },
+    "./bundle/select": {
+      "types": "./dist/lib/select/index.d.ts",
+      "import": "./dist/bundle/select.js"
+    },
     "./bundle/skeleton": {
-      "types": "./dist/skeleton/index.d.ts",
+      "types": "./dist/lib/skeleton/index.d.ts",
       "import": "./dist/bundle/skeleton.js"
     },
     "./bundle/switch": {
-      "types": "./dist/switch/index.d.ts",
+      "types": "./dist/lib/switch/index.d.ts",
       "import": "./dist/bundle/switch.js"
     },
     "./bundle/textarea": {
-      "types": "./dist/textarea/index.d.ts",
+      "types": "./dist/lib/textarea/index.d.ts",
       "import": "./dist/bundle/textarea.js"
     },
     "./bundle/textinput": {
-      "types": "./dist/textinput/index.d.ts",
+      "types": "./dist/lib/textinput/index.d.ts",
       "import": "./dist/bundle/textinput.js"
     },
     "./bundle/tokens.css": "./dist/bundle/tokens.css"
@@ -170,6 +303,8 @@
   "dependencies": {
     "@equinor/eds-icons": "^1.7.0",
     "@equinor/eds-tokens": "^2.3.2",
+    "@floating-ui/dom": "^1.8.0",
+    "date-fns": "^4.4.0",
     "lit": "^3.3.3"
   },
   "devDependencies": {
