@@ -1,0 +1,15 @@
+name: fusion-components
+version: 1.0.0
+description: Agent context for the Fusion visual component monorepo (Web Components, React, and A2UI)
+author: Equinor Fusion
+license: MIT
+targets:
+  - copilot
+dependencies:
+  apm:
+    - equinor/fusion-skills/apm/fusion-developer#^1.23.0
+    - equinor/fusion-skills/skills/.system/equinor-design-system#^1.23.0
+    - equinor/fusion-skills/skills/.experimental/fusion-design#^1.23.0
+  mcp: []
+includes: auto
+scripts: {}
