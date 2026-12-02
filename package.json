@@ -1,0 +1,33 @@
+{
+  "name": "@equinor/fusion-components-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.22.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "build": "pnpm --filter \"./packages/*\" build && pnpm --filter @equinor/fusion-components-docs build",
+    "build:packages": "pnpm --filter \"./packages/*\" build",
+    "build:docs": "pnpm --filter @equinor/fusion-components-docs build",
+    "dev:docs": "pnpm --filter @equinor/fusion-components-docs dev",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm build:packages && changeset publish"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@changesets/cli": "^3.1.0",
+    "@types/node": "^26.6.11",
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

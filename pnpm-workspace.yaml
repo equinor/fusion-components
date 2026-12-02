@@ -1,0 +1,6 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+minimumReleaseAgeExclude:
+  - "@a2ui/lit@0.17.0"
+  - "@a2ui/web_core@0.17.0"

@@ -1,0 +1,53 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+}
+
+const { title = 'Fusion Components' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-color-scheme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="site-brand" href="/">
+          <span>Fusion Components</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#architecture">Packages</a>
+          <a href="#playground">Playground</a>
+          <button
+            id="theme-toggle"
+            class="tab-button"
+            type="button"
+            aria-label="Toggle color scheme"
+          >
+            Dark mode
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main class="site-main">
+      <slot />
+    </main>
+    <script>
+      const root = document.documentElement;
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', () => {
+          const next = root.dataset.colorScheme === 'dark' ? 'light' : 'dark';
+          root.dataset.colorScheme = next;
+          toggle.textContent = next === 'dark' ? 'Light mode' : 'Dark mode';
+        });
+      }
+    </script>
+  </body>
+</html>
