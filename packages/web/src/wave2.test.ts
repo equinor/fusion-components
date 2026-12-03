@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import './lib/button/index.js';
 import './lib/checkbox/index.js';
+import './lib/chip/index.js';
 import './lib/formfield/index.js';
 import './lib/icon-button/index.js';
 import './lib/progress-indicator/index.js';
+import './lib/textarea/index.js';
+import './lib/textinput/index.js';
 import './custom/date/index.js';
 import './custom/intersection/index.js';
 import './custom/layout/index.js';
@@ -309,5 +312,100 @@ describe('Wave 2 components', () => {
     expect(psId.controllers.element.selectedIds.has(GRACE.azureId)).toBe(true);
 
     provider.remove();
+  });
+
+  it('syncs initial selected option and updates value/text/change on option click in fusion-select', async () => {
+    document.body.innerHTML = `
+      <fusion-select label="Fruit">
+        <fusion-list-item value="apple" selected>Apple</fusion-list-item>
+        <fusion-list-item value="banana">Banana</fusion-list-item>
+      </fusion-select>
+    `;
+    const select = document.querySelector('fusion-select') as FusionSelect;
+    const changeSpy = vi.fn();
+    select.addEventListener('change', changeSpy);
+    await select.updateComplete;
+    await new Promise((r) => setTimeout(r, 10));
+    await select.updateComplete;
+
+    expect(select.value).toBe('apple');
+    expect(select.shadowRoot?.querySelector('.value')?.textContent?.trim()).toBe('Apple');
+
+    const trigger = select.shadowRoot?.querySelector('.trigger') as HTMLButtonElement;
+    trigger.click();
+    await select.updateComplete;
+
+    const banana = select.querySelectorAll('fusion-list-item')[1] as HTMLElement;
+    banana.click();
+    await select.updateComplete;
+
+    expect(select.value).toBe('banana');
+    expect(select.shadowRoot?.querySelector('.value')?.textContent?.trim()).toBe('Banana');
+    expect(changeSpy).toHaveBeenCalledTimes(1);
+    document.body.innerHTML = '';
+  });
+
+  it('supports upstream camelCase/lowercase attributes on fusion-textinput, fusion-textarea, and fusion-person-table-cell', async () => {
+    document.body.innerHTML = `
+      <fusion-textinput outlined errorMessage="Boom" charCounter maxLength="20" iconTrailing="wifi_off" value="hi"></fusion-textinput>
+      <fusion-textarea outlined errorMessage="Bad" charCounter maxLength="50" value="hello"></fusion-textarea>
+      <fusion-person-table-cell id="tc-default"></fusion-person-table-cell>
+      <fusion-person-table-cell id="tc-false" show-avatar="false"></fusion-person-table-cell>
+      <fusion-person-table-cell id="tc-true" show-avatar></fusion-person-table-cell>
+    `;
+    const input = document.querySelector('fusion-textinput') as HTMLElement & {
+      outlined: boolean;
+      errorMessage: string;
+      charCounter: boolean;
+      maxLength?: number;
+      iconTrailing?: string;
+      updateComplete: Promise<boolean>;
+    };
+    const area = document.querySelector('fusion-textarea') as HTMLElement & {
+      outlined: boolean;
+      errorMessage: string;
+      charCounter: boolean;
+      maxLength?: number;
+      updateComplete: Promise<boolean>;
+    };
+    const tcDefault = document.querySelector('#tc-default') as HTMLElement & {
+      showAvatar: boolean;
+      updateComplete: Promise<boolean>;
+    };
+    const tcFalse = document.querySelector('#tc-false') as HTMLElement & {
+      showAvatar: boolean;
+      updateComplete: Promise<boolean>;
+    };
+    const tcTrue = document.querySelector('#tc-true') as HTMLElement & {
+      showAvatar: boolean;
+      updateComplete: Promise<boolean>;
+    };
+
+    await Promise.all([
+      input.updateComplete,
+      area.updateComplete,
+      tcDefault.updateComplete,
+      tcFalse.updateComplete,
+      tcTrue.updateComplete,
+    ]);
+
+    expect(input.outlined).toBe(true);
+    expect(input.errorMessage).toBe('Boom');
+    expect(input.charCounter).toBe(true);
+    expect(input.maxLength).toBe(20);
+    expect(input.iconTrailing).toBe('wifi_off');
+    expect(input.shadowRoot?.querySelector('.meta')?.textContent).toContain('Boom');
+    expect(input.shadowRoot?.querySelector('.meta')?.textContent).toContain('2 / 20');
+
+    expect(area.outlined).toBe(true);
+    expect(area.errorMessage).toBe('Bad');
+    expect(area.shadowRoot?.querySelector('.meta')?.textContent).toContain('Bad');
+    expect(area.shadowRoot?.querySelector('.meta')?.textContent).toContain('5 / 50');
+
+    expect(tcDefault.showAvatar).toBe(false);
+    expect(tcFalse.showAvatar).toBe(false);
+    expect(tcTrue.showAvatar).toBe(true);
+
+    document.body.innerHTML = '';
   });
 });

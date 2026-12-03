@@ -94,7 +94,7 @@ export class FusionCheckbox extends LitElement {
     .box {
       width: var(--_box-size);
       height: var(--_box-size);
-      border-radius: var(--eds-spacing-border-radius-rounded, 4px);
+      border-radius: 2px;
       border: 2px solid var(--eds-color-border-accent-strong, #007079);
       background-color: transparent;
       color: var(--eds-color-text-accent-strong-on-emphasis, #ffffff);

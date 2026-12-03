@@ -28,28 +28,28 @@ export class FusionStarProgress extends LitElement {
       justify-content: center;
       gap: var(--eds-spacing-vertical-xs);
       font-family: inherit;
-      color: var(--fwc-star-progress-color, var(--eds_logo__fill_positive, #eb0037));
+      color: var(--fwc-star-progress-color, #ff1243);
       --_star-size: var(--fwc-star-progress-size, 200);
     }
 
     :host([color='primary']) {
-      color: var(--fwc-star-progress-color, var(--eds_logo__fill_positive, #eb0037));
+      color: var(--fwc-star-progress-color, #ff1243);
     }
 
     :host([color='neutral']) {
-      color: var(--eds-color-text-neutral-strong);
+      color: var(--eds-color-bg-neutral-fill-emphasis-default, #636363);
     }
 
     :host([color='success']) {
-      color: var(--eds-color-text-success-strong);
+      color: var(--eds-color-bg-success-fill-emphasis-default, #207720);
     }
 
     :host([color='warning']) {
-      color: var(--eds-color-text-warning-strong);
+      color: var(--eds-color-bg-warning-fill-emphasis-default, #9b4900);
     }
 
     :host([color='danger']) {
-      color: var(--eds-color-text-danger-strong);
+      color: var(--eds-color-bg-danger-fill-emphasis-default, #bc002a);
     }
 
     svg {

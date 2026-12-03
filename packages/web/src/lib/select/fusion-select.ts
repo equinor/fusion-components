@@ -40,9 +40,10 @@ export class FusionSelect extends LitElement {
       padding: 0 var(--eds-spacing-horizontal-sm);
       border: 0;
       border-bottom: 1px solid var(--eds-color-border-neutral-strong);
-      border-radius: var(--eds-spacing-border-radius-rounded) var(--eds-spacing-border-radius-rounded) 0 0;
-      background-color: var(--eds-color-bg-neutral-fill-muted-default);
-      color: var(--eds-color-text-neutral-strong);
+      border-radius: var(--eds-spacing-border-radius-rounded, 4px)
+        var(--eds-spacing-border-radius-rounded, 4px) 0 0;
+      background-color: var(--eds-color-bg-neutral-canvas, #f5f5f5);
+      color: var(--eds-color-text-neutral-strong, #3d3d3d);
       font-family: inherit;
       font-size: 0.875rem;
       cursor: pointer;
@@ -105,7 +106,7 @@ export class FusionSelect extends LitElement {
     }
 
     :host([invalid]) .helper {
-      color: var(--eds-color-text-danger-strong);
+      color: var(--eds-color-text-danger-subtle, #a50827);
     }
   `;
 
@@ -188,15 +189,17 @@ export class FusionSelect extends LitElement {
     const items = this.items;
     let matched: FusionListItem | undefined;
     for (const item of items) {
-      const isMatch = this.value !== '' ? item.value === this.value : item.selected;
+      const itemSelected = item.selected || item.hasAttribute('selected');
+      const isMatch = this.value !== '' ? item.value === this.value : itemSelected;
       item.selected = isMatch;
       if (isMatch && !matched) {
         matched = item;
       }
     }
-    this.selectedText = matched?.text ?? '';
+    const label = matched?.text || matched?.textContent?.trim() || '';
+    this.selectedText = label;
     if (matched && this.value === '') {
-      this.value = matched.value;
+      this.value = matched.value || label;
     }
   }
 
@@ -219,6 +222,26 @@ export class FusionSelect extends LitElement {
     }
   }
 
+  private selectItemAtIndex(idx: number, emitEvents: boolean): void {
+    const items = this.items;
+    const item = items[idx];
+    if (!item) {
+      return;
+    }
+    items.forEach((entry, i) => {
+      entry.selected = i === idx;
+    });
+    const label = item.text || item.textContent?.trim() || '';
+    this.value = item.value || label;
+    this.selectedText = label;
+    this.menuOpen = false;
+    if (emitEvents) {
+      const detail = { value: this.value, index: idx };
+      this.dispatchEvent(new CustomEvent('selected', { detail, bubbles: true, composed: true }));
+      this.dispatchEvent(new CustomEvent('change', { detail, bubbles: true, composed: true }));
+    }
+  }
+
   private readonly handleItemSelected = (event: CustomEvent<{ item?: FusionListItem }>): void => {
     const item =
       event.detail?.item ?? (event.target instanceof FusionListItem ? event.target : null);
@@ -230,16 +253,26 @@ export class FusionSelect extends LitElement {
       return;
     }
     event.stopPropagation();
-    this.items.forEach((entry, i) => {
-      entry.selected = i === idx;
-    });
-    this.value = item.value || item.text;
-    this.selectedText = item.text;
-    this.menuOpen = false;
-    const detail = { value: this.value, index: idx };
-    this.dispatchEvent(new CustomEvent('selected', { detail, bubbles: true, composed: true }));
-    this.dispatchEvent(new CustomEvent('change', { detail, bubbles: true, composed: true }));
+    this.selectItemAtIndex(idx, true);
   };
+
+  private handleMenuSelected(
+    event: CustomEvent<{ index?: number | Set<number>; diff?: { added?: number[] } }>,
+  ): void {
+    event.stopPropagation();
+    const added = event.detail?.diff?.added;
+    const rawIndex =
+      Array.isArray(added) && added.length > 0
+        ? added[0]
+        : typeof event.detail?.index === 'number'
+          ? event.detail.index
+          : event.detail?.index instanceof Set
+            ? [...event.detail.index][0]
+            : -1;
+    if (typeof rawIndex === 'number' && rawIndex >= 0) {
+      this.selectItemAtIndex(rawIndex, true);
+    }
+  }
 
   private handleMenuClosed(): void {
     this.menuOpen = false;
@@ -276,6 +309,7 @@ export class FusionSelect extends LitElement {
         .anchor=${this.triggerEl ?? null}
         fullwidth
         inner-role="listbox"
+        @selected=${this.handleMenuSelected}
         @closed=${this.handleMenuClosed}
       >
         <slot @slotchange=${this.syncSelectionFromValue}></slot>

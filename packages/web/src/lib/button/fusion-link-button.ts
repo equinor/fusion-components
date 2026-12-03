@@ -225,9 +225,17 @@ export class FusionLinkButton extends LitElement {
         aria-disabled=${this.disabled ? 'true' : 'false'}
         tabindex=${this.disabled ? -1 : 0}
       >
-        ${!this.trailingIcon ? iconEl : nothing}
+        ${
+          !this.trailingIcon
+            ? html`<slot name="icon">${iconEl}</slot>`
+            : html`<slot name="icon"></slot>`
+        }
         <slot>${this.label ?? ''}</slot>
-        ${this.trailingIcon ? iconEl : nothing}
+        ${
+          this.trailingIcon
+            ? html`<slot name="trailingIcon">${iconEl}</slot>`
+            : html`<slot name="trailingIcon"></slot>`
+        }
       </a>
     `;
   }

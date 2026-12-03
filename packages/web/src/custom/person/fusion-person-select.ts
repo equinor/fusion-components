@@ -329,6 +329,27 @@ const personSelectStyles: CSSResult[] = [
     .trailing {
       color: ${unsafeCSS(theme.colors.interactive.primary__resting.getVariable('color'))};
     }
+    .selected-clear-btn {
+      position: absolute;
+      top: 50%;
+      right: 8px;
+      transform: translateY(-50%);
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      padding: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--eds-color-bg-accent-fill-emphasis-default, #206f77);
+      cursor: pointer;
+    }
+    .selected-clear-btn:hover {
+      background-color: var(--eds-color-bg-accent-fill-muted-hover, #deedee);
+    }
   `,
 ];
 
@@ -627,21 +648,23 @@ export class FusionPersonSelect extends LitElement implements PersonSearchContro
               this.value = target.value;
             }}
           >
-            ${
-              this.controllers.element.selectedIds.size || this.controllers.element.isOpen
-                ? html`
-                    <fusion-icon
-                      slot="trailing"
-                      tabindex=${this.controllers.element.isOpen ? '0' : '-1'}
-                      class="trailing interactive"
-                      icon=${this.trailingIcon}
-                      @click=${this.controllers.element.closeClick}
-                      @keydown=${this.controllers.element.closeClick}
-                    ></fusion-icon>
-                  `
-                : null
-            }
           </fusion-textinput>
+          ${
+            this.controllers.element.selectedIds.size || this.controllers.element.isOpen
+              ? html`
+                  <button
+                    type="button"
+                    class="selected-clear-btn trailing interactive"
+                    aria-label="Clear selection"
+                    tabindex=${this.controllers.element.isOpen ? '0' : '-1'}
+                    @click=${this.controllers.element.closeClick}
+                    @keydown=${this.controllers.element.closeClick}
+                  >
+                    <fusion-icon name=${this.trailingIcon}></fusion-icon>
+                  </button>
+                `
+              : null
+          }
         </div>
         ${
           this.controllers.element.isOpen

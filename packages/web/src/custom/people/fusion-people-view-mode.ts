@@ -233,8 +233,8 @@ export class FusionPeopleViewMode extends LitElement {
           color=${this._context.value?.display === 'list' ? 'success' : 'primary'}
           icon="list"
           size="x-small"
-          rounded
           title="List view"
+          label="List view"
           @click=${() => this.dispatchViewModeChange({ display: 'list' })}
         ></fusion-icon-button>
         <fusion-icon-button
@@ -242,8 +242,8 @@ export class FusionPeopleViewMode extends LitElement {
           color=${this._context.value?.display === 'table' ? 'success' : 'primary'}
           icon="view_week"
           size="x-small"
-          rounded
           title="Table view"
+          label="Table view"
         ></fusion-icon-button>
         <fusion-icon-button
           @click=${() => {
@@ -252,8 +252,8 @@ export class FusionPeopleViewMode extends LitElement {
           color=${this.viewSettingsOpen ? 'success' : 'primary'}
           icon="settings"
           size="x-small"
-          rounded
           title="Setting view options"
+          label="Setting view options"
         ></fusion-icon-button>
         <div id="view-settings" class=${this.viewSettingsOpen ? 'open' : 'closed'}>
           ${this.renderSettings()}

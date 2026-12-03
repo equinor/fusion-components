@@ -74,6 +74,37 @@ describe('@equinor/fusion-components-markdown', () => {
     viewer.remove();
   });
 
+  it('preserves on*= code identifiers inside fenced code blocks while stripping real HTML event handlers', async () => {
+    const viewer = document.createElement(FUSION_MARKDOWN_VIEWER_TAG) as FusionMarkdownViewer;
+    viewer.value = [
+      '```tsx',
+      'return <button onClick={() => alert("hi")} onChange={handleChange}>Go</button>;',
+      '```',
+      '',
+      '```js',
+      'const config = { one = 1, onReady = true };',
+      '```',
+      '',
+      '<img src="x" onerror="alert(1)" alt="safe" />',
+      '<script>window.__xss = true;</script>',
+    ].join('\n');
+    document.body.append(viewer);
+    await viewer.updateComplete;
+
+    const codeTexts = Array.from(viewer.shadowRoot?.querySelectorAll('pre code') ?? []).map(
+      (el) => el.textContent ?? '',
+    );
+    expect(codeTexts[0]).toContain('onClick=');
+    expect(codeTexts[0]).toContain('onChange=');
+    expect(codeTexts[1]).toContain('one = 1');
+    expect(codeTexts[1]).toContain('onReady = true');
+
+    const img = viewer.shadowRoot?.querySelector('img');
+    expect(img?.hasAttribute('onerror')).toBe(false);
+    expect(viewer.shadowRoot?.querySelector('script')).toBeNull();
+    viewer.remove();
+  });
+
   it('supports camelCase menusize and minheight HTML attributes on fusion-markdown-editor', async () => {
     document.body.innerHTML =
       '<fusion-markdown-editor menuSize="large" minHeight="200px">## Title</fusion-markdown-editor>';

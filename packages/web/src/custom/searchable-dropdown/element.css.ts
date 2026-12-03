@@ -20,6 +20,9 @@ export const sddStyles: CSSResult = css`
     width: 100%;
     display: flex;
   }
+  .input:not(.variant-page-dense):not(.variant-header):not(.variant-header-filled) fusion-textinput::part(field) {
+    min-height: 52px;
+  }
   fusion-textinput[disabled] {
     opacity: 0.5;
   }

@@ -101,6 +101,8 @@ export class FusionIconButtonToggle extends LitElement {
 
     :host([rounded]) button {
       border-radius: var(--eds-spacing-border-radius-pill, 9999px);
+      background-color: var(--eds-color-bg-neutral-canvas, #f5f5f5);
+      border: 1px solid currentColor;
     }
 
     button:hover:not(:disabled) {

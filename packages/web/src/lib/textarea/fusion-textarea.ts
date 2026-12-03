@@ -44,12 +44,13 @@ export class FusionTextArea extends LitElement {
     textarea {
       width: 100%;
       box-sizing: border-box;
-      padding-block: var(--eds-spacing-vertical-xs);
-      padding-inline: var(--eds-spacing-horizontal-sm);
-      border-radius: var(--eds-spacing-border-radius-rounded);
-      background-color: var(--eds-color-bg-neutral-fill-muted-default);
+      padding-block: var(--eds-spacing-vertical-xs, 8px);
+      padding-inline: var(--eds-spacing-horizontal-sm, 12px);
+      border-radius: var(--eds-spacing-border-radius-rounded, 4px)
+        var(--eds-spacing-border-radius-rounded, 4px) 0 0;
+      background-color: var(--eds-color-bg-neutral-canvas, #f5f5f5);
       border: 1px solid transparent;
-      border-bottom: 1px solid var(--eds-color-border-neutral-strong);
+      border-bottom: 1px solid var(--eds-color-border-neutral-strong, #696969);
       color: inherit;
       font-family: inherit;
       font-size: 0.875rem;
@@ -60,9 +61,11 @@ export class FusionTextArea extends LitElement {
         box-shadow 120ms ease;
     }
 
-    :host([variant='outlined']) textarea {
-      background-color: var(--eds-color-bg-neutral-surface);
-      border: 1px solid var(--eds-color-border-neutral-medium);
+    :host([variant='outlined']) textarea,
+    :host([outlined]) textarea {
+      background-color: var(--eds-color-bg-neutral-surface, #ffffff);
+      border: 1px solid var(--eds-color-border-neutral-medium, #6f6f6f);
+      border-radius: var(--eds-spacing-border-radius-rounded, 4px);
     }
 
     textarea::placeholder {
@@ -74,12 +77,14 @@ export class FusionTextArea extends LitElement {
       box-shadow: inset 0 -1px 0 0 var(--eds-color-border-accent-strong);
     }
 
-    :host([variant='outlined']) textarea:focus {
+    :host([variant='outlined']) textarea:focus,
+    :host([outlined]) textarea:focus {
       box-shadow: 0 0 0 1px var(--eds-color-border-focus);
     }
 
     textarea[aria-invalid='true'] {
-      border-color: var(--eds-color-border-danger-strong);
+      border-color: var(--eds-color-border-danger-strong, #c6002d);
+      box-shadow: inset 0 -1px 0 0 var(--eds-color-border-danger-strong, #c6002d);
     }
 
     textarea:disabled {
@@ -100,9 +105,45 @@ export class FusionTextArea extends LitElement {
     }
 
     .meta[data-invalid='true'] {
-      color: var(--eds-color-text-danger-strong);
+      color: var(--eds-color-text-danger-subtle, #a50827);
     }
   `;
+
+  static override get observedAttributes(): string[] {
+    return [
+      ...super.observedAttributes,
+      'errormessage',
+      'validationmessage',
+      'validation-message',
+      'charcounter',
+      'maxlength',
+      'helperpersistent',
+    ];
+  }
+
+  override attributeChangedCallback(
+    name: string,
+    oldVal: string | null,
+    newVal: string | null,
+  ): void {
+    if (name === 'errormessage' || name === 'validationmessage' || name === 'validation-message') {
+      this.errorMessage = newVal ?? '';
+    } else if (name === 'charcounter') {
+      this.charCounter = newVal !== null && newVal !== 'false';
+    } else if (name === 'maxlength') {
+      const parsed = newVal !== null ? Number(newVal) : Number.NaN;
+      this.maxLength = Number.isFinite(parsed) ? parsed : undefined;
+    } else if (name === 'helperpersistent') {
+      this.helperPersistent = newVal !== null && newVal !== 'false';
+    }
+    super.attributeChangedCallback(name, oldVal, newVal);
+  }
+
+  @property({ type: Boolean, reflect: true })
+  outlined = false;
+
+  @property({ type: Boolean, reflect: true })
+  invalid = false;
 
   @property({ type: String, reflect: true })
   name = '';
@@ -236,7 +277,7 @@ export class FusionTextArea extends LitElement {
 
   override render() {
     const activeError = this.errorMessage || this.validationError;
-    const isInvalid = Boolean(activeError);
+    const isInvalid = Boolean(this.invalid || activeError);
     const showHelper = isInvalid || this.helperPersistent || this.isFocused;
     const helperText = isInvalid ? activeError : showHelper ? (this.helper ?? '') : '';
     const showCounter = this.charCounter && typeof this.maxLength === 'number';

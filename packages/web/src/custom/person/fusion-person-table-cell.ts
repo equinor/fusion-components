@@ -80,17 +80,27 @@ export class FusionPersonTableCell extends PersonBaseElement {
   @property({ type: String, reflect: true })
   size: PersonItemSize = 'medium';
 
+  static override get observedAttributes(): string[] {
+    return [...super.observedAttributes, 'show-avatar'];
+  }
+
+  override attributeChangedCallback(
+    name: string,
+    oldVal: string | null,
+    newVal: string | null,
+  ): void {
+    if (name === 'show-avatar') {
+      this.showAvatar = newVal !== null && newVal.toLowerCase() !== 'false';
+    }
+    super.attributeChangedCallback(name, oldVal, newVal);
+  }
+
   @property({
     type: Boolean,
     reflect: true,
     converter: {
-      fromAttribute: (value) => {
-        if (value === null) {
-          return true;
-        }
-        return value.toLowerCase() !== 'false';
-      },
-      toAttribute: (value) => (value ? '' : 'false'),
+      fromAttribute: (value) => value !== null && value.toLowerCase() !== 'false',
+      toAttribute: (value) => (value ? '' : null),
     },
   })
   showAvatar = false;

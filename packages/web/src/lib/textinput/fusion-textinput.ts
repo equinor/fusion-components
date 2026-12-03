@@ -76,9 +76,10 @@ export class FusionTextInput extends LitElement {
       padding-inline: var(--eds-spacing-horizontal-xs);
     }
 
-    :host([variant='outlined']) .field {
-      background-color: var(--eds-color-bg-neutral-surface);
-      border: 1px solid var(--eds-color-border-neutral-medium);
+    :host([variant='outlined']) .field,
+    :host([outlined]) .field {
+      background-color: var(--eds-color-bg-neutral-surface, #ffffff);
+      border: 1px solid var(--eds-color-border-neutral-medium, #6f6f6f);
     }
 
     .field:focus-within {
@@ -86,13 +87,20 @@ export class FusionTextInput extends LitElement {
       box-shadow: inset 0 -1px 0 0 var(--eds-color-border-accent-strong);
     }
 
-    :host([variant='outlined']) .field:focus-within {
+    :host([variant='outlined']) .field:focus-within,
+    :host([outlined]) .field:focus-within {
       box-shadow: 0 0 0 1px var(--eds-color-border-focus);
     }
 
     .field[data-invalid='true'] {
-      border-color: var(--eds-color-border-danger-strong);
-      box-shadow: inset 0 -1px 0 0 var(--eds-color-border-danger-strong);
+      border-color: var(--eds-color-border-danger-strong, #c6002d);
+      box-shadow: inset 0 -1px 0 0 var(--eds-color-border-danger-strong, #c6002d);
+    }
+
+    :host([variant='outlined']) .field[data-invalid='true'],
+    :host([outlined]) .field[data-invalid='true'] {
+      border-color: var(--eds-color-border-danger-strong, #c6002d);
+      box-shadow: none;
     }
 
     :host([disabled]) .field {
@@ -140,9 +148,54 @@ export class FusionTextInput extends LitElement {
     }
 
     .meta[data-invalid='true'] {
-      color: var(--eds-color-text-danger-strong);
+      color: var(--eds-color-text-danger-subtle, #a50827);
     }
   `;
+
+  static override get observedAttributes(): string[] {
+    return [
+      ...super.observedAttributes,
+      'errormessage',
+      'validationmessage',
+      'validation-message',
+      'charcounter',
+      'maxlength',
+      'icontrailing',
+      'helperpersistent',
+      'prefixtext',
+      'suffixtext',
+    ];
+  }
+
+  override attributeChangedCallback(
+    name: string,
+    oldVal: string | null,
+    newVal: string | null,
+  ): void {
+    if (name === 'errormessage' || name === 'validationmessage' || name === 'validation-message') {
+      this.errorMessage = newVal ?? '';
+    } else if (name === 'charcounter') {
+      this.charCounter = newVal !== null && newVal !== 'false';
+    } else if (name === 'maxlength') {
+      const parsed = newVal !== null ? Number(newVal) : Number.NaN;
+      this.maxLength = Number.isFinite(parsed) ? parsed : undefined;
+    } else if (name === 'icontrailing') {
+      this.iconTrailing = newVal ?? undefined;
+    } else if (name === 'helperpersistent') {
+      this.helperPersistent = newVal !== null && newVal !== 'false';
+    } else if (name === 'prefixtext') {
+      this.prefixText = newVal ?? undefined;
+    } else if (name === 'suffixtext') {
+      this.suffixText = newVal ?? undefined;
+    }
+    super.attributeChangedCallback(name, oldVal, newVal);
+  }
+
+  @property({ type: Boolean, reflect: true })
+  outlined = false;
+
+  @property({ type: Boolean, reflect: true })
+  invalid = false;
 
   @property({ type: String, reflect: true })
   name = '';
@@ -308,7 +361,7 @@ export class FusionTextInput extends LitElement {
 
   override render() {
     const activeError = this.errorMessage || this.validationError;
-    const isInvalid = Boolean(activeError);
+    const isInvalid = Boolean(this.invalid || activeError);
     const showHelper = isInvalid || this.helperPersistent || this.isFocused;
     const helperText = isInvalid ? activeError : showHelper ? (this.helper ?? '') : '';
     const showCounter = this.charCounter && typeof this.maxLength === 'number';

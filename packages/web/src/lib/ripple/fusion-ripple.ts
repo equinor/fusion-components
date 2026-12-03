@@ -54,7 +54,7 @@ export class FusionRipple extends LitElement {
       position: absolute;
       border-radius: 50%;
       transform: scale(0);
-      background-color: var(--fusion-ripple-color, var(--eds-color-text-accent-strong));
+      background-color: var(--fusion-ripple-color, var(--eds-color-bg-accent-fill-emphasis-default, #206f77));
       opacity: 0.25;
       pointer-events: none;
       animation: fusion-ripple-expand 360ms ease-out forwards;

@@ -62,39 +62,39 @@ export class FusionBadge extends LitElement {
     }
 
     span[data-mode='pill'][data-tone='neutral'][data-emphasis='subtle'] {
-      background-color: var(--eds-color-bg-neutral-surface, #f7f7f7);
+      background-color: var(--eds-color-bg-neutral-canvas, #f5f5f5);
       border-color: var(--eds-color-border-neutral-medium, #bebebe);
       color: var(--eds-color-text-neutral-strong, #3d3d3d);
     }
 
     span[data-mode='pill'][data-tone='accent'][data-emphasis='subtle'] {
-      background-color: var(--eds-color-bg-accent-surface, #deedee);
-      border-color: var(--eds-color-border-accent-medium, #007079);
-      color: var(--eds-color-text-accent-strong, #007079);
+      background-color: var(--eds-color-bg-accent-fill-muted-default, #deedee);
+      border-color: var(--eds-color-border-accent-medium, #7cbac1);
+      color: var(--eds-color-text-accent-subtle, #1f6369);
     }
 
     span[data-mode='pill'][data-tone='info'][data-emphasis='subtle'] {
-      background-color: var(--eds-color-bg-info-surface, #d5eaf4);
+      background-color: var(--eds-color-bg-info-fill-muted-default, #d5eaf4);
       border-color: var(--eds-color-border-info-medium, #0084c4);
-      color: var(--eds-color-text-info-strong, #004f75);
+      color: var(--eds-color-text-info-subtle, #004f75);
     }
 
     span[data-mode='pill'][data-tone='success'][data-emphasis='subtle'] {
-      background-color: var(--eds-color-bg-success-surface, #e6faec);
+      background-color: var(--eds-color-bg-success-fill-muted-default, #e6faec);
       border-color: var(--eds-color-border-success-medium, #4bb748);
-      color: var(--eds-color-text-success-strong, #206b2e);
+      color: var(--eds-color-text-success-subtle, #206b2e);
     }
 
     span[data-mode='pill'][data-tone='warning'][data-emphasis='subtle'] {
-      background-color: var(--eds-color-bg-warning-surface, #ffe7d6);
+      background-color: var(--eds-color-bg-warning-fill-muted-default, #ffe7d6);
       border-color: var(--eds-color-border-warning-medium, #ff9200);
-      color: var(--eds-color-text-warning-strong, #ad6200);
+      color: var(--eds-color-text-warning-subtle, #9b4900);
     }
 
     span[data-mode='pill'][data-tone='danger'][data-emphasis='subtle'] {
-      background-color: var(--eds-color-bg-danger-surface, #ffc1c1);
+      background-color: var(--eds-color-bg-danger-fill-muted-default, #ffc1c1);
       border-color: var(--eds-color-border-danger-medium, #eb0000);
-      color: var(--eds-color-text-danger-strong, #b30d2f);
+      color: var(--eds-color-text-danger-subtle, #a50827);
     }
 
     span[data-mode='pill'][data-tone='neutral'][data-emphasis='strong'] {
@@ -129,7 +129,7 @@ export class FusionBadge extends LitElement {
 
     /* ── Upstream circular badge mode (fwc-badge) ── */
     :host([data-mode='circular']) {
-      --fwc-badge-background: var(--eds-color-bg-neutral-surface, #f7f7f7);
+      --fwc-badge-background: var(--eds-color-bg-neutral-canvas, #f5f5f5);
       --fwc-badge-ink-color: var(--eds-color-text-neutral-strong-on-emphasis, #ffffff);
       --fwc-badge-color: var(--eds-color-bg-neutral-fill-emphasis-default, #243746);
       --fwc-badge-size: 1.5rem;

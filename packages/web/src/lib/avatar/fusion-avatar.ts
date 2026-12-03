@@ -31,7 +31,7 @@ export class FusionAvatar extends LitElement {
       position: relative;
       vertical-align: middle;
       font-family: inherit;
-      --fwc-avatar-background: var(--eds-color-bg-neutral-surface, #f7f7f7);
+      --fwc-avatar-background: var(--eds-color-bg-neutral-canvas, #f5f5f5);
       --fwc-avatar-color: var(--eds-color-bg-accent-fill-emphasis-default, #206f77);
       --fwc-avatar-size: 3.5rem;
       --fwc-avatar-border-size: 3px;

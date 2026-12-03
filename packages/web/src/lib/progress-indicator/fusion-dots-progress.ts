@@ -20,32 +20,32 @@ export class FusionDotsProgress extends LitElement {
     .dots {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
     }
 
     .dots[data-size='x-small'] {
-      gap: 3px;
-      --dot-size: 4px;
+      gap: 2px;
+      --dot-size: 3px;
     }
 
     .dots[data-size='small'] {
+      gap: 2.5px;
+      --dot-size: 4px;
+    }
+
+    .dots[data-size='medium'] {
+      gap: 3px;
+      --dot-size: 5px;
+    }
+
+    .dots[data-size='large'] {
       gap: 4px;
       --dot-size: 6px;
     }
 
-    .dots[data-size='medium'] {
-      gap: 6px;
-      --dot-size: 8px;
-    }
-
-    .dots[data-size='large'] {
-      gap: 8px;
-      --dot-size: 10px;
-    }
-
     .dots[data-size='x-large'] {
-      gap: 10px;
-      --dot-size: 12px;
+      gap: 5px;
+      --dot-size: 8px;
     }
 
     .dots[data-color='primary'] {

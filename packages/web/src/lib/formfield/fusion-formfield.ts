@@ -24,6 +24,7 @@ export class FusionFormField extends LitElement {
       align-items: center;
       gap: var(--eds-spacing-horizontal-xs);
       width: 100%;
+      min-width: 0;
     }
 
     :host([align-end]),
@@ -56,10 +57,16 @@ export class FusionFormField extends LitElement {
       user-select: none;
     }
 
+    :host([nowrap]) {
+      max-width: 100%;
+      overflow: hidden;
+    }
+
     :host([nowrap]) .label {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-width: 0;
     }
   `;
 

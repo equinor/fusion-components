@@ -30,6 +30,47 @@ export class FusionSkeleton extends LitElement {
       width: 100%;
     }
 
+    :host(:not([variant])[size='x-small']),
+    :host([variant='rectangle'][size='x-small']) {
+      height: 1.25rem;
+      font-size: 0.625rem;
+      line-height: 1.25rem;
+    }
+    :host(:not([variant])[size='x-small']:not([fluid])),
+    :host([variant='rectangle'][size='x-small']:not([fluid])) {
+      width: 3rem;
+    }
+    :host(:not([variant])[size='small']),
+    :host([variant='rectangle'][size='small']) {
+      height: 2.5rem;
+      font-size: 1.25rem;
+      line-height: 2.5rem;
+    }
+    :host(:not([variant])[size='small']:not([fluid])),
+    :host([variant='rectangle'][size='small']:not([fluid])) {
+      width: 5rem;
+    }
+    :host(:not([variant])[size='medium']),
+    :host([variant='rectangle'][size='medium']) {
+      height: 5rem;
+      font-size: 3rem;
+      line-height: 5rem;
+    }
+    :host(:not([variant])[size='medium']:not([fluid])),
+    :host([variant='rectangle'][size='medium']:not([fluid])) {
+      width: 10rem;
+    }
+    :host(:not([variant])[size='large']),
+    :host([variant='rectangle'][size='large']) {
+      height: 7.5rem;
+      font-size: 5rem;
+      line-height: 7.5rem;
+    }
+    :host(:not([variant])[size='large']:not([fluid])),
+    :host([variant='rectangle'][size='large']:not([fluid])) {
+      width: 15rem;
+    }
+
     :host([variant='text'][size='x-small']) {
       height: 1em;
       line-height: 1em;
@@ -198,10 +239,10 @@ export class FusionSkeleton extends LitElement {
   `;
 
   @property({ type: String, reflect: true })
-  size: FusionSkeletonSize = 'medium';
+  size?: FusionSkeletonSize;
 
   @property({ type: String, reflect: true })
-  variant: FusionSkeletonVariant = 'text';
+  variant?: FusionSkeletonVariant;
 
   @property({ type: Boolean, reflect: true })
   fluid = false;

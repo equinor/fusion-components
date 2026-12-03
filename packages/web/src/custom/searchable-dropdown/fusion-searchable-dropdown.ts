@@ -49,6 +49,42 @@ export class FusionSearchableDropdown
 
   public controller: SearchableDropdownController;
 
+  static override get observedAttributes(): string[] {
+    return [
+      ...super.observedAttributes,
+      'select-text-on-focus',
+      'leading-icon',
+      'trailing-icon',
+      'dropdown-height',
+      'initial-text',
+      'no-content-text',
+      'selected-id',
+    ];
+  }
+
+  override attributeChangedCallback(
+    name: string,
+    oldVal: string | null,
+    newVal: string | null,
+  ): void {
+    if (name === 'select-text-on-focus') {
+      this.selectTextOnFocus = newVal !== null && newVal !== 'false';
+    } else if (name === 'leading-icon' && newVal !== null) {
+      this.leadingIcon = newVal;
+    } else if (name === 'trailing-icon' && newVal !== null) {
+      this.trailingIcon = newVal;
+    } else if (name === 'dropdown-height' && newVal !== null) {
+      this.dropdownHeight = newVal;
+    } else if (name === 'initial-text' && newVal !== null) {
+      this.initialText = newVal;
+    } else if (name === 'no-content-text' && newVal !== null) {
+      this.noContentText = newVal;
+    } else if (name === 'selected-id') {
+      this.selectedId = newVal ?? undefined;
+    }
+    super.attributeChangedCallback(name, oldVal, newVal);
+  }
+
   @property({ type: Boolean, reflect: true })
   override autofocus = false;
 
@@ -324,7 +360,8 @@ export class FusionSearchableDropdown
             }
           }}
         >
-          ${this.renderCloseIcon()}
+          <slot name="leading" slot="leading"></slot>
+          <slot name="trailing" slot="trailing">${this.renderCloseIcon()}</slot>
         </fusion-textinput>
         ${this.renderDropdown()}
       </div>

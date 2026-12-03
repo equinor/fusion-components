@@ -50,8 +50,8 @@ export class FusionListItem extends LitElement {
 
     :host([selected]),
     :host([activated]) {
-      background-color: var(--eds-color-bg-accent-fill-muted-default);
-      color: var(--eds-color-text-accent-strong);
+      background-color: var(--eds-color-bg-accent-fill-muted-default, #deedee);
+      color: var(--eds-color-text-accent-subtle, #1f6369);
     }
 
     :host([selected]:hover:not([disabled]):not([noninteractive])),
@@ -79,7 +79,7 @@ export class FusionListItem extends LitElement {
 
     :host([selected]) .graphic,
     :host([activated]) .graphic {
-      color: var(--eds-color-text-accent-strong);
+      color: var(--eds-color-text-accent-subtle, #1f6369);
     }
 
     .graphic--avatar {
@@ -151,6 +151,21 @@ export class FusionListItem extends LitElement {
 
   @property({ type: String, reflect: true })
   graphic: FusionListItemGraphic = null;
+
+  static override get observedAttributes(): string[] {
+    return [...super.observedAttributes, 'hasmeta'];
+  }
+
+  override attributeChangedCallback(
+    name: string,
+    oldVal: string | null,
+    newVal: string | null,
+  ): void {
+    if (name === 'hasmeta') {
+      this.hasMeta = newVal !== null && newVal !== 'false';
+    }
+    super.attributeChangedCallback(name, oldVal, newVal);
+  }
 
   @property({ type: Boolean, reflect: true, attribute: 'has-meta' })
   hasMeta = false;

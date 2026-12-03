@@ -32,64 +32,75 @@ export class FusionSwitch extends LitElement {
       display: inline-flex;
       align-items: center;
       width: 38px;
-      height: 22px;
-      padding: 2px;
+      height: 14px;
+      padding: 0;
+      margin: 5px 4px;
       border-radius: var(--eds-spacing-border-radius-pill, 9999px);
-      border: 1px solid var(--eds-color-border-neutral-strong, #6f6f6f);
-      background-color: var(--eds-color-bg-neutral-fill-muted-default, #dcdcdc);
+      border: 0;
+      background-color: var(--eds-color-bg-neutral-fill-muted-default, #c8c8c8);
       cursor: pointer;
       box-sizing: border-box;
-      transition:
-        background-color 140ms ease,
-        border-color 140ms ease;
+      transition: background-color 140ms ease;
     }
 
     button:hover:not(:disabled) {
-      background-color: var(--eds-color-bg-neutral-fill-muted-hover, #c8c8c8);
+      background-color: var(--eds-color-bg-neutral-fill-muted-hover, #b5b5b5);
     }
 
     button[aria-checked='true'] {
-      background-color: var(--eds-color-bg-accent-fill-emphasis-default, #007079);
-      border-color: var(--eds-color-bg-accent-fill-emphasis-default, #007079);
+      background-color: var(--eds-color-bg-accent-fill-muted-hover, #a8d2d5);
     }
 
     button[aria-checked='true']:hover:not(:disabled) {
-      background-color: var(--eds-color-bg-accent-fill-emphasis-hover, #004f55);
-      border-color: var(--eds-color-bg-accent-fill-emphasis-hover, #004f55);
+      background-color: var(--eds-color-bg-accent-fill-muted-active, #8fc4c8);
     }
 
     button:focus-visible {
-      outline: 2px solid var(--eds-color-border-focus, #007079);
-      outline-offset: 2px;
+      outline: 2px solid var(--eds-color-border-focus, #206f77);
+      outline-offset: 4px;
     }
 
     button:disabled {
       cursor: not-allowed;
-      background-color: var(--eds-color-bg-disabled, #eaeaea);
-      border-color: var(--eds-color-border-disabled, #bebebe);
-    }
-
-    button[aria-checked='true']:disabled {
-      background-color: var(--eds-color-bg-fill-emphasis-disabled, #eaeaea);
-      border-color: var(--eds-color-bg-fill-emphasis-disabled, #eaeaea);
+      background-color: var(--eds-color-bg-disabled, #e1e1e1);
     }
 
     .thumb {
-      width: 16px;
-      height: 16px;
-      border-radius: var(--eds-spacing-border-radius-pill, 9999px);
+      position: absolute;
+      left: -2px;
+      top: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
       background-color: var(--eds-color-bg-neutral-surface, #ffffff);
-      box-shadow: var(--eds-elevation-low, 0 1px 2px rgba(0, 0, 0, 0.2));
-      transform: translateX(0);
-      transition: transform 140ms ease;
+      color: var(--eds-color-text-neutral-subtle, #6f6f6f);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transform: translate(0, -50%);
+      transition:
+        transform 140ms ease,
+        background-color 140ms ease,
+        color 140ms ease;
     }
 
     button[aria-checked='true'] .thumb {
-      transform: translateX(16px);
+      background-color: var(--eds-color-bg-accent-fill-emphasis-default, #206f77);
+      color: var(--eds-color-text-accent-strong-on-emphasis, #ffffff);
+      transform: translate(22px, -50%);
     }
 
     button:disabled .thumb {
-      background-color: var(--eds-color-bg-neutral-canvas);
+      background-color: var(--eds-color-bg-neutral-canvas, #f5f5f5);
+      color: var(--eds-color-text-disabled, #aeaeae);
+    }
+
+    .thumb svg {
+      width: 12px;
+      height: 12px;
+      fill: currentColor;
+      display: block;
     }
   `;
 
@@ -153,7 +164,13 @@ export class FusionSwitch extends LitElement {
         ?disabled=${this.disabled}
         @click=${this.handleToggle}
       >
-        <span class="thumb" part="thumb" aria-hidden="true"></span>
+        <span class="thumb" part="thumb" aria-hidden="true">
+          ${
+            this.selected
+              ? html`<svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" /></svg>`
+              : html`<svg viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z" /></svg>`
+          }
+        </span>
       </button>
     `;
   }

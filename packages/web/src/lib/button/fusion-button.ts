@@ -181,7 +181,7 @@ export class FusionButton extends LitElement {
 
     button:disabled {
       background-color: var(--eds-color-bg-disabled, #eaeaea);
-      border-color: var(--eds-color-border-disabled, #dcdcdc);
+      border-color: transparent;
       color: var(--eds-color-text-disabled, #6f6f6f);
       cursor: not-allowed;
     }

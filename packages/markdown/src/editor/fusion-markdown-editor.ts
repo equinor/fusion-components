@@ -52,7 +52,7 @@ const MENU_META: Record<FusionMarkdownMenuItem, MenuButtonMeta> = {
   h2: { label: 'Heading 2', text: 'H2' },
   h3: { label: 'Heading 3', text: 'H3' },
   paragraph: { label: 'Paragraph', text: 'p' },
-  tx: { label: 'Clear formatting', text: 'Tx' },
+  tx: { label: 'Clear formatting', icon: 'format_clear' },
   undo: { label: 'Undo', icon: 'undo' },
   redo: { label: 'Redo', icon: 'redo' },
 };

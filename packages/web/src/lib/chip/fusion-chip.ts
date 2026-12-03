@@ -37,7 +37,7 @@ export class FusionChip extends LitElement {
       display: inline-flex;
       vertical-align: middle;
       font-family: inherit;
-      --fwc-chip-fill-color: var(--eds-color-bg-neutral-surface, #f7f7f7);
+      --fwc-chip-fill-color: var(--eds-color-bg-neutral-canvas, #f5f5f5);
       --fwc-chip-ink-color: var(--eds-color-bg-accent-fill-emphasis-default, #206f77);
       --fwc-chip-border-color: var(--eds-color-border-accent-strong, #21767e);
       --fwc-chip-size: 1.75rem;
@@ -66,7 +66,7 @@ export class FusionChip extends LitElement {
     /* Filled variant (EDS v2 step-9 emphasis palette) */
     :host([color='primary']),
     :host([color='accent']) {
-      --fwc-chip-fill-color: var(--eds-color-bg-neutral-surface, #f7f7f7);
+      --fwc-chip-fill-color: var(--eds-color-bg-neutral-canvas, #f5f5f5);
       --fwc-chip-ink-color: var(--eds-color-bg-accent-fill-emphasis-default, #206f77);
       --fwc-chip-border-color: var(--eds-color-border-accent-strong, #21767e);
     }
@@ -136,8 +136,12 @@ export class FusionChip extends LitElement {
     }
 
     :host([disabled]),
-    :host([color='disabled']) {
-      --fwc-chip-fill-color: var(--eds-color-bg-neutral-surface, #f7f7f7);
+    :host([color='disabled']),
+    :host([variant='outlined'][disabled]),
+    :host([variant='outlined'][color='disabled']),
+    :host([variant='filled'][disabled]),
+    :host([variant='filled'][color='disabled']) {
+      --fwc-chip-fill-color: var(--eds-color-bg-neutral-canvas, #f5f5f5);
       --fwc-chip-ink-color: var(--eds-color-text-disabled, #aeaeae);
       --fwc-chip-border-color: var(--eds-color-border-disabled, #aeaeae);
     }

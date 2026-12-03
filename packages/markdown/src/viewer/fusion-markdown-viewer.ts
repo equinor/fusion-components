@@ -13,11 +13,42 @@ import 'prismjs/components/prism-yaml.js';
 
 export const FUSION_MARKDOWN_VIEWER_TAG = 'fusion-markdown-viewer' as const;
 
+const DISALLOWED_TAGS = new Set(['script', 'iframe', 'object', 'embed']);
+
 function sanitizeHtml(raw: string): string {
+  if (typeof document !== 'undefined') {
+    const template = document.createElement('template');
+    template.innerHTML = raw;
+    const walk = (node: ParentNode): void => {
+      for (const el of Array.from(node.children)) {
+        const tag = el.tagName.toLowerCase();
+        if (DISALLOWED_TAGS.has(tag)) {
+          el.remove();
+          continue;
+        }
+        for (const attr of Array.from(el.attributes)) {
+          const name = attr.name.toLowerCase();
+          if (name.startsWith('on')) {
+            el.removeAttribute(attr.name);
+          } else if (
+            (name === 'href' || name === 'src' || name === 'xlink:href') &&
+            /^\s*javascript:/i.test(attr.value)
+          ) {
+            el.setAttribute(attr.name, '#');
+          }
+        }
+        if (tag !== 'code' && tag !== 'pre') {
+          walk(el);
+        }
+      }
+    };
+    walk(template.content);
+    return template.innerHTML;
+  }
+
   return raw
     .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/(href|src)\s*=\s*(['"])\s*javascript:[^'"]*\2/gi, '$1=$2#$2');
+    .replace(/(<[a-z][^>]*?)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '$1');
 }
 
 export class FusionMarkdownViewer extends LitElement {

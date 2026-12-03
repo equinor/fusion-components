@@ -57,6 +57,8 @@ export class FusionIconButton extends LitElement {
 
     :host([rounded]) .control {
       border-radius: var(--eds-spacing-border-radius-pill, 9999px);
+      background-color: var(--eds-color-bg-neutral-canvas, #f5f5f5);
+      border: 1px solid currentColor;
     }
 
     .control[data-size='x-small'] {
@@ -164,7 +166,7 @@ export class FusionIconButton extends LitElement {
   size: FusionIconButtonSize = 'medium';
 
   @property({ type: Boolean, reflect: true })
-  rounded = true;
+  rounded = false;
 
   @property({ type: Boolean, reflect: true })
   disabled = false;
