@@ -1,0 +1,97 @@
+---
+import { CodeTabs } from '../../components/CodeTabs.tsx';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+
+const installTabs = [
+  {
+    id: 'pnpm',
+    label: 'pnpm',
+    language: 'bash' as const,
+    code: `pnpm add @equinor/fusion-components-web @equinor/eds-tokens\n\n# Optional: React 18/19 wrappers\npnpm add @equinor/fusion-components-react\n\n# Optional: Dedicated heavy packages\npnpm add @equinor/fusion-components-markdown @equinor/fusion-components-a2ui`,
+  },
+  {
+    id: 'npm',
+    label: 'npm',
+    language: 'bash' as const,
+    code: `npm install @equinor/fusion-components-web @equinor/eds-tokens\n\n# Optional: React 18/19 wrappers\nnpm install @equinor/fusion-components-react`,
+  },
+];
+
+const usageTabs = [
+  {
+    id: 'web',
+    label: 'Web Components (Subpath)',
+    language: 'html' as const,
+    code: `// Import EDS v2 CSS custom properties once at app startup\nimport '@equinor/fusion-components-web/tokens.css';\n\n// Tree-shakeable per-component registration\nimport '@equinor/fusion-components-web/button';\nimport '@equinor/fusion-components-web/badge';\n\n// Use in any framework or plain HTML\n<fusion-button variant="primary">Deploy</fusion-button>\n<fusion-badge tone="success" emphasis="subtle">Operational</fusion-badge>`,
+  },
+  {
+    id: 'react',
+    label: 'React 18 / 19 (@lit/react)',
+    language: 'tsx' as const,
+    code: `import '@equinor/fusion-components-web/tokens.css';\nimport { Button } from '@equinor/fusion-components-react/button';\nimport { Badge } from '@equinor/fusion-components-react/badge';\n\nexport function DeployBar() {\n  return (\n    <div>\n      <Button variant="primary" onFusionClick={() => console.log('clicked')}>\n        Deploy\n      </Button>\n      <Badge tone="success">Operational</Badge>\n    </div>\n  );\n}`,
+  },
+  {
+    id: 'a2ui',
+    label: 'React A2UI Namespace',
+    language: 'tsx' as const,
+    code: `// Isolated subpath so non-A2UI apps never pay for @a2ui/web_core\nimport { A2uiSurface, FUSION_A2UI_CATALOG_ID } from '@equinor/fusion-components-react/a2ui';\n\n<A2uiSurface messages={messages} onAction={(e) => console.log(e.detail)} />`,
+  },
+];
+---
+
+<DocsLayout title="Installation & Setup" currentPath="/guides/getting-started">
+  <header class="doc-page-header">
+    <div class="doc-breadcrumb">Guides / Installation &amp; Setup</div>
+    <h1>Installation &amp; Setup</h1>
+    <p>
+      Install only the packages and component subpaths your application uses. All packages publish
+      native ESM with explicit <code>sideEffects</code> declarations for clean tree-shaking.
+    </p>
+  </header>
+
+  <div class="doc-prose">
+    <h2>1. Install Packages</h2>
+    <p>
+      Every Fusion component reads Equinor Design System v2 CSS variables from
+      <code>@equinor/eds-tokens</code>. Load <code>@equinor/fusion-components-web/tokens.css</code>
+      once in your root stylesheet or entry module.
+    </p>
+    <CodeTabs client:load tabs={installTabs} standalone />
+
+    <h2>2. Import Per-Component Subpaths</h2>
+    <p>
+      Prefer component-level subpaths (for example <code>/button</code>, <code>/people</code>,
+      <code>/select</code>) instead of the root barrel so unused custom elements are never bundled.
+    </p>
+    <CodeTabs client:load tabs={usageTabs} standalone />
+
+    <h2>3. Color Scheme &amp; EDS v2 Tokens</h2>
+    <div class="doc-callout">
+      Set <code>data-color-scheme="light"</code> or <code>data-color-scheme="dark"</code> on
+      <code>&lt;html&gt;</code> (or any scoped container) to switch EDS v2 light/dark token values
+      automatically across all components.
+    </div>
+
+    <h2>4. Heavy Package Boundaries</h2>
+    <p>
+      To keep core bundles fast and lean, third-party rich editors and agent runtimes live in
+      dedicated packages:
+    </p>
+    <ul>
+      <li>
+        <strong><code>@equinor/fusion-components-markdown</code></strong> isolates ProseMirror,
+        Marked, and Prism.
+      </li>
+      <li>
+        <strong><code>@equinor/fusion-components-a2ui</code></strong> (and
+        <code>@equinor/fusion-components-react/a2ui</code>) isolates <code>@a2ui/web_core</code> and
+        <code>@a2ui/lit</code>.
+      </li>
+      <li>
+        <strong><code>@equinor/fusion-components-web/person/mock</code></strong> and
+        <code>.../searchable-dropdown/mock</code> keep offline demo/test fixtures out of production
+        component imports.
+      </li>
+    </ul>
+  </div>
+</DocsLayout>

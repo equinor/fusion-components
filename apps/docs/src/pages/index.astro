@@ -1,46 +1,68 @@
 ---
-import { Playground } from '../components/Playground';
-import BaseLayout from '../layouts/BaseLayout.astro';
+import { ComponentDirectory } from '../components/ComponentDirectory.tsx';
+import { HeroPreview } from '../components/HeroPreview.tsx';
+import { QuickInstallBar } from '../components/QuickInstallBar.tsx';
+import DocsLayout from '../layouts/DocsLayout.astro';
 ---
 
-<BaseLayout title="Fusion Components — Web Components, React & A2UI">
-  <section class="hero">
-    <h1>Fusion Visual Components</h1>
-    <p>
-      Consolidated visual component monorepo for Equinor Fusion: Lit 3 Web Components styled with
-      EDS v2 tokens, tree-shakeable React wrappers via <code class="code-inline">@lit/react</code>,
-      and an A2UI v1.0 catalog with <code class="code-inline">&lt;fusion-a2ui-surface&gt;</code>.
-    </p>
+<DocsLayout title="Fusion Components" currentPath="/">
+  <section class="doc-hero">
+    <div>
+      <span class="doc-hero__eyebrow">Equinor Fusion · Lit 3 · React 19 · EDS v2</span>
+      <h1>Fusion Components</h1>
+      <p class="doc-hero__lead">
+        Unified Lit 3 web components, tree-shakeable <code>@lit/react</code> wrappers, an isolated
+        Markdown package, and an A2UI v1.0 catalog — styled natively with Equinor Design System v2
+        tokens.
+      </p>
+      <div class="doc-hero__actions">
+        <a class="doc-btn doc-btn--primary" href="/guides/getting-started">Get Started</a>
+        <a class="doc-btn doc-btn--secondary" href="/components/button">Browse Components</a>
+        <a class="doc-btn doc-btn--secondary" href="/packages/a2ui">Open A2UI Studio</a>
+      </div>
+      <QuickInstallBar client:load />
+    </div>
+
+    <HeroPreview client:load />
   </section>
 
-  <section id="architecture" class="package-grid" aria-label="Workspace packages">
-    <article class="card">
-      <h2>@equinor/fusion-components-web</h2>
-      <p>
-        Lit 3 custom elements styled with <code class="code-inline">@equinor/eds-tokens</code> v2
-        and zero MWC dependencies. Wave 1 primitives + standalone
-        <code class="code-inline">/bundle/*</code> direct-DOM ESM bundles.
-      </p>
-    </article>
-    <article class="card">
-      <h2>@equinor/fusion-components-react</h2>
-      <p>
-        Typed React 18/19 wrappers generated with <code class="code-inline">@lit/react</code>. Core
-        UI primitives live at root &amp; component subpaths; A2UI lives under the dedicated
-        <code class="code-inline">@equinor/fusion-components-react/a2ui</code> namespace.
-      </p>
-    </article>
-    <article class="card">
-      <h2>@equinor/fusion-components-a2ui</h2>
-      <p>
-        Fusion A2UI v1.0 catalog (<code class="code-inline">Button</code>,
-        <code class="code-inline">Badge</code>, <code class="code-inline">CheckBox</code>,
-        <code class="code-inline">TextField</code>, <code class="code-inline">Divider</code>,
-        <code class="code-inline">Icon</code>) plus
-        <code class="code-inline">&lt;fusion-a2ui-surface&gt;</code>.
-      </p>
-    </article>
+  <section>
+    <h2 class="doc-section-title">Four Consolidated Packages</h2>
+    <div class="doc-grid-4">
+      <a class="doc-card" href="/components/button">
+        <h3>@equinor/fusion-components-web</h3>
+        <p>
+          44 Lit 3 custom elements styled with <code>@equinor/eds-tokens</code> v2, per-component
+          subpath exports, and standalone zero-compile <code>/bundle/*</code> ESM builds.
+        </p>
+      </a>
+
+      <a class="doc-card" href="/guides/getting-started">
+        <h3>@equinor/fusion-components-react</h3>
+        <p>
+          Typed React 18/19 wrappers generated via <code>@lit/react</code> with explicit
+          <code>sideEffects: false</code> tree-shaking and an isolated <code>/a2ui</code> subpath.
+        </p>
+      </a>
+
+      <a class="doc-card" href="/packages/a2ui">
+        <h3>@equinor/fusion-components-a2ui</h3>
+        <p>
+          A2UI v1.0 Fusion catalog overrides (<code>Button</code>, <code>Badge</code>,
+          <code>CheckBox</code>, <code>ChoicePicker</code>, <code>TextField</code>,
+          <code>Divider</code>, <code>Icon</code>) plus <code>&lt;fusion-a2ui-surface&gt;</code>.
+        </p>
+      </a>
+
+      <a class="doc-card" href="/packages/markdown">
+        <h3>@equinor/fusion-components-markdown</h3>
+        <p>
+          Dedicated heavy package for the ProseMirror editor and Marked/Prism viewer — intentionally
+          isolated so core UI bundles remain lean.
+        </p>
+      </a>
+    </div>
   </section>
 
-  <Playground client:only="react" />
-</BaseLayout>
+  <ComponentDirectory client:load />
+</DocsLayout>

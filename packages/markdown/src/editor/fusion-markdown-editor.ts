@@ -186,6 +186,8 @@ export class FusionMarkdownEditor extends LitElement {
       padding: 0.5rem;
       min-height: var(--fusion-markdown-editor-min-height, 64px);
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      min-width: 0;
       cursor: text;
     }
 
@@ -193,10 +195,19 @@ export class FusionMarkdownEditor extends LitElement {
       color: var(--editor-color-text);
       padding: 0.5rem;
       white-space: pre-wrap;
+      overflow-wrap: break-word;
+      min-width: 0;
+      max-width: 100%;
       outline: none;
       min-height: inherit;
       line-height: 1.5;
       font-size: 16px;
+    }
+
+    .editor-host .ProseMirror pre {
+      max-width: 100%;
+      overflow-x: auto;
+      white-space: pre;
     }
 
     .editor-host .ProseMirror p {

@@ -1,0 +1,23 @@
+---
+import { A2uiPlayground } from '../../components/A2uiPlayground.tsx';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+---
+
+<DocsLayout title="A2UI v1.0 Surface Playground" currentPath="/packages/a2ui">
+  <header class="doc-page-header">
+    <div class="doc-breadcrumb">Dedicated Packages / A2UI v1.0</div>
+    <h1>A2UI v1.0 Surface Playground</h1>
+    <p>
+      Live declarative JSON-to-UI studio powered by <code>@a2ui/web_core</code>,
+      <code>@a2ui/lit</code>, and Fusion EDS v2 catalog overrides. Edit the JSON payload on the left
+      and inspect live actions on the right.
+    </p>
+    <div class="doc-meta-strip">
+      <code>&lt;fusion-a2ui-surface&gt;</code>
+      <code>@equinor/fusion-components-a2ui</code>
+      <code>@equinor/fusion-components-react/a2ui</code>
+    </div>
+  </header>
+
+  <A2uiPlayground client:only="react" />
+</DocsLayout>

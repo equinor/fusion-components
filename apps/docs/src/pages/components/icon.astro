@@ -1,0 +1,23 @@
+---
+import { IconBrowser } from '../../components/IconBrowser.tsx';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+---
+
+<DocsLayout title="Icon Browser" currentPath="/components/icon">
+  <header class="doc-page-header">
+    <div class="doc-breadcrumb">Display &amp; Feedback / Icon</div>
+    <h1>Icon Browser</h1>
+    <p>
+      Tree-shakeable Equinor Design System icon component. Import <code>/icon</code> for core UI
+      icons or call <code>registerAllEdsIcons()</code> to register the full EDS icon catalog.
+    </p>
+    <div class="doc-meta-strip">
+      <code>&lt;fusion-icon&gt;</code>
+      <code>@equinor/fusion-components-web/icon</code>
+      <code>@equinor/fusion-components-react/icon</code>
+      <a class="doc-pill doc-pill--accent" href="/packages/a2ui">A2UI Catalog</a>
+    </div>
+  </header>
+
+  <IconBrowser client:only="react" />
+</DocsLayout>

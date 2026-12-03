@@ -82,6 +82,15 @@ describe('FusionA2uiSurface', () => {
     expect(button).not.toBeNull();
     expect(button?.getAttribute('variant')).toBe('primary');
 
+    // Verify A2UI button styles force on-emphasis text color onto slotted a2ui-basic-text
+    const a2uiBtnHost = surfaceEl.shadowRoot?.querySelector('fusion-a2ui-button');
+    const a2uiBtnStyles = (
+      a2uiBtnHost?.constructor as { styles?: { cssText?: string } } | undefined
+    )?.styles?.cssText;
+    expect(a2uiBtnStyles).toContain('--_a2ui-text-color');
+    expect(a2uiBtnStyles).toContain('--eds-color-text-accent-strong-on-emphasis');
+    expect(a2uiBtnStyles).toContain('--eds-color-text-danger-strong-on-emphasis');
+
     const onAction = vi.fn();
     surfaceEl.addEventListener('fusion-a2ui-action', (event) => {
       onAction((event as CustomEvent<ActionPayload>).detail);

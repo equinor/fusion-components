@@ -1,0 +1,138 @@
+---
+import { CodeTabs } from '../../components/CodeTabs.tsx';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+
+const migrationTabs = [
+  {
+    id: 'before-after',
+    label: 'Element & Import Mapping',
+    language: 'tsx' as const,
+    code: `// Before (fusion-web-components — multiple packages + MWC)\nimport '@equinor/fusion-wc-button';\nimport '@equinor/fusion-wc-people';\n// <fwc-button variant="outlined" color="primary" label="Save"></fwc-button>\n// <fwc-people-picker multiple resolveids="..."></fwc-people-picker>\n\n// After (fusion-components — consolidated Lit 3 + EDS v2)\nimport '@equinor/fusion-components-web/tokens.css';\nimport '@equinor/fusion-components-web/button';\nimport '@equinor/fusion-components-web/people';\n// <fusion-button variant="outlined" color="primary" label="Save"></fusion-button>\n// <fusion-people-picker multiple resolve-ids="..."></fusion-people-picker>`,
+  },
+  {
+    id: 'popover',
+    label: 'Popover Slotting',
+    language: 'html' as const,
+    code: `<!-- Trigger goes in default slot; floating content goes in slot="popover" -->\n<fusion-popover placement="bottom-start">\n  <fusion-button variant="outlined">Open details</fusion-button>\n  <div slot="popover">\n    Floating UI anchored panel (zero Popper.js)\n  </div>\n</fusion-popover>`,
+  },
+];
+
+const MAPPINGS = [
+  [
+    '@equinor/fusion-wc-button',
+    '@equinor/fusion-components-web/button',
+    'fwc-button / fwc-link-button',
+    'fusion-button / fusion-link-button',
+  ],
+  [
+    '@equinor/fusion-wc-badge',
+    '@equinor/fusion-components-web/badge',
+    'fwc-badge',
+    'fusion-badge (circular overlay + semantic pill)',
+  ],
+  [
+    '@equinor/fusion-wc-checkbox',
+    '@equinor/fusion-components-web/checkbox',
+    'fwc-checkbox',
+    'fusion-checkbox',
+  ],
+  [
+    '@equinor/fusion-wc-select',
+    '@equinor/fusion-components-web/select',
+    'fwc-select',
+    'fusion-select (@floating-ui/dom)',
+  ],
+  [
+    '@equinor/fusion-wc-menu',
+    '@equinor/fusion-components-web/menu',
+    'fwc-menu',
+    'fusion-menu (@floating-ui/dom)',
+  ],
+  [
+    '@equinor/fusion-wc-popover',
+    '@equinor/fusion-components-web/popover',
+    'fwc-popover',
+    'fusion-popover (@floating-ui/dom)',
+  ],
+  [
+    '@equinor/fusion-wc-person',
+    '@equinor/fusion-components-web/person',
+    'fwc-person-*',
+    'fusion-person-* + /person/mock',
+  ],
+  [
+    '@equinor/fusion-wc-people',
+    '@equinor/fusion-components-web/people',
+    'fwc-people-*',
+    'fusion-people-picker / fusion-people-viewer',
+  ],
+  [
+    '@equinor/fusion-wc-markdown',
+    '@equinor/fusion-components-markdown',
+    'fwc-markdown-*',
+    'fusion-markdown-editor / fusion-markdown-viewer',
+  ],
+];
+---
+
+<DocsLayout title="Migration Guide" currentPath="/guides/migration">
+  <header class="doc-page-header">
+    <div class="doc-breadcrumb">Guides / Migration</div>
+    <h1>Migrating from fusion-web-components</h1>
+    <p>
+      <code>fusion-components</code> consolidates the 30+ legacy <code>@equinor/fusion-wc-*</code>
+      packages into one Lit 3 monorepo powered by EDS v2 tokens and <code>@floating-ui/dom</code>
+      (replacing deprecated Material Web Components and Popper.js).
+    </p>
+  </header>
+
+  <div class="doc-prose">
+    <h2>Key Changes</h2>
+    <ul>
+      <li>
+        <strong>Tag prefix:</strong> Custom elements use <code>fusion-*</code> instead of
+        <code>fwc-*</code>.
+      </li>
+      <li>
+        <strong>Backwards-compatible attributes:</strong> Both standard kebab-case
+        (<code>trailing-icon</code>, <code>resolve-ids</code>, <code>error-message</code>) and
+        legacy lowercase/camelCase HTML attributes (<code>trailingicon</code>,
+        <code>resolveids</code>, <code>errormessage</code>) are supported for incremental upgrades.
+      </li>
+      <li>
+        <strong>EDS v2 tokens:</strong> Replace <code>@equinor/fusion-web-theme</code> with
+        <code>@equinor/fusion-components-web/tokens.css</code>.
+      </li>
+    </ul>
+
+    <CodeTabs client:load tabs={migrationTabs} standalone />
+  </div>
+
+  <section>
+    <h2 class="doc-section-title">Package &amp; Tag Mapping</h2>
+    <div class="doc-table-wrap">
+      <table class="doc-table">
+        <thead>
+          <tr>
+            <th>Legacy Package</th>
+            <th>New Subpath</th>
+            <th>Legacy Tag</th>
+            <th>New Tag</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            MAPPINGS.map(([oldPkg, newPkg, oldTag, newTag]) => (
+              <tr>
+                <td><code>{oldPkg}</code></td>
+                <td><code>{newPkg}</code></td>
+                <td><code>{oldTag}</code></td>
+                <td><code>{newTag}</code></td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</DocsLayout>

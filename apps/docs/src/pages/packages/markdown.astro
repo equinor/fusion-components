@@ -1,0 +1,22 @@
+---
+import { MarkdownPlayground } from '../../components/MarkdownPlayground.tsx';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+---
+
+<DocsLayout title="Markdown Editor & Viewer" currentPath="/packages/markdown">
+  <header class="doc-page-header">
+    <div class="doc-breadcrumb">Dedicated Packages / Markdown</div>
+    <h1>Markdown Editor &amp; Viewer</h1>
+    <p>
+      ProseMirror-based Markdown editor paired with a Marked + Prism syntax-highlighted viewer in an
+      isolated package so core bundles never ship editor dependencies.
+    </p>
+    <div class="doc-meta-strip">
+      <code>&lt;fusion-markdown-editor&gt;</code>
+      <code>&lt;fusion-markdown-viewer&gt;</code>
+      <code>@equinor/fusion-components-markdown</code>
+    </div>
+  </header>
+
+  <MarkdownPlayground client:only="react" />
+</DocsLayout>

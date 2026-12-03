@@ -49,6 +49,9 @@ export class FusionA2uiSurface extends LitElement {
     :host {
       display: block;
       color: var(--eds-color-text-neutral-strong);
+      --a2ui-color-on-background: var(--eds-color-text-neutral-strong);
+      --a2ui-text-color-text: var(--eds-color-text-neutral-strong);
+      --a2ui-text-caption-color: var(--eds-color-text-neutral-subtle);
       font-family: inherit;
     }
 

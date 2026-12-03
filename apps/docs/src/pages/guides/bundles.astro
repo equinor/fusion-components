@@ -1,0 +1,57 @@
+---
+import { CodeTabs } from '../../components/CodeTabs.tsx';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+
+const bundleTabs = [
+  {
+    id: 'single',
+    label: 'Per-Component Bundle (HTML)',
+    language: 'html' as const,
+    code: `<!doctype html>\n<html lang="en" data-color-scheme="light">\n<head>\n  <link rel="stylesheet" href="https://cdn.example/fusion-components-web/dist/tokens.css" />\n  <script type="module" src="https://cdn.example/fusion-components-web/dist/bundle/button.js"></script>\n  <script type="module" src="https://cdn.example/fusion-components-web/dist/bundle/badge.js"></script>\n</head>\n<body>\n  <fusion-button variant="primary">Zero-compile action</fusion-button>\n  <fusion-badge tone="success">Ready</fusion-badge>\n</body>\n</html>`,
+  },
+  {
+    id: 'full',
+    label: 'Full Library + People Mock',
+    language: 'html' as const,
+    code: `<script type="module">\n  import '@equinor/fusion-components-web/bundle';\n  import { createMockPersonResolver } from '@equinor/fusion-components-web/bundle/person-mock';\n\n  const provider = document.querySelector('fusion-person-provider');\n  provider.resolver = createMockPersonResolver({ delayMs: 0 });\n</script>`,
+  },
+  {
+    id: 'markdown',
+    label: 'Standalone Markdown Bundle',
+    language: 'html' as const,
+    code: `<script type="module" src="/packages/markdown/dist/bundle/viewer.js"></script>\n<fusion-markdown-viewer>\n  # Rendered with zero bundler\n</fusion-markdown-viewer>`,
+  },
+];
+---
+
+<DocsLayout title="Direct-DOM Bundles" currentPath="/guides/bundles">
+  <header class="doc-page-header">
+    <div class="doc-breadcrumb">Guides / Direct-DOM Bundles</div>
+    <h1>Direct-DOM Zero-Compile Bundles</h1>
+    <p>
+      Both <code>@equinor/fusion-components-web</code> and
+      <code>@equinor/fusion-components-markdown</code> emit self-contained browser ESM bundles with
+      <strong>zero bare module specifiers</strong>. Drop them straight into plain HTML, SharePoint
+      web parts, static prototypes, or legacy apps with no bundler or import map.
+    </p>
+  </header>
+
+  <div class="doc-prose">
+    <div class="doc-callout">
+      Every file under <code>dist/bundle/*.js</code> is verified by automated Vitest checks to have
+      zero unresolved bare imports (<code>lit</code>, <code>@floating-ui/dom</code>,
+      <code>@equinor/eds-icons</code>, and <code>prosemirror-*</code> are bundled cleanly inside).
+    </div>
+
+    <h2>Usage in Plain HTML</h2>
+    <CodeTabs client:load tabs={bundleTabs} standalone />
+
+    <h2>Available Bundle Entrypoints</h2>
+    <ul>
+      <li><code>@equinor/fusion-components-web/bundle</code> — All 44 components + full EDS icon catalog</li>
+      <li><code>@equinor/fusion-components-web/bundle/button</code>, <code>/bundle/badge</code>, <code>/bundle/select</code>, <code>/bundle/people</code>, <code>/bundle/person</code>, etc. — Per-component standalone bundles</li>
+      <li><code>@equinor/fusion-components-web/bundle/person-mock</code> &amp; <code>/bundle/searchable-dropdown-mock</code> — Offline demo/testing resolvers</li>
+      <li><code>@equinor/fusion-components-markdown/bundle/editor</code> &amp; <code>/bundle/viewer</code> — Standalone Markdown bundles</li>
+    </ul>
+  </div>
+</DocsLayout>

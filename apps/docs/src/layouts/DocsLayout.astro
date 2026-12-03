@@ -1,0 +1,218 @@
+---
+import { SearchCommand } from '../components/SearchCommand.tsx';
+import { NAV_GROUPS } from '../data/navigation.ts';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  currentPath?: string;
+}
+
+const {
+  title = 'Fusion Components',
+  description = 'Consolidated Equinor Fusion visual component library: Lit 3 Web Components, React wrappers, Markdown, and A2UI v1.0.',
+  currentPath = Astro.url.pathname,
+} = Astro.props;
+
+const normalizedPath = currentPath === '/' ? '/' : currentPath.replace(/\/$/, '');
+---
+
+<!doctype html>
+<html lang="en" data-color-scheme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title === 'Fusion Components' ? title : `${title} — Fusion Components`}</title>
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('fusion-docs-theme');
+          const prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const scheme = saved === 'dark' || saved === 'light' ? saved : prefersDark ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-color-scheme', scheme);
+        } catch {
+          document.documentElement.setAttribute('data-color-scheme', 'light');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="doc-topbar">
+      <div class="doc-topbar__left">
+        <button
+          id="sidebar-toggle"
+          type="button"
+          class="doc-icon-btn doc-menu-trigger"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <rect y="2.5" width="16" height="1.5" rx="0.75" />
+            <rect y="7.25" width="16" height="1.5" rx="0.75" />
+            <rect y="12" width="16" height="1.5" rx="0.75" />
+          </svg>
+        </button>
+
+        <a class="doc-brand" href="/">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="7" fill="#243746" />
+            <path
+              d="M9 9.5C9 8.67157 9.67157 8 10.5 8H22.5C23.3284 8 24 8.67157 24 9.5V11C24 11.8284 23.3284 12.5 22.5 12.5H13.5V15H20C20.8284 15 21.5 15.6716 21.5 16.5V17.5C21.5 18.3284 20.8284 19 20 19H13.5V23C13.5 23.8284 12.8284 24.5 12 24.5H10.5C9.67157 24.5 9 23.8284 9 23V9.5Z"
+              fill="#8CD2DA"
+            />
+            <circle cx="21.5" cy="22.5" r="2.75" fill="#FF1243" />
+          </svg>
+          <span>Fusion Components</span>
+        </a>
+        <span class="doc-pill doc-pill--accent">EDS v2</span>
+      </div>
+
+      <div class="doc-topbar__right">
+        <nav class="doc-topbar__nav" aria-label="Primary">
+          <a
+            class="doc-topbar__link"
+            href="/guides/getting-started"
+            aria-current={normalizedPath.startsWith('/guides') ? 'page' : undefined}
+          >
+            Guides
+          </a>
+          <a
+            class="doc-topbar__link"
+            href="/components/button"
+            aria-current={normalizedPath.startsWith('/components') ? 'page' : undefined}
+          >
+            Components
+          </a>
+          <a
+            class="doc-topbar__link"
+            href="/packages/markdown"
+            aria-current={normalizedPath === '/packages/markdown' ? 'page' : undefined}
+          >
+            Markdown
+          </a>
+          <a
+            class="doc-topbar__link"
+            href="/packages/a2ui"
+            aria-current={normalizedPath === '/packages/a2ui' ? 'page' : undefined}
+          >
+            A2UI
+          </a>
+        </nav>
+
+        <SearchCommand client:load />
+
+        <button
+          id="theme-toggle"
+          type="button"
+          class="doc-icon-btn"
+          aria-label="Toggle color scheme"
+        >
+          <span id="theme-icon" aria-hidden="true">☾</span>
+          <span id="theme-label">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="doc-shell">
+      <aside class="doc-sidebar" aria-label="Documentation navigation">
+        <input
+          id="sidebar-filter"
+          type="search"
+          class="doc-sidebar__filter"
+          placeholder="Filter components…"
+          aria-label="Filter navigation"
+        />
+        {
+          NAV_GROUPS.map((group) => (
+            <div class="doc-sidebar__group" data-nav-group>
+              <h2 class="doc-sidebar__heading">{group.title}</h2>
+              <ul class="doc-sidebar__list">
+                {group.items.map((item) => {
+                  const isActive = normalizedPath === item.href;
+                  const searchBlob = [item.label, ...(item.tags ?? [])].join(' ').toLowerCase();
+                  return (
+                    <li data-nav-item={searchBlob}>
+                      <a
+                        class="doc-sidebar__link"
+                        href={item.href}
+                        aria-current={isActive ? 'page' : undefined}
+                      >
+                        <span>{item.label}</span>
+                        {item.badge && <span class="doc-pill">{item.badge}</span>}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))
+        }
+      </aside>
+      <div id="sidebar-backdrop" class="doc-sidebar__backdrop"></div>
+
+      <main class="doc-main">
+        <div class="doc-container">
+          <slot />
+        </div>
+      </main>
+    </div>
+
+    <script is:inline>
+      (() => {
+        const themeBtn = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const themeLabel = document.getElementById('theme-label');
+
+        const syncThemeButton = () => {
+          const current = document.documentElement.getAttribute('data-color-scheme') || 'light';
+          const isDark = current === 'dark';
+          if (themeIcon) themeIcon.textContent = isDark ? '☀' : '☾';
+          if (themeLabel) themeLabel.textContent = isDark ? 'Light' : 'Dark';
+        };
+        syncThemeButton();
+
+        themeBtn?.addEventListener('click', () => {
+          const current = document.documentElement.getAttribute('data-color-scheme') || 'light';
+          const next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-color-scheme', next);
+          try {
+            localStorage.setItem('fusion-docs-theme', next);
+          } catch {}
+          syncThemeButton();
+        });
+
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        const closeSidebar = () => {
+          document.body.classList.remove('sidebar-open');
+          sidebarToggle?.setAttribute('aria-expanded', 'false');
+        };
+        sidebarToggle?.addEventListener('click', () => {
+          const next = !document.body.classList.contains('sidebar-open');
+          document.body.classList.toggle('sidebar-open', next);
+          sidebarToggle.setAttribute('aria-expanded', String(next));
+        });
+        backdrop?.addEventListener('click', closeSidebar);
+
+        const filterInput = document.getElementById('sidebar-filter');
+        filterInput?.addEventListener('input', () => {
+          const term = filterInput.value.trim().toLowerCase();
+          document.querySelectorAll('[data-nav-group]').forEach((group) => {
+            let visible = 0;
+            group.querySelectorAll('[data-nav-item]').forEach((li) => {
+              const blob = li.getAttribute('data-nav-item') || '';
+              const show = !term || blob.includes(term);
+              li.style.display = show ? '' : 'none';
+              if (show) visible++;
+            });
+            group.style.display = visible > 0 ? '' : 'none';
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
