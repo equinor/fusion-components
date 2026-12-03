@@ -1,5 +1,7 @@
 import { type ReactNode, useMemo, useState } from 'react';
 
+import { copyText } from '../utils/clipboard.js';
+
 export interface CodeTab {
   id: string;
   label: string;
@@ -85,30 +87,7 @@ export function CodeTabs({ tabs, standalone = false }: CodeTabsProps) {
     if (!currentTab) {
       return;
     }
-    let ok = false;
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(currentTab.code);
-        ok = true;
-      }
-    } catch {
-      ok = false;
-    }
-    if (!ok) {
-      try {
-        const textarea = document.createElement('textarea');
-        textarea.value = currentTab.code;
-        textarea.setAttribute('readonly', '');
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        ok = document.execCommand('copy');
-        textarea.remove();
-      } catch {
-        ok = false;
-      }
-    }
+    const ok = await copyText(currentTab.code);
     if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);

@@ -1,11 +1,18 @@
 ---
+import { ImportBar } from '../../components/ImportBar.tsx';
 import { PeopleShowcase } from '../../components/PeopleShowcase.tsx';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 ---
 
 <DocsLayout title="Person & People Showcase" currentPath="/components/people">
   <header class="doc-page-header">
-    <div class="doc-breadcrumb">Fusion Domain / Person &amp; People</div>
+    <nav class="doc-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href="/#directory">Fusion Domain</a>
+      <span>/</span>
+      <span>Person &amp; People</span>
+    </nav>
     <h1>Person &amp; People Showcase</h1>
     <p>
       Interactive people selection, directory viewing, cards, avatars, and table cells powered by
@@ -19,6 +26,12 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
       <code>&lt;fwc-person-card&gt;</code>
       <code>&lt;fwc-person-select&gt;</code>
     </div>
+    <ImportBar
+      client:load
+      webImport="@equinor/fusion-components-web/people"
+      reactImport="import { PeoplePicker, PeopleViewer, PersonProvider } from '@equinor/fusion-components-react';"
+      bundleSrc="/bundle/people.js"
+    />
   </header>
 
   <PeopleShowcase client:only="react" />

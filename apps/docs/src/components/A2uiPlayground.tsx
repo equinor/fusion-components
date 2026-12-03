@@ -1,8 +1,9 @@
 import type { ActionPayload, ProcessableMessage } from '@equinor/fusion-components-a2ui';
 import { A2uiSurface, FUSION_A2UI_CATALOG_ID } from '@equinor/fusion-components-react/a2ui';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { copyText } from '../utils/clipboard.js';
 import { CodeTabs } from './CodeTabs.tsx';
-import { EventLogStrip, type LoggedEvent } from './EventLogStrip.tsx';
+import type { LoggedEvent } from './EventLogStrip.tsx';
 
 interface A2uiPreset {
   id: string;
@@ -290,13 +291,27 @@ const PRESETS: A2uiPreset[] = [
 ];
 
 const OVERRIDES = ['Button', 'Badge', 'CheckBox', 'ChoicePicker', 'TextField', 'Divider', 'Icon'];
+type QuickAddKind = 'Badge' | 'TextField' | 'ChoicePicker' | 'CheckBox' | 'Button' | 'Divider';
 
 export function A2uiPlayground() {
   const [presetId, setPresetId] = useState(PRESETS[0].id);
   const [jsonText, setJsonText] = useState(() => JSON.stringify(PRESETS[0].messages, null, 2));
   const [surfaceTheme, setSurfaceTheme] = useState<'inherit' | 'light' | 'dark'>('inherit');
+  const [inspectorTab, setInspectorTab] = useState<'events' | 'data'>('events');
   const [events, setEvents] = useState<LoggedEvent[]>([]);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const presetParam = new URLSearchParams(window.location.search).get('preset');
+    const found = presetParam ? PRESETS.find((p) => p.id === presetParam) : undefined;
+    if (found) {
+      setPresetId(found.id);
+      setJsonText(JSON.stringify(found.messages, null, 2));
+    }
+  }, []);
 
   const parsed = useMemo(() => {
     try {
@@ -304,7 +319,19 @@ export function A2uiPlayground() {
       if (!Array.isArray(value)) {
         return { ok: false as const, error: 'Payload must be a JSON array of A2UI v1.0 messages.' };
       }
-      return { ok: true as const, messages: value };
+      const firstSurface = (
+        value[0] as
+          | { createSurface?: { components?: unknown[]; dataModel?: Record<string, unknown> } }
+          | undefined
+      )?.createSurface;
+      return {
+        ok: true as const,
+        messages: value,
+        componentCount: Array.isArray(firstSurface?.components)
+          ? firstSurface.components.length
+          : 0,
+        dataModel: firstSurface?.dataModel ?? {},
+      };
     } catch (err) {
       return {
         ok: false as const,
@@ -320,6 +347,87 @@ export function A2uiPlayground() {
     }
     setPresetId(id);
     setJsonText(JSON.stringify(preset.messages, null, 2));
+    if (typeof window !== 'undefined') {
+      const nextUrl = `${window.location.pathname}?preset=${encodeURIComponent(id)}`;
+      window.history.replaceState(null, '', nextUrl);
+    }
+  };
+
+  const quickAddWidget = (kind: QuickAddKind) => {
+    if (!parsed.ok) {
+      return;
+    }
+    const clone = JSON.parse(JSON.stringify(parsed.messages)) as Array<{
+      createSurface?: {
+        components?: Array<Record<string, unknown>>;
+        dataModel?: Record<string, unknown>;
+      };
+    }>;
+    const surface = clone[0]?.createSurface;
+    if (!surface || !Array.isArray(surface.components)) {
+      return;
+    }
+    const suffix = String(surface.components.length + 1);
+    const id = `${kind.toLowerCase()}_${suffix}`;
+    const root = surface.components.find((c) => c.id === 'root') as
+      | { children?: string[] }
+      | undefined;
+
+    if (kind === 'Badge') {
+      surface.components.push({
+        id,
+        component: 'Badge',
+        text: 'New Badge',
+        tone: 'info',
+        emphasis: 'subtle',
+      });
+    } else if (kind === 'TextField') {
+      surface.dataModel = { ...(surface.dataModel ?? {}), [`field_${suffix}`]: '' };
+      surface.components.push({
+        id,
+        component: 'TextField',
+        label: `Field ${suffix}`,
+        value: { '@path': `/field_${suffix}` },
+      });
+    } else if (kind === 'ChoicePicker') {
+      surface.dataModel = { ...(surface.dataModel ?? {}), [`choice_${suffix}`]: ['opt1'] };
+      surface.components.push({
+        id,
+        component: 'ChoicePicker',
+        label: `Choice ${suffix}`,
+        variant: 'mutuallyExclusive',
+        value: { '@path': `/choice_${suffix}` },
+        options: [
+          { label: 'Option 1', value: 'opt1' },
+          { label: 'Option 2', value: 'opt2' },
+        ],
+      });
+    } else if (kind === 'CheckBox') {
+      surface.dataModel = { ...(surface.dataModel ?? {}), [`flag_${suffix}`]: false };
+      surface.components.push({
+        id,
+        component: 'CheckBox',
+        label: `Confirm item ${suffix}`,
+        value: { '@path': `/flag_${suffix}` },
+      });
+    } else if (kind === 'Divider') {
+      surface.components.push({ id, component: 'Divider', axis: 'horizontal' });
+    } else if (kind === 'Button') {
+      const labelId = `${id}_label`;
+      surface.components.push({ id: labelId, component: 'Text', text: `Action ${suffix}` });
+      surface.components.push({
+        id,
+        component: 'Button',
+        variant: 'primary',
+        child: labelId,
+        action: { event: { name: `custom_action_${suffix}` } },
+      });
+    }
+
+    if (root && Array.isArray(root.children)) {
+      root.children.push(id);
+    }
+    setJsonText(JSON.stringify(clone, null, 2));
   };
 
   const handleAction = (payload: ActionPayload) => {
@@ -380,12 +488,12 @@ export function A2uiPlayground() {
         <div className="doc-studio-pane">
           <div className="doc-studio-pane__head">
             <span>A2UI v1.0 Payload</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
               <span
                 className="doc-pill"
                 style={parsed.ok ? { color: '#207720' } : { color: '#a50827' }}
               >
-                {parsed.ok ? 'Valid JSON' : 'Syntax Error'}
+                {parsed.ok ? `Valid v1.0 · ${parsed.componentCount} nodes` : 'Syntax Error'}
               </span>
               <button
                 type="button"
@@ -401,13 +509,18 @@ export function A2uiPlayground() {
               <button
                 type="button"
                 className="doc-segmented__btn"
+                onClick={() => selectPreset(presetId)}
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                className="doc-segmented__btn"
                 onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(jsonText);
+                  const ok = await copyText(jsonText);
+                  if (ok) {
                     setCopied(true);
                     setTimeout(() => setCopied(false), 1500);
-                  } catch {
-                    // ignore
                   }
                 }}
               >
@@ -415,6 +528,31 @@ export function A2uiPlayground() {
               </button>
             </div>
           </div>
+
+          <div className="doc-presets">
+            <span className="doc-presets__label">Quick Add</span>
+            {(
+              [
+                'Badge',
+                'TextField',
+                'ChoicePicker',
+                'CheckBox',
+                'Button',
+                'Divider',
+              ] as QuickAddKind[]
+            ).map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                className="doc-preset-chip"
+                disabled={!parsed.ok}
+                onClick={() => quickAddWidget(kind)}
+              >
+                + {kind}
+              </button>
+            ))}
+          </div>
+
           {!parsed.ok && (
             <div
               style={{ padding: '10px 14px', borderBottom: '1px solid var(--doc-border-subtle)' }}
@@ -434,7 +572,7 @@ export function A2uiPlayground() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0 }}>
-          <div className="doc-studio-pane">
+          <div className="doc-studio-pane doc-studio-pane--accent">
             <div className="doc-studio-pane__head">
               <span>
                 Live Surface — <code>&lt;fwc-a2ui-surface&gt;</code>
@@ -463,7 +601,7 @@ export function A2uiPlayground() {
               style={{
                 backgroundColor:
                   surfaceTheme === 'dark'
-                    ? '#181c1f'
+                    ? '#12181d'
                     : surfaceTheme === 'light'
                       ? '#ffffff'
                       : 'var(--doc-bg-stage)',
@@ -479,7 +617,63 @@ export function A2uiPlayground() {
             </div>
           </div>
 
-          <EventLogStrip events={events} onClear={() => setEvents([])} defaultOpen />
+          <div className="doc-events">
+            <div className="doc-events__head">
+              <div className="doc-segmented" role="tablist" aria-label="Surface inspector">
+                <button
+                  type="button"
+                  role="tab"
+                  className="doc-segmented__btn"
+                  aria-selected={inspectorTab === 'events'}
+                  onClick={() => setInspectorTab('events')}
+                >
+                  Action Events ({events.length})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  className="doc-segmented__btn"
+                  aria-selected={inspectorTab === 'data'}
+                  onClick={() => setInspectorTab('data')}
+                >
+                  Data Model
+                </button>
+              </div>
+              {inspectorTab === 'events' && events.length > 0 && (
+                <button type="button" className="doc-segmented__btn" onClick={() => setEvents([])}>
+                  Clear
+                </button>
+              )}
+            </div>
+            {inspectorTab === 'events' ? (
+              <div className="doc-events__body" aria-live="polite">
+                {events.length === 0 ? (
+                  <span style={{ color: 'var(--doc-text-muted)' }}>
+                    Click an A2UI button above to inspect dispatched action payloads.
+                  </span>
+                ) : (
+                  events.map((ev) => (
+                    <div key={ev.id} className="doc-events__row">
+                      <span className="doc-events__time">{ev.time}</span>
+                      <span className="doc-events__name">{ev.name}</span>
+                      {ev.detail && <span>{ev.detail}</span>}
+                    </div>
+                  ))
+                )}
+              </div>
+            ) : (
+              <pre
+                className="doc-code-panel__pre"
+                style={{
+                  backgroundColor: 'var(--doc-bg-code)',
+                  maxHeight: '200px',
+                  fontSize: '0.78125rem',
+                }}
+              >
+                <code>{JSON.stringify(parsed.ok ? parsed.dataModel : {}, null, 2)}</code>
+              </pre>
+            )}
+          </div>
         </div>
       </div>
 

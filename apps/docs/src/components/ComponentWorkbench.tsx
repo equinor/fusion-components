@@ -52,8 +52,9 @@ import {
   TextInput,
 } from '@equinor/fusion-components-react';
 import { createMockSearchableDropdownResolver } from '@equinor/fusion-components-web/searchable-dropdown/mock';
-import { useCallback, useMemo, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useMemo, useState } from 'react';
 import { MODULE_BY_SLUG, type WorkbenchSlug } from '../data/component-catalog.js';
+import { copyText } from '../utils/clipboard.js';
 import { ApiReference } from './ApiReference.tsx';
 import { type CodeTab, CodeTabs } from './CodeTabs.tsx';
 import { EventLogStrip, type LoggedEvent } from './EventLogStrip.tsx';
@@ -124,9 +125,21 @@ function SegmentedKnob<T extends string>({
 
 export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
   const meta = MODULE_BY_SLUG.get(slug);
-  const [stageBg, setStageBg] = useState<StageBg>('surface');
+  const [stageBg, setStageBg] = useState<StageBg>('grid');
   const [localTheme, setLocalTheme] = useState<LocalTheme>('inherit');
+  const [inspectorTab, setInspectorTab] = useState<'props' | 'tokens'>('props');
+  const [activePreset, setActivePreset] = useState<string>('');
+  const [shareCopied, setShareCopied] = useState(false);
   const [events, setEvents] = useState<LoggedEvent[]>([]);
+
+  // Live CSS custom property overrides
+  const [tokenAccent, setTokenAccent] = useState('');
+  const [tokenRadius, setTokenRadius] = useState('');
+  const [tokenStarColor, setTokenStarColor] = useState('');
+  const [tokenSkeletonBg, setTokenSkeletonBg] = useState('');
+  const [tokenAvatarSize, setTokenAvatarSize] = useState('');
+  const [tokenCheckboxSize, setTokenCheckboxSize] = useState('');
+  const [tokenChipSize, setTokenChipSize] = useState('');
 
   // ── Per-module interactive state ──────────────────────────────────────
   // Button
@@ -220,7 +233,21 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
     );
   }, []);
 
+  const resetTokens = () => {
+    setTokenAccent('');
+    setTokenRadius('');
+    setTokenStarColor('');
+    setTokenSkeletonBg('');
+    setTokenAvatarSize('');
+    setTokenCheckboxSize('');
+    setTokenChipSize('');
+  };
+
   const resetCurrent = () => {
+    setActivePreset('');
+    setStageBg('grid');
+    setLocalTheme('inherit');
+    resetTokens();
     setBtnLabel('Deploy release');
     setBtnVariant('contained');
     setBtnColor('primary');
@@ -249,6 +276,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
     setBadgeSize('md');
     setChipVariant('filled');
     setChipColor('primary');
+    setChipSize('medium');
     setChipRemovable(true);
     setAvColor('primary');
     setAvSize('medium');
@@ -259,7 +287,422 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
     setPopoverOpen(false);
     setMenuOpen(false);
     setLayoutSidebar(true);
+    if (typeof window !== 'undefined' && window.location.search) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
   };
+
+  // Hydrate whitelisted query params on mount
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const params = new URLSearchParams(window.location.search);
+    const th = params.get('theme');
+    if (th === 'light' || th === 'dark' || th === 'inherit') setLocalTheme(th);
+    const bg = params.get('bg');
+    if (bg === 'surface' || bg === 'canvas' || bg === 'grid') setStageBg(bg);
+
+    if (slug === 'button') {
+      const v = params.get('variant');
+      if (v === 'contained' || v === 'outlined' || v === 'ghost') setBtnVariant(v);
+      const c = params.get('color');
+      if (c === 'primary' || c === 'secondary' || c === 'danger') setBtnColor(c);
+      const s = params.get('size');
+      if (s === 'sm' || s === 'md' || s === 'lg') setBtnSize(s);
+      if (params.get('dense') === '1') setBtnDense(true);
+      if (params.get('disabled') === '1') setBtnDisabled(true);
+    } else if (slug === 'text-inputs') {
+      if (params.get('outlined') === '1') setTiOutlined(true);
+      if (params.get('error') === '1') setTiError(true);
+    } else if (slug === 'select') {
+      if (params.get('outlined') === '1') setSelectOutlined(true);
+      if (params.get('disabled') === '1') setSelectDisabled(true);
+    } else if (slug === 'badge-chip') {
+      const tone = params.get('tone');
+      if (
+        tone === 'neutral' ||
+        tone === 'accent' ||
+        tone === 'info' ||
+        tone === 'success' ||
+        tone === 'warning' ||
+        tone === 'danger'
+      ) {
+        setBadgeTone(tone);
+      }
+      const emp = params.get('emphasis');
+      if (emp === 'subtle' || emp === 'strong') setBadgeEmphasis(emp);
+    }
+    setHydrated(true);
+  }, [slug]);
+
+  // Sync non-default workbench state to URL via replaceState (never breaks Back)
+  useEffect(() => {
+    if (!hydrated || typeof window === 'undefined') {
+      return;
+    }
+    const params = new URLSearchParams();
+    if (localTheme !== 'inherit') params.set('theme', localTheme);
+    if (stageBg !== 'grid') params.set('bg', stageBg);
+    if (slug === 'button') {
+      if (btnVariant !== 'contained') params.set('variant', btnVariant);
+      if (btnColor !== 'primary') params.set('color', btnColor);
+      if (btnSize !== 'md') params.set('size', btnSize);
+      if (btnDense) params.set('dense', '1');
+      if (btnDisabled) params.set('disabled', '1');
+    } else if (slug === 'text-inputs') {
+      if (tiOutlined) params.set('outlined', '1');
+      if (tiError) params.set('error', '1');
+    } else if (slug === 'select') {
+      if (selectOutlined) params.set('outlined', '1');
+      if (selectDisabled) params.set('disabled', '1');
+    } else if (slug === 'badge-chip') {
+      if (badgeTone !== 'success') params.set('tone', badgeTone);
+      if (badgeEmphasis !== 'subtle') params.set('emphasis', badgeEmphasis);
+    }
+    const nextSearch = params.toString();
+    const nextUrl = nextSearch
+      ? `${window.location.pathname}?${nextSearch}`
+      : window.location.pathname;
+    if (nextUrl !== `${window.location.pathname}${window.location.search}`) {
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }, [
+    hydrated,
+    slug,
+    localTheme,
+    stageBg,
+    btnVariant,
+    btnColor,
+    btnSize,
+    btnDense,
+    btnDisabled,
+    tiOutlined,
+    tiError,
+    selectOutlined,
+    selectDisabled,
+    badgeTone,
+    badgeEmphasis,
+  ]);
+
+  const presets: { id: string; label: string; apply: () => void }[] = (() => {
+    switch (slug) {
+      case 'button':
+        return [
+          {
+            id: 'primary',
+            label: 'Primary CTA',
+            apply: () => {
+              setBtnVariant('contained');
+              setBtnColor('primary');
+              setBtnSize('md');
+              setBtnDense(false);
+              setBtnDisabled(false);
+              setBtnIcon(true);
+            },
+          },
+          {
+            id: 'danger',
+            label: 'Danger + Icon',
+            apply: () => {
+              setBtnVariant('contained');
+              setBtnColor('danger');
+              setBtnSize('md');
+              setBtnDense(false);
+              setBtnDisabled(false);
+              setBtnIcon(true);
+            },
+          },
+          {
+            id: 'outlined',
+            label: 'Outlined Secondary',
+            apply: () => {
+              setBtnVariant('outlined');
+              setBtnColor('secondary');
+              setBtnDense(false);
+              setBtnDisabled(false);
+            },
+          },
+          {
+            id: 'dense',
+            label: 'Dense Toolbar',
+            apply: () => {
+              setBtnVariant('ghost');
+              setBtnColor('primary');
+              setBtnSize('sm');
+              setBtnDense(true);
+              setBtnDisabled(false);
+            },
+          },
+          {
+            id: 'disabled',
+            label: 'Disabled',
+            apply: () => {
+              setBtnVariant('contained');
+              setBtnDisabled(true);
+            },
+          },
+        ];
+      case 'icon-button':
+        return [
+          {
+            id: 'primary',
+            label: 'Primary Action',
+            apply: () => {
+              setIbColor('primary');
+              setIbSize('medium');
+              setIbRounded(false);
+              setIbDisabled(false);
+              setIbToggleOn(true);
+            },
+          },
+          {
+            id: 'danger-round',
+            label: 'Danger Rounded',
+            apply: () => {
+              setIbColor('danger');
+              setIbRounded(true);
+              setIbDisabled(false);
+            },
+          },
+          {
+            id: 'toggle-off',
+            label: 'Toggle Off',
+            apply: () => {
+              setIbToggleOn(false);
+              setIbDisabled(false);
+            },
+          },
+          {
+            id: 'disabled',
+            label: 'Disabled',
+            apply: () => setIbDisabled(true),
+          },
+        ];
+      case 'selection-controls':
+        return [
+          {
+            id: 'active',
+            label: 'All Active',
+            apply: () => {
+              setCbChecked(true);
+              setCbIndeterminate(false);
+              setSwSelected(true);
+              setSelDisabled(false);
+            },
+          },
+          {
+            id: 'indeterminate',
+            label: 'Indeterminate',
+            apply: () => {
+              setCbIndeterminate(true);
+              setSelDisabled(false);
+            },
+          },
+          {
+            id: 'disabled',
+            label: 'Disabled Group',
+            apply: () => setSelDisabled(true),
+          },
+        ];
+      case 'text-inputs':
+        return [
+          {
+            id: 'filled',
+            label: 'Default Filled',
+            apply: () => {
+              setTiOutlined(false);
+              setTiError(false);
+              setTiCounter(true);
+            },
+          },
+          {
+            id: 'outlined',
+            label: 'Outlined + Counter',
+            apply: () => {
+              setTiOutlined(true);
+              setTiError(false);
+              setTiCounter(true);
+            },
+          },
+          {
+            id: 'error',
+            label: 'Error State',
+            apply: () => {
+              setTiError(true);
+            },
+          },
+        ];
+      case 'select':
+        return [
+          {
+            id: 'std',
+            label: 'Standard',
+            apply: () => {
+              setSelectOutlined(false);
+              setSelectDisabled(false);
+              setSddIcon('search');
+            },
+          },
+          {
+            id: 'outlined',
+            label: 'Outlined + List Icon',
+            apply: () => {
+              setSelectOutlined(true);
+              setSelectDisabled(false);
+              setSddIcon('list');
+            },
+          },
+          {
+            id: 'disabled',
+            label: 'Disabled',
+            apply: () => setSelectDisabled(true),
+          },
+        ];
+      case 'badge-chip':
+        return [
+          {
+            id: 'operational',
+            label: 'Operational',
+            apply: () => {
+              setBadgeTone('success');
+              setBadgeEmphasis('subtle');
+              setBadgeText('Operational');
+              setChipVariant('filled');
+              setChipColor('primary');
+            },
+          },
+          {
+            id: 'warning',
+            label: 'Warning Strong',
+            apply: () => {
+              setBadgeTone('warning');
+              setBadgeEmphasis('strong');
+              setBadgeText('Degraded');
+              setChipVariant('filled');
+              setChipColor('warning');
+            },
+          },
+          {
+            id: 'danger',
+            label: 'Danger Alert',
+            apply: () => {
+              setBadgeTone('danger');
+              setBadgeEmphasis('strong');
+              setBadgeText('Incident');
+              setChipVariant('outlined');
+              setChipColor('danger');
+            },
+          },
+        ];
+      case 'avatar':
+        return [
+          {
+            id: 'badge',
+            label: 'With Status Badge',
+            apply: () => {
+              setAvColor('primary');
+              setAvSize('medium');
+              setAvBorder(false);
+              setAvBadge(true);
+            },
+          },
+          {
+            id: 'bordered',
+            label: 'Bordered Large',
+            apply: () => {
+              setAvColor('primary');
+              setAvSize('large');
+              setAvBorder(true);
+              setAvBadge(true);
+            },
+          },
+          {
+            id: 'danger',
+            label: 'Danger Accent',
+            apply: () => {
+              setAvColor('danger');
+              setAvBorder(false);
+            },
+          },
+        ];
+      case 'progress':
+        return [
+          {
+            id: 'primary',
+            label: 'Primary Loaders',
+            apply: () => {
+              setProgColor('primary');
+              setProgSize('medium');
+              setSkelInactive(false);
+            },
+          },
+          {
+            id: 'large',
+            label: 'Large Scale',
+            apply: () => {
+              setProgColor('primary');
+              setProgSize('large');
+              setSkelInactive(false);
+            },
+          },
+          {
+            id: 'paused',
+            label: 'Paused Skeletons',
+            apply: () => setSkelInactive(true),
+          },
+        ];
+      case 'overlays':
+        return [
+          {
+            id: 'pop-bottom',
+            label: 'Open Popover (Bottom)',
+            apply: () => {
+              setPopoverPlacement('bottom-start');
+              setPopoverOpen(true);
+              setMenuOpen(false);
+            },
+          },
+          {
+            id: 'pop-top',
+            label: 'Popover (Top)',
+            apply: () => {
+              setPopoverPlacement('top');
+              setPopoverOpen(true);
+              setMenuOpen(false);
+            },
+          },
+          {
+            id: 'menu',
+            label: 'Open Menu',
+            apply: () => {
+              setPopoverOpen(false);
+              setMenuOpen(true);
+            },
+          },
+        ];
+      case 'dates':
+        return [
+          { id: 'dt', label: 'DateTime', apply: () => setRangeVariant('datetime') },
+          { id: 'dist', label: 'Distance', apply: () => setRangeVariant('distance') },
+          { id: 'rel', label: 'Relative', apply: () => setRangeVariant('relative') },
+        ];
+      default:
+        return [];
+    }
+  })();
+
+  const tokenStyleVars: Record<string, string> = {};
+  if (tokenAccent) tokenStyleVars['--eds-color-bg-accent-fill-emphasis-default'] = tokenAccent;
+  if (tokenRadius) tokenStyleVars['--eds-spacing-border-radius-rounded'] = tokenRadius;
+  if (tokenStarColor) tokenStyleVars['--fwc-star-progress-color'] = tokenStarColor;
+  if (tokenSkeletonBg) tokenStyleVars['--fwc-skeleton-fill-color'] = tokenSkeletonBg;
+  if (tokenAvatarSize) tokenStyleVars['--fwc-avatar-size'] = tokenAvatarSize;
+  if (tokenCheckboxSize) tokenStyleVars['--fwc-checkbox-size'] = tokenCheckboxSize;
+  if (tokenChipSize) tokenStyleVars['--fwc-chip-size'] = tokenChipSize;
+
+  const hasTokenOverrides = Object.keys(tokenStyleVars).length > 0;
 
   if (!meta) {
     return null;
@@ -1459,23 +1902,52 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
                 <button
                   type="button"
                   className="doc-segmented__btn"
-                  onClick={resetCurrent}
-                  title="Reset properties"
+                  onClick={async () => {
+                    const ok = await copyText(window.location.href);
+                    if (ok) {
+                      setShareCopied(true);
+                      setTimeout(() => setShareCopied(false), 1500);
+                    }
+                  }}
+                  title="Copy shareable URL with current workbench state"
                 >
-                  Reset
+                  {shareCopied ? 'Link copied ✓' : 'Share'}
                 </button>
               </div>
             </div>
+
+            {presets.length > 0 && (
+              <div className="doc-presets">
+                <span className="doc-presets__label">Presets</span>
+                {presets.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="doc-preset-chip"
+                    aria-pressed={activePreset === p.id}
+                    onClick={() => {
+                      setActivePreset(p.id);
+                      p.apply();
+                    }}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div
               className={canvasClass}
               data-color-scheme={localTheme === 'inherit' ? undefined : localTheme}
               style={
-                localTheme === 'dark'
-                  ? { backgroundColor: '#181c1f', color: '#f5fdff' }
-                  : localTheme === 'light'
-                    ? { backgroundColor: '#ffffff', color: '#1d1d1d' }
-                    : undefined
+                {
+                  ...(localTheme === 'dark'
+                    ? { backgroundColor: '#12181d', color: '#f2f7fa' }
+                    : localTheme === 'light'
+                      ? { backgroundColor: '#fafbfc', color: '#1d1d1d' }
+                      : {}),
+                  ...tokenStyleVars,
+                } as CSSProperties
               }
             >
               {renderStage()}
@@ -1484,9 +1956,134 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
 
           <div className="doc-inspector">
             <div className="doc-inspector__head">
-              <span>Properties</span>
+              <div className="doc-segmented" role="tablist" aria-label="Inspector tabs">
+                <button
+                  type="button"
+                  role="tab"
+                  className="doc-segmented__btn"
+                  aria-selected={inspectorTab === 'props'}
+                  onClick={() => setInspectorTab('props')}
+                >
+                  Props
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  className="doc-segmented__btn"
+                  aria-selected={inspectorTab === 'tokens'}
+                  onClick={() => setInspectorTab('tokens')}
+                >
+                  CSS Tokens{hasTokenOverrides ? ' •' : ''}
+                </button>
+              </div>
+              <button
+                type="button"
+                className="doc-segmented__btn"
+                onClick={inspectorTab === 'tokens' ? resetTokens : resetCurrent}
+                title="Reset"
+              >
+                Reset
+              </button>
             </div>
-            <div className="doc-inspector__body">{renderKnobs()}</div>
+            <div className="doc-inspector__body">
+              {inspectorTab === 'props' ? (
+                renderKnobs()
+              ) : (
+                <>
+                  <div className="doc-knob">
+                    <label
+                      className="doc-knob__label"
+                      htmlFor="tok-accent"
+                      style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '3px' }}
+                    >
+                      <span>Accent emphasis</span>
+                      <code style={{ fontSize: '0.68rem', color: 'var(--doc-text-muted)' }}>
+                        --eds-color-bg-accent-fill-emphasis-default
+                      </code>
+                    </label>
+                    <select
+                      id="tok-accent"
+                      className="doc-knob__select"
+                      value={tokenAccent}
+                      onChange={(e) => setTokenAccent(e.target.value)}
+                    >
+                      <option value="">EDS Default (#206f77)</option>
+                      <option value="#243746">Equinor Slate (#243746)</option>
+                      <option value="#0084c4">Info Blue (#0084c4)</option>
+                      <option value="#207720">Success Green (#207720)</option>
+                      <option value="#bc002a">Danger Crimson (#bc002a)</option>
+                    </select>
+                  </div>
+
+                  <SegmentedKnob
+                    label="Border radius (--eds-spacing-border-radius-rounded)"
+                    value={(tokenRadius || '4px') as '0px' | '4px' | '12px' | '9999px'}
+                    options={['0px', '4px', '12px', '9999px'] as const}
+                    onChange={(v) => setTokenRadius(v === '4px' ? '' : v)}
+                  />
+
+                  {slug === 'progress' && (
+                    <>
+                      <div className="doc-knob">
+                        <label className="doc-knob__label" htmlFor="tok-star">
+                          <span>--fwc-star-progress-color</span>
+                        </label>
+                        <input
+                          id="tok-star"
+                          type="color"
+                          className="doc-knob__input"
+                          value={tokenStarColor || '#ff1243'}
+                          onChange={(e) => setTokenStarColor(e.target.value)}
+                        />
+                      </div>
+                      <div className="doc-knob">
+                        <label className="doc-knob__label" htmlFor="tok-skel">
+                          <span>--fwc-skeleton-fill-color</span>
+                        </label>
+                        <input
+                          id="tok-skel"
+                          type="color"
+                          className="doc-knob__input"
+                          value={tokenSkeletonBg || '#eaeaea'}
+                          onChange={(e) => setTokenSkeletonBg(e.target.value)}
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  {slug === 'avatar' && (
+                    <SegmentedKnob
+                      label="--fwc-avatar-size"
+                      value={(tokenAvatarSize || '3.5rem') as '2rem' | '3.5rem' | '5rem'}
+                      options={['2rem', '3.5rem', '5rem'] as const}
+                      onChange={(v) => setTokenAvatarSize(v === '3.5rem' ? '' : v)}
+                    />
+                  )}
+
+                  {slug === 'selection-controls' && (
+                    <SegmentedKnob
+                      label="--fwc-checkbox-size"
+                      value={(tokenCheckboxSize || '18px') as '14px' | '18px' | '26px'}
+                      options={['14px', '18px', '26px'] as const}
+                      onChange={(v) => setTokenCheckboxSize(v === '18px' ? '' : v)}
+                    />
+                  )}
+
+                  {slug === 'badge-chip' && (
+                    <SegmentedKnob
+                      label="--fwc-chip-size"
+                      value={(tokenChipSize || '1.75rem') as '1.25rem' | '1.75rem' | '2.5rem'}
+                      options={['1.25rem', '1.75rem', '2.5rem'] as const}
+                      onChange={(v) => setTokenChipSize(v === '1.75rem' ? '' : v)}
+                    />
+                  )}
+
+                  <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--doc-text-muted)' }}>
+                    Overrides cascade directly into Shadow DOM via CSS custom properties.
+                  </p>
+                </>
+              )}
+            </div>
           </div>
         </div>
 

@@ -1,5 +1,6 @@
 ---
 import { CodeTabs } from '../../components/CodeTabs.tsx';
+import { MigrationLookup } from '../../components/MigrationLookup.tsx';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 
 const migrationTabs = [
@@ -16,69 +17,17 @@ const migrationTabs = [
     code: `<!-- Trigger goes in default slot; floating content goes in slot="popover" -->\n<fwc-popover placement="bottom-start">\n  <fwc-button variant="outlined">Open details</fwc-button>\n  <div slot="popover">\n    Floating UI anchored panel (zero Popper.js)\n  </div>\n</fwc-popover>`,
   },
 ];
-
-const MAPPINGS = [
-  [
-    '@equinor/fusion-wc-button',
-    '@equinor/fusion-components-web/button',
-    'fwc-button / fwc-link-button',
-    'fwc-button / fwc-link-button',
-  ],
-  [
-    '@equinor/fusion-wc-badge',
-    '@equinor/fusion-components-web/badge',
-    'fwc-badge',
-    'fwc-badge (circular overlay + semantic pill)',
-  ],
-  [
-    '@equinor/fusion-wc-checkbox',
-    '@equinor/fusion-components-web/checkbox',
-    'fwc-checkbox',
-    'fwc-checkbox',
-  ],
-  [
-    '@equinor/fusion-wc-select',
-    '@equinor/fusion-components-web/select',
-    'fwc-select',
-    'fwc-select (@floating-ui/dom)',
-  ],
-  [
-    '@equinor/fusion-wc-menu',
-    '@equinor/fusion-components-web/menu',
-    'fwc-menu',
-    'fwc-menu (@floating-ui/dom)',
-  ],
-  [
-    '@equinor/fusion-wc-popover',
-    '@equinor/fusion-components-web/popover',
-    'fwc-popover',
-    'fwc-popover (@floating-ui/dom)',
-  ],
-  [
-    '@equinor/fusion-wc-person',
-    '@equinor/fusion-components-web/person',
-    'fwc-person-*',
-    'fwc-person-* + /person/mock',
-  ],
-  [
-    '@equinor/fusion-wc-people',
-    '@equinor/fusion-components-web/people',
-    'fwc-people-*',
-    'fwc-people-picker / fwc-people-viewer',
-  ],
-  [
-    '@equinor/fusion-wc-markdown',
-    '@equinor/fusion-components-markdown',
-    'fwc-markdown-*',
-    'fwc-markdown-editor / fwc-markdown-viewer',
-  ],
-  ['New (A2UI v1.0)', '@equinor/fusion-components-a2ui', '—', 'fwc-a2ui-surface'],
-];
 ---
 
 <DocsLayout title="Migration Guide" currentPath="/guides/migration">
   <header class="doc-page-header">
-    <div class="doc-breadcrumb">Guides / Migration</div>
+    <nav class="doc-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href="/guides/getting-started">Guides</a>
+      <span>/</span>
+      <span>Migration</span>
+    </nav>
     <h1>Migrating from fusion-web-components</h1>
     <p>
       <code>fusion-components</code> consolidates the 30+ legacy <code>@equinor/fusion-wc-*</code>
@@ -118,31 +67,5 @@ const MAPPINGS = [
     <CodeTabs client:load tabs={migrationTabs} standalone />
   </div>
 
-  <section>
-    <h2 class="doc-section-title">Package &amp; Tag Mapping</h2>
-    <div class="doc-table-wrap">
-      <table class="doc-table">
-        <thead>
-          <tr>
-            <th>Legacy Package</th>
-            <th>New Subpath</th>
-            <th>Legacy Tag</th>
-            <th>New Tag</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            MAPPINGS.map(([oldPkg, newPkg, oldTag, newTag]) => (
-              <tr>
-                <td><code>{oldPkg}</code></td>
-                <td><code>{newPkg}</code></td>
-                <td><code>{oldTag}</code></td>
-                <td><code>{newTag}</code></td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
+  <MigrationLookup client:load />
 </DocsLayout>

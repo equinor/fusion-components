@@ -1,0 +1,24 @@
+---
+import { TokensExplorer } from '../../components/TokensExplorer.tsx';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+---
+
+<DocsLayout title="EDS v2 Tokens & Theme" currentPath="/guides/tokens">
+  <header class="doc-page-header">
+    <nav class="doc-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href="/guides/getting-started">Guides</a>
+      <span>/</span>
+      <span>EDS v2 Tokens &amp; Theme</span>
+    </nav>
+    <h1>EDS v2 Tokens &amp; Theme</h1>
+    <p>
+      Interactive reference for <code>@equinor/eds-tokens@2.3.2</code> semantic colors, spacing,
+      border radii, and elevation tokens. Click any swatch or bar to copy its CSS
+      <code>var(--eds-...)</code> expression.
+    </p>
+  </header>
+
+  <TokensExplorer client:only="react" />
+</DocsLayout>

@@ -317,6 +317,54 @@ export function PeopleShowcase() {
           </div>
         </section>
 
+        <div className="doc-events">
+          <div className="doc-events__head">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span>Selected People State JSON (Sanitized)</span>
+              <span className="doc-pill doc-pill--accent">{selectedPeople.length} selected</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <button
+                type="button"
+                className="doc-segmented__btn"
+                onClick={() => setSelectedPeople(MOCK_PEOPLE.slice(0, 3))}
+              >
+                Reset to 3 demo people
+              </button>
+              <button
+                type="button"
+                className="doc-segmented__btn"
+                onClick={() => setSelectedPeople([])}
+              >
+                Clear all
+              </button>
+            </div>
+          </div>
+          <pre
+            className="doc-code-panel__pre"
+            style={{
+              backgroundColor: 'var(--doc-bg-code)',
+              maxHeight: '170px',
+              fontSize: '0.78125rem',
+            }}
+          >
+            <code>
+              {JSON.stringify(
+                selectedPeople.map((p) => ({
+                  azureId: p.azureId,
+                  name: p.name,
+                  upn: p.upn,
+                  jobTitle: p.jobTitle,
+                  accountType: p.accountType,
+                  avatarUrl: p.avatarUrl ? '[svg-data-uri]' : undefined,
+                })),
+                null,
+                2,
+              )}
+            </code>
+          </pre>
+        </div>
+
         <EventLogStrip events={events} onClear={() => setEvents([])} />
 
         <CodeTabs
@@ -326,19 +374,19 @@ export function PeopleShowcase() {
               id: 'react',
               label: 'React (@lit/react)',
               language: 'tsx',
-              code: `import { PeoplePicker, PersonProvider } from '@equinor/fusion-components-react';\nimport { createMockPersonResolver } from '@equinor/fusion-components-web/person/mock';\n\nconst resolver = createMockPersonResolver({ delayMs: ${delayMs} });\n\nexport function TeamSelector() {\n  return (\n    <PersonProvider resolver={resolver}>\n      <PeoplePicker\n        multiple\n        onSelectionChanged={(e) => console.log(e.detail)}\n      />\n    </PersonProvider>\n  );\n}`,
+              code: `import { PeoplePicker, PersonAvatar, PersonProvider } from '@equinor/fusion-components-react';\nimport { createMockPersonResolver } from '@equinor/fusion-components-web/person/mock';\n\nconst resolver = createMockPersonResolver({ delayMs: ${delayMs} });\n\nexport function TeamSelector() {\n  return (\n    <PersonProvider resolver={resolver}>\n      <PersonAvatar azureId="${activePerson.azureId}" size="${size}" />\n      <PeoplePicker\n        multiple\n        resolveIds={[${selectedPeople.map((p) => `'${p.azureId}'`).join(', ')}]}\n        onSelectionChanged={(e) => console.log(e.detail)}\n      />\n    </PersonProvider>\n  );\n}`,
             },
             {
               id: 'html',
               label: 'HTML / Lit',
               language: 'html',
-              code: `import '@equinor/fusion-components-web/person';\nimport '@equinor/fusion-components-web/people';\nimport { createMockPersonResolver } from '@equinor/fusion-components-web/person/mock';\n\n<fwc-person-provider>\n  <fwc-people-picker multiple></fwc-people-picker>\n</fwc-person-provider>\n\n<script type="module">\n  document.querySelector('fwc-person-provider').resolver = createMockPersonResolver();\n</script>`,
+              code: `import '@equinor/fusion-components-web/person';\nimport '@equinor/fusion-components-web/people';\nimport { createMockPersonResolver } from '@equinor/fusion-components-web/person/mock';\n\n<fwc-person-provider>\n  <fwc-person-avatar azure-id="${activePerson.azureId}" size="${size}"></fwc-person-avatar>\n  <fwc-people-picker multiple resolve-ids="${selectedPeople.map((p) => p.azureId).join(',')}"></fwc-people-picker>\n</fwc-person-provider>\n\n<script type="module">\n  document.querySelector('fwc-person-provider').resolver = createMockPersonResolver({ delayMs: ${delayMs} });\n</script>`,
             },
             {
               id: 'bundle',
               label: 'Zero-Compile HTML',
               language: 'html',
-              code: `<script type="module">\n  import '/bundle/people.js';\n  import { createMockPersonResolver } from '/bundle/person-mock.js';\n  document.querySelector('fwc-person-provider').resolver = createMockPersonResolver();\n</script>`,
+              code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module">\n  import '/bundle/people.js';\n  import { createMockPersonResolver } from '/bundle/person-mock.js';\n  document.querySelector('fwc-person-provider').resolver = createMockPersonResolver({ delayMs: ${delayMs} });\n</script>`,
             },
           ]}
         />

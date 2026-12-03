@@ -10,21 +10,672 @@ const CATEGORIES = [
   'Dedicated Packages',
 ] as const;
 
+function MiniPreview({ href }: { href: string }) {
+  switch (href) {
+    case '/components/button':
+      return (
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <span
+            style={{
+              padding: '5px 12px',
+              borderRadius: '4px',
+              background: 'var(--doc-brand-moss)',
+              color: 'var(--doc-text-on-accent)',
+              fontSize: '0.72rem',
+              fontWeight: 600,
+            }}
+          >
+            Primary
+          </span>
+          <span
+            style={{
+              padding: '4px 11px',
+              borderRadius: '4px',
+              border: '1px solid var(--doc-border-accent)',
+              color: 'var(--doc-text-accent)',
+              fontSize: '0.72rem',
+              fontWeight: 600,
+            }}
+          >
+            Outlined
+          </span>
+        </div>
+      );
+    case '/components/icon-button':
+      return (
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+          {['var(--doc-brand-moss)', '#207720', '#bc002a'].map((c) => (
+            <span
+              key={c}
+              style={{
+                width: '30px',
+                height: '30px',
+                borderRadius: '50%',
+                border: `1.5px solid ${c}`,
+                color: c,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '0.75rem',
+                fontWeight: 700,
+              }}
+            >
+              ●
+            </span>
+          ))}
+        </div>
+      );
+    case '/components/selection-controls':
+      return (
+        <div style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
+          <span
+            style={{
+              width: '18px',
+              height: '18px',
+              borderRadius: '3px',
+              background: 'var(--doc-brand-moss)',
+              color: 'var(--doc-text-on-accent)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '0.7rem',
+              fontWeight: 700,
+            }}
+          >
+            ✓
+          </span>
+          <span
+            style={{
+              width: '32px',
+              height: '14px',
+              borderRadius: '9999px',
+              background: 'var(--doc-brand-moss-muted-bg)',
+              position: 'relative',
+              display: 'inline-block',
+            }}
+          >
+            <span
+              style={{
+                position: 'absolute',
+                right: '-2px',
+                top: '-3px',
+                width: '20px',
+                height: '20px',
+                borderRadius: '50%',
+                background: 'var(--doc-brand-moss)',
+              }}
+            />
+          </span>
+          <span
+            style={{
+              width: '18px',
+              height: '18px',
+              borderRadius: '50%',
+              border: '2px solid var(--doc-brand-moss)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <span
+              style={{
+                width: '8px',
+                height: '8px',
+                borderRadius: '50%',
+                background: 'var(--doc-brand-moss)',
+              }}
+            />
+          </span>
+        </div>
+      );
+    case '/components/text-inputs':
+      return (
+        <div style={{ width: '160px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          <span style={{ fontSize: '0.65rem', color: 'var(--doc-text-muted)' }}>Facility</span>
+          <div
+            style={{
+              padding: '5px 8px',
+              borderRadius: '4px 4px 0 0',
+              background: 'var(--doc-bg-surface)',
+              borderBottom: '2px solid var(--doc-brand-moss)',
+              fontSize: '0.72rem',
+              color: 'var(--doc-text-primary)',
+            }}
+          >
+            Johan Sverdrup
+          </div>
+        </div>
+      );
+    case '/components/select':
+      return (
+        <div
+          style={{
+            width: '160px',
+            borderRadius: '4px',
+            border: '1px solid var(--doc-border-default)',
+            background: 'var(--doc-bg-surface)',
+            padding: '6px 10px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            fontSize: '0.72rem',
+          }}
+        >
+          <span>Production</span>
+          <span style={{ color: 'var(--doc-text-muted)' }}>▾</span>
+        </div>
+      );
+    case '/components/badge-chip':
+      return (
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <span
+            style={{
+              padding: '3px 9px',
+              borderRadius: '9999px',
+              background: '#e6faec',
+              color: '#206b2e',
+              fontSize: '0.7rem',
+              fontWeight: 600,
+              border: '1px solid #4bb748',
+            }}
+          >
+            Operational
+          </span>
+          <span
+            style={{
+              padding: '3px 9px',
+              borderRadius: '9999px',
+              border: '1px solid var(--doc-border-accent)',
+              color: 'var(--doc-text-accent)',
+              fontSize: '0.7rem',
+              fontWeight: 600,
+            }}
+          >
+            North Sea ×
+          </span>
+        </div>
+      );
+    case '/components/avatar':
+      return (
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+          <span
+            style={{
+              position: 'relative',
+              width: '36px',
+              height: '36px',
+              borderRadius: '50%',
+              background: 'var(--doc-brand-moss)',
+              color: 'var(--doc-text-on-accent)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '0.78rem',
+              fontWeight: 600,
+            }}
+          >
+            JS
+            <span
+              style={{
+                position: 'absolute',
+                right: '-1px',
+                top: '-1px',
+                width: '10px',
+                height: '10px',
+                borderRadius: '50%',
+                background: '#207720',
+                border: '2px solid var(--doc-bg-stage)',
+              }}
+            />
+          </span>
+          <span
+            style={{
+              width: '56px',
+              height: '36px',
+              borderRadius: '4px',
+              background: 'linear-gradient(135deg, #206f77, #243746)',
+            }}
+          />
+        </div>
+      );
+    case '/components/icon':
+      return (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 24px)', gap: '8px' }}>
+          {['★', '⚙', '⌕', '✓', '⚡', '◉'].map((glyph) => (
+            <span
+              key={glyph}
+              style={{
+                width: '24px',
+                height: '24px',
+                borderRadius: '4px',
+                border: '1px solid var(--doc-border-subtle)',
+                background: 'var(--doc-bg-surface)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '0.72rem',
+                color: 'var(--doc-text-accent)',
+              }}
+            >
+              {glyph}
+            </span>
+          ))}
+        </div>
+      );
+    case '/components/progress':
+      return (
+        <div style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
+          <span
+            style={{
+              width: '22px',
+              height: '22px',
+              borderRadius: '50%',
+              border: '3px solid var(--doc-border-subtle)',
+              borderTopColor: 'var(--doc-brand-moss)',
+            }}
+          />
+          <span style={{ color: '#ff1243', fontSize: '1.1rem', lineHeight: 1 }}>✦</span>
+          <span
+            style={{
+              width: '56px',
+              height: '10px',
+              borderRadius: '4px',
+              background: 'var(--doc-border-default)',
+            }}
+          />
+        </div>
+      );
+    case '/components/utilities':
+      return (
+        <div
+          style={{
+            width: '150px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+            alignItems: 'center',
+          }}
+        >
+          <div style={{ width: '100%', height: '1px', background: 'var(--doc-border-default)' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%' }}>
+            <span
+              style={{
+                width: '18px',
+                height: '18px',
+                borderRadius: '50%',
+                border: '1.5px solid var(--doc-brand-moss)',
+                background: 'var(--doc-brand-moss-subtle-bg)',
+              }}
+            />
+            <span
+              style={{
+                flex: 1,
+                height: '2px',
+                borderRadius: '1px',
+                background: 'var(--doc-brand-moss)',
+                opacity: 0.45,
+              }}
+            />
+            <span
+              style={{
+                fontSize: '0.62rem',
+                fontFamily: 'monospace',
+                color: 'var(--doc-text-muted)',
+              }}
+            >
+              100%
+            </span>
+          </div>
+          <div style={{ width: '100%', height: '1px', background: 'var(--doc-border-default)' }} />
+        </div>
+      );
+    case '/components/list':
+      return (
+        <div
+          style={{
+            width: '156px',
+            borderRadius: '6px',
+            border: '1px solid var(--doc-border-default)',
+            background: 'var(--doc-bg-surface)',
+            overflow: 'hidden',
+          }}
+        >
+          {['Overview', 'Assets', 'Permissions'].map((row, idx) => (
+            <div
+              key={row}
+              style={{
+                padding: '4px 8px',
+                fontSize: '0.66rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                background: idx === 1 ? 'var(--doc-brand-moss-subtle-bg)' : 'transparent',
+                color: idx === 1 ? 'var(--doc-text-accent)' : 'var(--doc-text-secondary)',
+                fontWeight: idx === 1 ? 600 : 400,
+                borderTop: idx > 0 ? '1px solid var(--doc-border-subtle)' : 'none',
+              }}
+            >
+              <span>{row}</span>
+              <span style={{ opacity: 0.6 }}>{idx === 1 ? '✓' : '›'}</span>
+            </div>
+          ))}
+        </div>
+      );
+    case '/components/overlays':
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+          <span
+            style={{
+              padding: '3px 9px',
+              borderRadius: '4px',
+              border: '1px solid var(--doc-border-accent)',
+              background: 'var(--doc-bg-surface)',
+              color: 'var(--doc-text-accent)',
+              fontSize: '0.66rem',
+              fontWeight: 600,
+            }}
+          >
+            Actions ▾
+          </span>
+          <div
+            style={{
+              padding: '5px 9px',
+              borderRadius: '6px',
+              border: '1px solid var(--doc-border-default)',
+              background: 'var(--doc-bg-surface)',
+              boxShadow: 'var(--doc-shadow-sm)',
+              fontSize: '0.64rem',
+              color: 'var(--doc-text-secondary)',
+              display: 'flex',
+              gap: '8px',
+            }}
+          >
+            <span>Edit</span>
+            <span style={{ color: 'var(--doc-border-default)' }}>·</span>
+            <span>Share</span>
+            <span style={{ color: 'var(--doc-border-default)' }}>·</span>
+            <span style={{ color: '#bc002a' }}>Delete</span>
+          </div>
+        </div>
+      );
+    case '/components/layout-page':
+      return (
+        <div
+          style={{
+            width: '154px',
+            height: '58px',
+            borderRadius: '6px',
+            border: '1px solid var(--doc-border-default)',
+            background: 'var(--doc-bg-surface)',
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          <div
+            style={{
+              height: '13px',
+              background: 'var(--doc-brand-moss)',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '0 6px',
+              gap: '3px',
+            }}
+          >
+            <span
+              style={{ width: '4px', height: '4px', borderRadius: '50%', background: '#fff' }}
+            />
+            <span
+              style={{
+                width: '24px',
+                height: '3px',
+                borderRadius: '2px',
+                background: 'rgba(255,255,255,0.75)',
+              }}
+            />
+          </div>
+          <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '38px 1fr' }}>
+            <div
+              style={{
+                borderRight: '1px solid var(--doc-border-subtle)',
+                background: 'var(--doc-bg-subtle)',
+              }}
+            />
+            <div style={{ padding: '6px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <span
+                style={{
+                  width: '65%',
+                  height: '5px',
+                  borderRadius: '2px',
+                  background: 'var(--doc-border-default)',
+                }}
+              />
+              <span
+                style={{
+                  width: '90%',
+                  height: '4px',
+                  borderRadius: '2px',
+                  background: 'var(--doc-border-subtle)',
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      );
+    case '/components/dates':
+      return (
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '5px 10px',
+            borderRadius: '6px',
+            border: '1px solid var(--doc-border-default)',
+            background: 'var(--doc-bg-surface)',
+            fontFamily: 'monospace',
+            fontSize: '0.68rem',
+            color: 'var(--doc-text-primary)',
+          }}
+        >
+          <span style={{ color: 'var(--doc-text-accent)', fontWeight: 700 }}>14 Oct</span>
+          <span style={{ color: 'var(--doc-text-muted)' }}>→</span>
+          <span>28 Oct</span>
+          <span
+            style={{
+              padding: '1px 5px',
+              borderRadius: '9999px',
+              background: 'var(--doc-brand-moss-subtle-bg)',
+              color: 'var(--doc-text-accent)',
+              fontSize: '0.62rem',
+            }}
+          >
+            14d
+          </span>
+        </div>
+      );
+    case '/components/people':
+      return (
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '5px 10px',
+            borderRadius: '9999px',
+            border: '1px solid var(--doc-border-default)',
+            background: 'var(--doc-bg-surface)',
+            fontSize: '0.72rem',
+          }}
+        >
+          <span
+            style={{
+              width: '20px',
+              height: '20px',
+              borderRadius: '50%',
+              background: '#eb0037',
+              color: '#fff',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '0.62rem',
+              fontWeight: 700,
+            }}
+          >
+            AL
+          </span>
+          <span>Ada Lovelace</span>
+          <span style={{ color: 'var(--doc-text-muted)' }}>×</span>
+        </div>
+      );
+    case '/packages/markdown':
+      return (
+        <div
+          style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', width: '170px' }}
+        >
+          <div
+            style={{
+              padding: '6px',
+              borderRadius: '4px',
+              border: '1px solid var(--doc-border-default)',
+              background: 'var(--doc-bg-surface)',
+              fontSize: '0.62rem',
+              fontFamily: 'monospace',
+            }}
+          >
+            # Docs
+            <br />
+            **Bold**
+          </div>
+          <div
+            style={{
+              padding: '6px',
+              borderRadius: '4px',
+              border: '1px solid var(--doc-border-accent)',
+              background: 'var(--doc-bg-surface)',
+              fontSize: '0.65rem',
+            }}
+          >
+            <strong>Docs</strong>
+            <div style={{ color: 'var(--doc-text-muted)' }}>Bold</div>
+          </div>
+        </div>
+      );
+    case '/packages/a2ui':
+      return (
+        <div
+          style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', width: '176px' }}
+        >
+          <div
+            style={{
+              padding: '6px',
+              borderRadius: '4px',
+              background: 'var(--doc-bg-code)',
+              color: '#8cd2da',
+              fontSize: '0.62rem',
+              fontFamily: 'monospace',
+            }}
+          >
+            {'{"A2UI":"1.0"}'}
+          </div>
+          <div
+            style={{
+              padding: '6px',
+              borderRadius: '4px',
+              border: '1px solid var(--doc-border-accent)',
+              background: 'var(--doc-bg-surface)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <span
+              style={{
+                padding: '2px 8px',
+                borderRadius: '3px',
+                background: 'var(--doc-brand-moss)',
+                color: 'var(--doc-text-on-accent)',
+                fontSize: '0.62rem',
+                fontWeight: 600,
+              }}
+            >
+              Approve
+            </span>
+          </div>
+        </div>
+      );
+    default:
+      return (
+        <div
+          style={{
+            width: '140px',
+            padding: '8px 10px',
+            borderRadius: '4px',
+            border: '1px solid var(--doc-border-default)',
+            background: 'var(--doc-bg-surface)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '5px',
+          }}
+        >
+          <span
+            style={{
+              height: '6px',
+              width: '70%',
+              borderRadius: '3px',
+              background: 'var(--doc-brand-moss)',
+            }}
+          />
+          <span
+            style={{
+              height: '5px',
+              width: '92%',
+              borderRadius: '3px',
+              background: 'var(--doc-border-default)',
+            }}
+          />
+        </div>
+      );
+  }
+}
+
 export function ComponentDirectory() {
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('All');
+  const [query, setQuery] = useState('');
+
+  const allItems = useMemo(
+    () =>
+      NAV_GROUPS.filter((g) => g.title !== 'Getting Started').flatMap((g) =>
+        g.items.map((item) => ({ ...item, groupTitle: g.title })),
+      ),
+    [],
+  );
+
+  const counts = useMemo(() => {
+    const map: Record<string, number> = { All: allItems.length };
+    for (const item of allItems) {
+      map[item.groupTitle] = (map[item.groupTitle] ?? 0) + 1;
+    }
+    return map;
+  }, [allItems]);
 
   const items = useMemo(() => {
-    const all = NAV_GROUPS.filter((g) => g.title !== 'Getting Started').flatMap((g) =>
-      g.items.map((item) => ({ ...item, groupTitle: g.title })),
-    );
-    if (category === 'All') {
-      return all;
-    }
-    return all.filter((item) => item.groupTitle === category);
-  }, [category]);
+    const q = query.trim().toLowerCase();
+    return allItems.filter((item) => {
+      const catOk = category === 'All' || item.groupTitle === category;
+      if (!catOk) {
+        return false;
+      }
+      if (!q) {
+        return true;
+      }
+      const blob = [item.label, item.description, item.groupTitle, ...(item.tags ?? [])]
+        .join(' ')
+        .toLowerCase();
+      return blob.includes(q);
+    });
+  }, [allItems, category, query]);
 
   return (
-    <section style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+    <section id="directory" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div
         style={{
           display: 'flex',
@@ -37,25 +688,38 @@ export function ComponentDirectory() {
         <h2 className="doc-section-title" style={{ margin: 0 }}>
           Component Directory
         </h2>
-        <div className="doc-segmented" role="tablist" aria-label="Filter components by category">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              role="tab"
-              className="doc-segmented__btn"
-              aria-selected={category === cat}
-              onClick={() => setCategory(cat)}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+        <input
+          type="search"
+          aria-label="Filter component directory"
+          className="doc-knob__input"
+          style={{ width: '240px', maxWidth: '100%' }}
+          placeholder="Filter modules & <fwc-*> tags…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+
+      <div className="doc-segmented" role="tablist" aria-label="Filter components by category">
+        {CATEGORIES.map((cat) => (
+          <button
+            key={cat}
+            type="button"
+            role="tab"
+            className="doc-segmented__btn"
+            aria-selected={category === cat}
+            onClick={() => setCategory(cat)}
+          >
+            {cat} ({counts[cat] ?? 0})
+          </button>
+        ))}
       </div>
 
       <div className="doc-grid-3">
         {items.map((item) => (
           <a key={item.href} href={item.href} className="doc-card">
+            <div className="doc-dir-card__preview" aria-hidden="true">
+              <MiniPreview href={item.href} />
+            </div>
             <div
               style={{
                 display: 'flex',
@@ -75,17 +739,15 @@ export function ComponentDirectory() {
                   flexWrap: 'wrap',
                   gap: '4px',
                   marginTop: 'auto',
-                  paddingTop: '4px',
+                  paddingTop: '6px',
                 }}
               >
-                {item.tags.slice(0, 3).map((tag) => (
+                {item.tags.slice(0, 2).map((tag) => (
                   <code key={tag} style={{ fontSize: '0.72rem' }}>
                     &lt;{tag}&gt;
                   </code>
                 ))}
-                {item.tags.length > 3 && (
-                  <span className="doc-pill">+{item.tags.length - 3} more</span>
-                )}
+                {item.tags.length > 2 && <span className="doc-pill">+{item.tags.length - 2}</span>}
               </div>
             )}
           </a>

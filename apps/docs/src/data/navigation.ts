@@ -32,7 +32,15 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Migration (fusion-web-components)',
         href: '/guides/migration',
         category: 'Getting Started',
-        description: 'Mapping fwc-* custom elements and MWC props to fusion-*.',
+        description:
+          'Consolidating @equinor/fusion-wc-* packages while keeping fwc-* HTML tags intact.',
+      },
+      {
+        label: 'EDS v2 Tokens & Theme',
+        href: '/guides/tokens',
+        category: 'Getting Started',
+        description:
+          'Live Light, Dark, and Side-by-Side Equinor EDS v2 color, spacing, radius, and elevation tokens.',
       },
       {
         label: 'Direct-DOM Bundles',
@@ -216,6 +224,8 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
 ];
+
+export const ORDERED_PAGES: NavItem[] = NAV_GROUPS.flatMap((group) => group.items);
 
 export interface SearchEntry {
   title: string;

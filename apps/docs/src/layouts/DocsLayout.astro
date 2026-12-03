@@ -1,6 +1,6 @@
 ---
 import { SearchCommand } from '../components/SearchCommand.tsx';
-import { NAV_GROUPS } from '../data/navigation.ts';
+import { NAV_GROUPS, ORDERED_PAGES } from '../data/navigation.ts';
 import '../styles/global.css';
 
 interface Props {
@@ -16,6 +16,10 @@ const {
 } = Astro.props;
 
 const normalizedPath = currentPath === '/' ? '/' : currentPath.replace(/\/$/, '');
+const pageIndex = ORDERED_PAGES.findIndex((p) => p.href === normalizedPath);
+const prevPage = pageIndex > 0 ? ORDERED_PAGES[pageIndex - 1] : null;
+const nextPage =
+  pageIndex >= 0 && pageIndex < ORDERED_PAGES.length - 1 ? ORDERED_PAGES[pageIndex + 1] : null;
 ---
 
 <!doctype html>
@@ -129,7 +133,10 @@ const normalizedPath = currentPath === '/' ? '/' : currentPath.replace(/\/$/, ''
         {
           NAV_GROUPS.map((group) => (
             <div class="doc-sidebar__group" data-nav-group>
-              <h2 class="doc-sidebar__heading">{group.title}</h2>
+              <h2 class="doc-sidebar__heading">
+                <span>{group.title}</span>
+                <span class="doc-sidebar__count">{group.items.length}</span>
+              </h2>
               <ul class="doc-sidebar__list">
                 {group.items.map((item) => {
                   const isActive = normalizedPath === item.href;
@@ -142,7 +149,7 @@ const normalizedPath = currentPath === '/' ? '/' : currentPath.replace(/\/$/, ''
                         aria-current={isActive ? 'page' : undefined}
                       >
                         <span>{item.label}</span>
-                        {item.badge && <span class="doc-pill">{item.badge}</span>}
+                        {item.badge && <span class="doc-sidebar__tag">{item.badge}</span>}
                       </a>
                     </li>
                   );
@@ -157,6 +164,34 @@ const normalizedPath = currentPath === '/' ? '/' : currentPath.replace(/\/$/, ''
       <main class="doc-main">
         <div class="doc-container">
           <slot />
+
+          {
+            normalizedPath !== '/' && (prevPage || nextPage) && (
+              <nav class="doc-pager" aria-label="Page navigation">
+                {prevPage ? (
+                  <a class="doc-pager__card doc-pager__card--prev" href={prevPage.href}>
+                    <span class="doc-pager__dir">← Previous · {prevPage.category}</span>
+                    <span class="doc-pager__title">{prevPage.label}</span>
+                  </a>
+                ) : (
+                  <div />
+                )}
+                {nextPage ? (
+                  <a class="doc-pager__card doc-pager__card--next" href={nextPage.href}>
+                    <span class="doc-pager__dir">{nextPage.category} · Next →</span>
+                    <span class="doc-pager__title">{nextPage.label}</span>
+                  </a>
+                ) : (
+                  <div />
+                )}
+              </nav>
+            )
+          }
+
+          <footer class="doc-footer">
+            <span>Equinor Fusion Components · EDS v2 · Lit 3 &amp; React 19</span>
+            <span>Canonical <code>fwc-*</code> tags · Zero MWC</span>
+          </footer>
         </div>
       </main>
     </div>

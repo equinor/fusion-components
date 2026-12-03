@@ -1,5 +1,6 @@
 ---
 import { ComponentWorkbench } from '../../components/ComponentWorkbench.tsx';
+import { ImportBar } from '../../components/ImportBar.tsx';
 import { COMPONENT_MODULES, type ComponentModuleMeta } from '../../data/component-catalog.ts';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 
@@ -15,22 +16,31 @@ interface Props {
 }
 
 const { mod } = Astro.props;
+const bundleName = mod.webSubpath.split('/').pop() ?? 'index';
+const reactImport = `import { ${mod.title.split('&')[0].trim().replace(/\s+/g, '')} } from '${mod.reactSubpath}';`;
 ---
 
 <DocsLayout title={mod.title} description={mod.description} currentPath={`/components/${mod.slug}`}>
   <header class="doc-page-header">
-    <div class="doc-breadcrumb">Components / {mod.category} / {mod.title}</div>
+    <nav class="doc-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href="/#directory">{mod.category}</a>
+      <span>/</span>
+      <span>{mod.title}</span>
+    </nav>
     <h1>{mod.title}</h1>
     <p>{mod.description}</p>
     <div class="doc-meta-strip">
       {mod.tags.map((tag) => <code>&lt;{tag}&gt;</code>)}
-      <code>{mod.webSubpath}</code>
-      {mod.a2uiComponent && (
-        <a class="doc-pill doc-pill--accent" href="/packages/a2ui">
-          A2UI: {mod.a2uiComponent}
-        </a>
-      )}
     </div>
+    <ImportBar
+      client:load
+      webImport={mod.webSubpath}
+      reactImport={reactImport}
+      bundleSrc={`/bundle/${bundleName}.js`}
+      a2uiComponent={mod.a2uiComponent}
+    />
   </header>
 
   <ComponentWorkbench client:only="react" slug={mod.slug} />

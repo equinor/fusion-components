@@ -1,11 +1,18 @@
 ---
+import { ImportBar } from '../../components/ImportBar.tsx';
 import { MarkdownPlayground } from '../../components/MarkdownPlayground.tsx';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 ---
 
 <DocsLayout title="Markdown Editor & Viewer" currentPath="/packages/markdown">
   <header class="doc-page-header">
-    <div class="doc-breadcrumb">Dedicated Packages / Markdown</div>
+    <nav class="doc-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href="/#directory">Dedicated Packages</a>
+      <span>/</span>
+      <span>Markdown</span>
+    </nav>
     <h1>Markdown Editor &amp; Viewer</h1>
     <p>
       ProseMirror-based Markdown editor paired with a Marked + Prism syntax-highlighted viewer in an
@@ -14,8 +21,13 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
     <div class="doc-meta-strip">
       <code>&lt;fwc-markdown-editor&gt;</code>
       <code>&lt;fwc-markdown-viewer&gt;</code>
-      <code>@equinor/fusion-components-markdown</code>
     </div>
+    <ImportBar
+      client:load
+      webImport="@equinor/fusion-components-markdown"
+      reactImport="import { MarkdownEditor, MarkdownViewer } from '@equinor/fusion-components-markdown/react';"
+      bundleSrc="/packages/markdown/dist/bundle/editor.js"
+    />
   </header>
 
   <MarkdownPlayground client:only="react" />

@@ -151,12 +151,14 @@ export function MarkdownPlayground() {
           </div>
         </div>
 
-        <div className="doc-studio-pane">
+        <div className="doc-studio-pane doc-studio-pane--accent">
           <div className="doc-studio-pane__head">
             <span>
               Viewer — <code>&lt;fwc-markdown-viewer&gt;</code>
             </span>
-            <span className="doc-pill doc-pill--accent">Marked + Prism</span>
+            <span className="doc-pill doc-pill--accent">
+              {markdown.trim().split(/\s+/).filter(Boolean).length} words · {markdown.length} chars
+            </span>
           </div>
           <div className="doc-studio-pane__body">
             <fwc-markdown-viewer

@@ -8,13 +8,25 @@ import DocsLayout from '../layouts/DocsLayout.astro';
 <DocsLayout title="Fusion Components" currentPath="/">
   <section class="doc-hero">
     <div>
-      <span class="doc-hero__eyebrow">Equinor Fusion · Lit 3 · React 19 · EDS v2</span>
+      <div class="doc-hero__kicker">
+        <span class="doc-hero__kicker-dot" aria-hidden="true"></span>
+        <span>Equinor Fusion · EDS v2 · Lit 3 + React 19</span>
+      </div>
       <h1>Fusion Components</h1>
       <p class="doc-hero__lead">
-        Unified Lit 3 web components, tree-shakeable <code>@lit/react</code> wrappers, an isolated
-        Markdown package, and an A2UI v1.0 catalog — styled natively with Equinor Design System v2
-        tokens.
+        Unified Lit 3 web components with canonical <code>fwc-*</code> portal continuity,
+        tree-shakeable <code>@lit/react</code> wrappers, an isolated Markdown package, and an A2UI
+        v1.0 catalog — styled natively with Equinor Design System v2 tokens.
       </p>
+      <div class="doc-hero__metrics" aria-label="Library metrics">
+        <span>44 fwc-* Elements</span>
+        <span>·</span>
+        <span>724 EDS Icons</span>
+        <span>·</span>
+        <span>4 Packages</span>
+        <span>·</span>
+        <span>0 MWC Deps</span>
+      </div>
       <div class="doc-hero__actions">
         <a class="doc-btn doc-btn--primary" href="/guides/getting-started">Get Started</a>
         <a class="doc-btn doc-btn--secondary" href="/components/button">Browse Components</a>
@@ -23,47 +35,98 @@ import DocsLayout from '../layouts/DocsLayout.astro';
       <QuickInstallBar client:load />
     </div>
 
-    <HeroPreview client:load />
+    <HeroPreview client:only="react" />
   </section>
 
   <section>
     <h2 class="doc-section-title">Four Consolidated Packages</h2>
     <div class="doc-grid-4">
       <a class="doc-card" href="/components/button">
-        <h3>Web Components</h3>
-        <code style="font-size:0.75rem;width:fit-content;">@equinor/fusion-components-web</code>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="doc-pkg-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+          </span>
+          <h3>Web Components</h3>
+        </div>
+        <div class="doc-pkg-spec">@equinor/fusion-components-web</div>
         <p>
-          44 Lit 3 custom elements styled with <code>@equinor/eds-tokens</code> v2, per-component
-          subpath exports, and standalone zero-compile <code>/bundle/*</code> ESM builds.
+          Lit 3 custom elements styled with <code>@equinor/eds-tokens</code> v2, per-component
+          subpath exports, and zero-compile <code>/bundle/*</code> ESM builds.
         </p>
+        <div class="doc-card__foot">
+          <span>44 fwc-* elements</span>
+          <span>Explore →</span>
+        </div>
       </a>
 
       <a class="doc-card" href="/guides/getting-started">
-        <h3>React Wrappers</h3>
-        <code style="font-size:0.75rem;width:fit-content;">@equinor/fusion-components-react</code>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="doc-pkg-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+          </span>
+          <h3>React Wrappers</h3>
+        </div>
+        <div class="doc-pkg-spec">@equinor/fusion-components-react</div>
         <p>
           Typed React 18/19 wrappers generated via <code>@lit/react</code> with explicit
           <code>sideEffects: false</code> tree-shaking and an isolated <code>/a2ui</code> subpath.
         </p>
+        <div class="doc-card__foot">
+          <span>React 18 &amp; 19</span>
+          <span>Setup →</span>
+        </div>
       </a>
 
       <a class="doc-card" href="/packages/a2ui">
-        <h3>A2UI Catalog</h3>
-        <code style="font-size:0.75rem;width:fit-content;">@equinor/fusion-components-a2ui</code>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="doc-pkg-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+              <path d="M2 17l10 5 10-5"></path>
+              <path d="M2 12l10 5 10-5"></path>
+            </svg>
+          </span>
+          <h3>A2UI Catalog</h3>
+        </div>
+        <div class="doc-pkg-spec">@equinor/fusion-components-a2ui</div>
         <p>
           A2UI v1.0 Fusion catalog overrides (<code>Button</code>, <code>Badge</code>,
           <code>CheckBox</code>, <code>ChoicePicker</code>, <code>TextField</code>,
           <code>Divider</code>, <code>Icon</code>) plus <code>&lt;fwc-a2ui-surface&gt;</code>.
         </p>
+        <div class="doc-card__foot">
+          <span>7 catalog overrides</span>
+          <span>Studio →</span>
+        </div>
       </a>
 
       <a class="doc-card" href="/packages/markdown">
-        <h3>Markdown</h3>
-        <code style="font-size:0.75rem;width:fit-content;">@equinor/fusion-components-markdown</code>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="doc-pkg-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+          </span>
+          <h3>Markdown</h3>
+        </div>
+        <div class="doc-pkg-spec">@equinor/fusion-components-markdown</div>
         <p>
           Dedicated heavy package for the ProseMirror editor and Marked/Prism viewer — intentionally
           isolated so core UI bundles remain lean.
         </p>
+        <div class="doc-card__foot">
+          <span>ProseMirror + Prism</span>
+          <span>Studio →</span>
+        </div>
       </a>
     </div>
   </section>
