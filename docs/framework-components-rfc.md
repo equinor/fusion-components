@@ -16,37 +16,43 @@ This working document specifies a dedicated package, **`@equinor/fusion-componen
 
 To keep portal continuity, dependency isolation, and trust boundaries immediately legible from HTML markup alone, custom elements in `equinor/fusion-components` follow a strict three-tier prefix schema:
 
-| Prefix            | Responsibility                                                                                                                                                              | Fusion Framework Deps                             | Examples                                                                                                                                                                                                                       |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `fwc-*`           | Pure UI primitives and domain presentation components (Lit 3 + EDS v2). Preserves 1:1 tag continuity with legacy `fusion-web-components` for zero-breakage portal upgrades. | None                                              | `<fwc-button>`, `<fwc-badge>`, `<fwc-people-picker>`, `<fwc-markdown-editor>`                                                                                                                                                  |
-| `fwc-a2ui-*`      | A2UI v1.0 surface renderer and Fusion catalog components driven by structured agent payloads.                                                                               | None                                              | `<fwc-a2ui-surface>`                                                                                                                                                                                                           |
-| `fwc-framework-*` | Fusion Framework-connected hosts, declarative module loaders, context providers, and smart connected widgets.                                                               | `@equinor/fusion-framework-module*` (per subpath) | `<fwc-framework>`, `<fwc-framework-msal>`, `<fwc-framework-service-discovery>`, `<fwc-framework-http>`, `<fwc-framework-telemetry>`, `<fwc-framework-context>`, `<fwc-framework-person-provider>`, `<fwc-framework-a2ui-host>` |
+| Prefix            | Responsibility                                                                                                                                                              | Fusion Framework Deps                                                            | Examples                                                                                                                                                                                                                                                                          |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fwc-*`           | Pure UI primitives and domain presentation components (Lit 3 + EDS v2). Preserves 1:1 tag continuity with legacy `fusion-web-components` for zero-breakage portal upgrades. | None                                                                             | `<fwc-button>`, `<fwc-badge>`, `<fwc-people-picker>`, `<fwc-markdown-editor>`                                                                                                                                                                                                     |
+| `fwc-a2ui-*`      | A2UI v1.0 surface renderer and Fusion catalog components driven by structured agent payloads.                                                                               | None                                                                             | `<fwc-a2ui-surface>`                                                                                                                                                                                                                                                              |
+| `fwc-framework-*` | Fusion Framework-connected hosts, optional module loaders, context providers, and smart connected widgets.                                                                  | `@equinor/fusion-framework` / `@equinor/fusion-framework-module-*` (per subpath) | `<fwc-framework>`, `<fwc-framework-http>`, `<fwc-framework-feature-flag>`, `<fwc-framework-bookmark>`, `<fwc-framework-signalr>`, `<fwc-framework-analytics>`, `<fwc-framework-navigation>`, `<fwc-framework-ai>`, `<fwc-framework-person-provider>`, `<fwc-framework-a2ui-host>` |
 
 ---
 
 ## 2. Package Boundary & Bundle Hygiene
 
-Core UI packages (`packages/web`, `packages/react`, `packages/a2ui`, `packages/markdown`) MUST remain free of `@equinor/fusion-framework-*` runtime dependencies.
+Core UI packages (`packages/web`, `packages/react`, `packages/a2ui`, `packages/markdown`) MUST remain free of `@equinor/fusion-framework*` runtime dependencies.
 
-`packages/framework` (`@equinor/fusion-components-framework`) is introduced as an opt-in layer with strict pay-for-what-you-load boundaries:
+`packages/framework` (`@equinor/fusion-components-framework`) is introduced as an opt-in layer with strict pay-for-what-you-load boundaries aligned with `@equinor/fusion-framework`'s `FrameworkConfigurator`:
 
-- **Core host (`@equinor/fusion-components-framework` / `./framework`)**: Depends only on `@equinor/fusion-framework-module` (`ModulesConfigurator`), `lit`, and `@lit/context`. It does not bundle MSAL, HTTP, telemetry, or service discovery.
-- **Per-module subpath exports**: Each declarative loader lives behind its own subpath export (for example `./msal`, `./service-discovery`, `./http`, `./telemetry`, `./context`, `./person-provider`, `./a2ui-host`) with explicit `sideEffects` metadata so bundlers include only the modules imported by the host.
-- **Zero-compile direct-DOM bundles (`dist/bundle/*.js`)**: Mirrors `packages/web` so non-bundled HTML shells, micro-frontends, or bot webviews can load individual `<fwc-framework-*>` elements directly via `<script type="module">` without pulling unused framework modules.
+- **Core host (`@equinor/fusion-components-framework` / `./framework`)**: Wraps `FrameworkConfigurator`, which registers Fusion's **7 default core modules** (`event`, `auth`, `http`, `serviceDiscovery`, `services`, `context`, and `telemetry`), plus `lit` and `@lit/context`. Hosts configure those core modules directly on `<fwc-framework>` with zero extra boilerplate elements.
+- **Optional module subpath exports**: Additional, non-default Fusion modules (and extra named HTTP clients) live behind dedicated subpath exports (for example `./http`, `./feature-flag`, `./bookmark`, `./signalr`, `./analytics`, `./navigation`, `./ai`, `./person-provider`, `./a2ui-host`) with explicit `sideEffects` metadata so bundlers include only the optional modules imported by the host.
+- **Zero-compile direct-DOM bundles (`dist/bundle/*.js`)**: Mirrors `packages/web` so non-bundled HTML shells, micro-frontends, or bot webviews can load `<fwc-framework>` plus only the optional `<fwc-framework-*>` module elements they need via `<script type="module">`.
 
 ---
 
-## 3. Declarative Module-Loading Pattern
+## 3. Declarative Core Host & Optional Module-Loading Pattern
 
-A trusted host shell composes only the Fusion Framework modules it needs inside `slot="modules"` on `<fwc-framework>`. Descendant providers and connected widgets consume the initialized instance transparently via `@lit/context`:
+`<fwc-framework>` configures `FrameworkConfigurator`'s 7 built-in core modules (`event`, `auth`, `http`, `serviceDiscovery`, `services`, `context`, `telemetry`) directly via attributes, properties, JSON config slot, or `.configure`. A trusted host shell composes **only optional/additional modules** (and extra named HTTP clients) inside `slot="modules"`. Descendant providers and connected widgets consume the initialized instance transparently via `@lit/context`:
 
 ```html
-<fwc-framework>
-  <!-- Trusted host shell composes only the modules it needs -->
-  <fwc-framework-msal slot="modules" mode="popup" client-id="..." tenant-id="..."></fwc-framework-msal>
-  <fwc-framework-service-discovery slot="modules" url="..." scopes="..."></fwc-framework-service-discovery>
+<fwc-framework
+  auth-mode="popup"
+  auth-client-id="..."
+  auth-tenant-id="..."
+  discovery-url="https://discovery.fusion.equinor.com"
+  discovery-scopes="..."
+>
+  <!-- Optional / additional modules beyond FrameworkConfigurator defaults -->
   <fwc-framework-http slot="modules" name="chat-api" base-uri="..." scopes="..."></fwc-framework-http>
-  <fwc-framework-telemetry slot="modules" connection-string="..."></fwc-framework-telemetry>
+  <fwc-framework-feature-flag slot="modules"></fwc-framework-feature-flag>
+  <fwc-framework-bookmark slot="modules"></fwc-framework-bookmark>
+  <fwc-framework-signalr slot="modules"></fwc-framework-signalr>
 
   <!-- Consumes initialized Fusion instance via @lit/context -->
   <fwc-framework-person-provider>
@@ -55,45 +61,47 @@ A trusted host shell composes only the Fusion Framework modules it needs inside 
 </fwc-framework>
 ```
 
+Minimal portal or standalone usage that only needs the 7 default core modules requires no `slot="modules"` children at all (for example `<fwc-framework auth-mode="inherit">...</fwc-framework>`).
+
 ### Module-Element Contract
 
-Every declarative module loader element implements a minimal interface that participates in the host's `ModulesConfigurator` pipeline:
+Every optional declarative module loader element implements a minimal interface that participates in the host's `FrameworkConfigurator` (`ModulesConfigurator`) pipeline:
 
 ```ts
-import type { ModulesConfigurator } from '@equinor/fusion-framework-module';
+import type { FrameworkConfigurator } from '@equinor/fusion-framework';
 
 export interface FusionFrameworkModuleElement extends HTMLElement {
-  configure(configurator: ModulesConfigurator): void | Promise<void>;
+  configure(configurator: FrameworkConfigurator): void | Promise<void>;
 }
 ```
 
-`<fwc-framework>` collects all `slot="modules"` children that satisfy `FusionFrameworkModuleElement`, awaits each `configure(configurator)` call in DOM order, and then runs `configurator.initialize(parentRef)`.
+`<fwc-framework>` first applies its own core module configuration (for `auth`, `serviceDiscovery`, `telemetry`, `context`, etc.) to `FrameworkConfigurator`, then collects all `slot="modules"` children satisfying `FusionFrameworkModuleElement`, awaits each `configure(configurator)` call in DOM order, and finally runs `configurator.initialize(parentRef)`.
 
 ### Context Distribution & Scoped Nesting
 
-- **Primary transport (`@lit/context`)**: `<fwc-framework>` publishes the initialized `ModulesInstance` using a shared global symbol key, `createContext<ModulesInstance>(Symbol.for('fusion.framework'))`, so multiple bundles or micro-frontends resolve the same context key without sharing a singleton JS module instance.
+- **Primary transport (`@lit/context`)**: `<fwc-framework>` publishes the initialized `Fusion` (`ModulesInstance`) using a shared global symbol key, `createContext<Fusion>(Symbol.for('fusion.framework'))`, so multiple bundles or micro-frontends resolve the same context key without sharing a singleton JS module instance.
 - **Portal fallback (`window.Fusion`)**: When no ancestor `<fwc-framework>` context provider exists, consumers may fall back to `window.Fusion` (or accept an explicit `.framework` property) for seamless interoperability with existing Fusion Portal hosts.
-- **Scoped parent-`ref` nesting**: A nested `<fwc-framework>` automatically consumes its nearest ancestor `ModulesInstance` via `@lit/context` and passes it as `parentRef` to `configurator.initialize(parentRef)`. Child scopes inherit parent services (such as `auth`, `serviceDiscovery`, or `telemetry`) while adding scoped HTTP clients or domain modules without mutating the parent instance.
+- **Scoped parent-`ref` nesting**: A nested `<fwc-framework>` automatically consumes its nearest ancestor `Fusion` instance via `@lit/context` and passes it as `parentRef` to `configurator.initialize(parentRef)`. Child scopes inherit parent core services (`auth`, `serviceDiscovery`, `telemetry`, `event`, `context`) while adding scoped HTTP clients or optional feature modules without mutating the parent instance.
 
 ### Progressive Configuration Tiers
 
-`<fwc-framework>` supports four progressive ways to supply configuration depending on host complexity:
+`<fwc-framework>` supports four progressive ways to supply core and optional module configuration depending on host complexity:
 
-1. **Declarative HTML attributes** (zero-code / CMS / static HTML): Simple scalar config via `<fwc-framework-*>` elements inside `slot="modules"`.
-2. **JSON config script slot** (complex nested options in static HTML): `<script type="application/json" slot="config">...</script>` parsed before module initialization for structured scopes, headers, or feature flags.
-3. **Programmatic `.configure` callback** (TypeScript / React / Lit apps): Assign `el.configure = (configurator) => { ... }` on `<fwc-framework>` (paired with `defer` if assigned post-mount) for full type-safe `ModulesConfigurator` control.
+1. **Declarative HTML attributes** (zero-code / CMS / static HTML): Configure built-in core modules directly on `<fwc-framework>` (`auth-mode`, `auth-client-id`, `auth-tenant-id`, `discovery-url`, `discovery-scopes`, `telemetry-connection-string`) and compose optional modules via `<fwc-framework-*>` elements inside `slot="modules"`.
+2. **JSON config script slot** (complex nested options in static HTML): `<script type="application/json" slot="config">...</script>` parsed before module initialization for structured scopes, headers, telemetry metadata, or feature flags.
+3. **Programmatic `.configure` callback** (TypeScript / React / Lit apps): Assign `el.configure = (configurator) => { ... }` on `<fwc-framework>` (paired with `defer` if assigned post-mount) for full type-safe `FrameworkConfigurator` control.
 4. **Pre-initialized `.framework` attach** (existing Fusion apps / portals): Assign `el.framework = existingFusionInstance` to bypass bootstrapping and immediately publish the existing instance through `@lit/context`.
 
 ---
 
 ## 4. MSAL & Authentication Modes Across Host Environments
 
-`<fwc-framework-msal>` maps the four primary Fusion host environments directly onto `@equinor/fusion-framework-module-msal`'s three-tier initialization priority:
+Because `auth` (MSAL) is one of `FrameworkConfigurator`'s 7 default core modules, `<fwc-framework>` configures authentication directly via `auth-mode` (plus `auth-client-id`, `auth-tenant-id`, `auth-redirect-uri`, or a programmatic `.tokenProvider` property), mapping the four primary Fusion host environments directly onto `@equinor/fusion-framework-module-msal`'s three-tier initialization priority:
 
-| Mode (`mode="..."`)            | Target Host Environments                                          | Mechanism in `@equinor/fusion-framework-module-msal`                                                                                                                                                     | Key Behavior & Constraints                                                                                                                                                                                                                                                  |
+| Mode (`auth-mode="..."`)       | Target Host Environments                                          | Mechanism in `@equinor/fusion-framework-module-msal`                                                                                                                                                     | Key Behavior & Constraints                                                                                                                                                                                                                                                  |
 | ------------------------------ | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `inherit`                      | Fusion Portal, Fusion Chat, embedded Fusion apps                  | **Priority 2 / Ref hoisting**: Inherits `init.ref.auth` from the parent `ModulesInstance` (or `window.Fusion`) via `createProxyProvider()`.                                                              | Zero duplicate MSAL instances; reuses existing portal session and silent token cache. Default when an ancestor framework with `auth` is present.                                                                                                                            |
-| `msal` / `popup` / `auth-code` | Standalone web apps, Foundry bot web UIs                          | **Priority 3 / Browser MSAL**: Standard `MsalProvider` configured with `client-id`, `tenant-id`, and `redirect-uri`, or BFF `setAuthCode(...)` exchange.                                                 | Prefer `popup` or BFF `auth-code` over full-page redirects inside live chat/bot threads so in-progress conversation state is not destroyed. Unauthenticated state renders an inline user-gesture sign-in action via the `unauthenticated` slot (preventing popup blockers). |
+| `msal` / `popup` / `auth-code` | Standalone web apps, Foundry bot web UIs                          | **Priority 3 / Browser MSAL**: Standard `MsalProvider` configured with `auth-client-id`, `auth-tenant-id`, and `auth-redirect-uri`, or BFF `setAuthCode(...)` exchange.                                  | Prefer `popup` or BFF `auth-code` over full-page redirects inside live chat/bot threads so in-progress conversation state is not destroyed. Unauthenticated state renders an inline user-gesture sign-in action via the `unauthenticated` slot (preventing popup blockers). |
 | `token-provider`               | Copilot Cowork, Microsoft Teams tabs, MCP Apps, sandboxed iframes | **Priority 1 / Custom `IMsalProvider` shim**: Supplies a host-backed `IMsalProvider` implementation (`acquireToken` / `acquireAccessToken` / `account`) driven by a JS callback or `postMessage` bridge. | Avoids browser MSAL redirect/popup failures, third-party cookie restrictions, and strict iframe CSP policies in embedded host shells.                                                                                                                                       |
 | `mock`                         | Local development, Astro docs playground, Storybook, CI tests     | **Mock module**: Loads `@equinor/fusion-framework-module-msal/mock` with deterministic offline user & token fixtures.                                                                                    | Zero Entra ID / network dependency; enables offline interactive previews and repeatable Playwright verification.                                                                                                                                                            |
 
@@ -121,7 +129,7 @@ In plain HTML or asynchronously loaded ES modules, `<fwc-framework>` may upgrade
 `<fwc-framework>` renders deterministic lifecycle states with lightweight EDS v2 defaults that hosts can override via named slots:
 
 - `<slot name="loading">` — Shown while awaiting `whenDefined`, module `configure()`, and `initialize()`. Defaults to an accessible `<fwc-circular-progress>` indicator.
-- `<slot name="unauthenticated">` — Shown when the active auth mode requires interactive sign-in (for example `mode="popup"` before user gesture). Defaults to a compact EDS v2 sign-in prompt button that triggers `auth.login()` directly inside the click handler.
+- `<slot name="unauthenticated">` — Shown when the active auth mode requires interactive sign-in (for example `auth-mode="popup"` before user gesture). Defaults to a compact EDS v2 sign-in prompt button that triggers `auth.login()` directly inside the click handler.
 - `<slot name="error">` — Shown when module configuration, auth, or initialization fails, emitting a `fusion-framework-error` event with sanitized diagnostics.
 - Default `<slot>` — Rendered once the `ModulesInstance` is initialized and ready for consumers.
 
@@ -142,11 +150,14 @@ Enforced separation of privileges:
 ## 6. Open Questions & Next Steps
 
 1. **POC Scope for `packages/framework`**:
-   - Scaffold `packages/framework` (`@equinor/fusion-components-framework`) with `<fwc-framework>`, `<fwc-framework-msal>` (`inherit`, `popup`, `token-provider`, `mock`), `<fwc-framework-service-discovery>`, `<fwc-framework-http>`, and `<fwc-framework-person-provider>`.
-   - Verify direct-DOM bundle sizes (`dist/bundle/framework.js` vs `dist/bundle/msal.js`) and `@lit/context` resolution across separate module bundles.
-2. **Portal-Client Convergence**:
+   - Scaffold `packages/framework` (`@equinor/fusion-components-framework`) with `<fwc-framework>` (configuring `FrameworkConfigurator`'s 7 default modules including `auth-mode` `inherit` / `popup` / `token-provider` / `mock`), `<fwc-framework-http>`, `<fwc-framework-feature-flag>`, and `<fwc-framework-person-provider>`.
+   - Verify direct-DOM bundle sizes (`dist/bundle/framework.js` plus optional module bundles) and `@lit/context` resolution across separate module bundles.
+2. **Lean-Host Option (`ModulesConfigurator` vs Full `FrameworkConfigurator`)**:
+   - The primary recommended design uses `FrameworkConfigurator` directly so `<fwc-framework>` configures all 7 default Fusion core modules out of the box and `slot="modules"` stays focused on optional/additional modules.
+   - Evaluate whether ultra-constrained embeds (such as lightweight MCP App sandboxes or single-widget micro-frontends) also warrant an optional lean subpath (for example `<fwc-framework-lean>` backed by raw `ModulesConfigurator` with zero default modules) if the 7-module core bundle size proves too heavy for those targets.
+3. **Portal-Client Convergence**:
    - Evaluate whether Fusion Portal's boot shell can expose `<fwc-framework>` (or publish `Symbol.for('fusion.framework')` alongside `window.Fusion`) so embedded micro-frontends and standalone apps use an identical consumption contract.
-3. **A2UI Domain Catalog Widgets**:
+4. **A2UI Domain Catalog Widgets**:
    - Design allowlisted A2UI catalog entries for `PersonCard`, `PersonAvatar`, and `PeoplePicker` backed by `<fwc-framework-person-provider>` without granting payloads direct access to HTTP or MSAL configuration.
-4. **Telemetry & Diagnostics Events**:
+5. **Telemetry & Diagnostics Events**:
    - Define standard custom events (`fusion-framework-ready`, `fusion-framework-error`, `fusion-framework-auth-change`) and redaction rules so tokens or secrets never appear in DOM attributes or event payloads.
