@@ -86,6 +86,8 @@ describe('@equinor/fusion-components-markdown', () => {
       '```',
       '',
       '<img src="x" onerror="alert(1)" alt="safe" />',
+      '<pre><img src="x" onerror="alert(1)" alt="nested" /></pre>',
+      '<code><script>window.__nested_xss = true;</script></code>',
       '<script>window.__xss = true;</script>',
     ].join('\n');
     document.body.append(viewer);
@@ -99,8 +101,11 @@ describe('@equinor/fusion-components-markdown', () => {
     expect(codeTexts[1]).toContain('one = 1');
     expect(codeTexts[1]).toContain('onReady = true');
 
-    const img = viewer.shadowRoot?.querySelector('img');
-    expect(img?.hasAttribute('onerror')).toBe(false);
+    const imgs = Array.from(viewer.shadowRoot?.querySelectorAll('img') ?? []);
+    expect(imgs.length).toBe(2);
+    for (const img of imgs) {
+      expect(img.hasAttribute('onerror')).toBe(false);
+    }
     expect(viewer.shadowRoot?.querySelector('script')).toBeNull();
     viewer.remove();
   });

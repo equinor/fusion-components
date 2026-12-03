@@ -37,9 +37,7 @@ function sanitizeHtml(raw: string): string {
             el.setAttribute(attr.name, '#');
           }
         }
-        if (tag !== 'code' && tag !== 'pre') {
-          walk(el);
-        }
+        walk(el);
       }
     };
     walk(template.content);
