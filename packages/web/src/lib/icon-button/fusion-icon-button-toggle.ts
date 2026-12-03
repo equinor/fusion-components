@@ -23,7 +23,7 @@ export class FusionIconButtonToggle extends LitElement {
       vertical-align: middle;
       --_size: 2.5rem;
       --_icon-size: 1.5rem;
-      --_color: var(--eds-color-text-accent-strong, #007079);
+      --_color: var(--eds-color-bg-accent-fill-emphasis-default, #206f77);
       --_bg-hover: var(--eds-color-bg-accent-fill-muted-hover, #deedee);
       --_bg-active: var(--eds-color-bg-accent-fill-muted-active, #c3e0e2);
     }
@@ -55,25 +55,25 @@ export class FusionIconButtonToggle extends LitElement {
 
     :host([data-active-color='secondary']),
     :host([data-active-color='neutral']) {
-      --_color: var(--eds-color-text-neutral-strong, #243746);
+      --_color: var(--eds-color-bg-neutral-fill-emphasis-default, #636363);
       --_bg-hover: var(--eds-color-bg-neutral-fill-muted-hover, #dcdcdc);
       --_bg-active: var(--eds-color-bg-neutral-fill-muted-active, #bebebe);
     }
 
     :host([data-active-color='success']) {
-      --_color: var(--eds-color-text-success-strong, #358132);
+      --_color: var(--eds-color-bg-success-fill-emphasis-default, #207720);
       --_bg-hover: var(--eds-color-bg-success-fill-muted-hover, #c1e7c1);
       --_bg-active: var(--eds-color-bg-success-fill-muted-active, #a1d8a1);
     }
 
     :host([data-active-color='danger']) {
-      --_color: var(--eds-color-text-danger-strong, #b30d2f);
+      --_color: var(--eds-color-bg-danger-fill-emphasis-default, #bc002a);
       --_bg-hover: var(--eds-color-bg-danger-fill-muted-hover, #ffc1c1);
       --_bg-active: var(--eds-color-bg-danger-fill-muted-active, #ffa3a3);
     }
 
     :host([data-active-color='warning']) {
-      --_color: var(--eds-color-text-warning-strong, #ad6200);
+      --_color: var(--eds-color-bg-warning-fill-emphasis-default, #9b4900);
       --_bg-hover: var(--eds-color-bg-warning-fill-muted-hover, #ffe7d6);
       --_bg-active: var(--eds-color-bg-warning-fill-muted-active, #ffd2b3);
     }

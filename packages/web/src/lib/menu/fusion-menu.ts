@@ -36,18 +36,23 @@ export class FusionMenu extends LitElement {
       top: 0;
       left: 0;
       z-index: var(--fusion-menu-z-index, 1100);
-      min-width: 11rem;
+      width: max-content;
+      min-width: var(--fusion-menu-min-width, 112px);
       max-height: var(--fusion-menu-max-height, 20rem);
       overflow-y: auto;
-      border-radius: var(--eds-spacing-border-radius-rounded);
-      border: 1px solid var(--eds-color-border-neutral-subtle);
-      background-color: var(--eds-color-bg-neutral-surface);
-      box-shadow: var(--eds-elevation-high);
+      border-radius: var(--eds-spacing-border-radius-rounded, 4px);
+      border: 1px solid var(--eds-color-border-neutral-subtle, #dcdcdc);
+      background-color: var(--eds-color-bg-neutral-surface, #ffffff);
+      box-shadow: var(--eds-elevation-high, 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14));
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
       transform: translateY(-4px);
       transition: opacity 120ms ease, transform 120ms ease;
+    }
+
+    :host([fullwidth]) .surface {
+      width: 100%;
     }
 
     .surface.open {
@@ -62,6 +67,11 @@ export class FusionMenu extends LitElement {
       top: auto;
       left: auto;
       transform: none;
+      width: max-content;
+    }
+
+    :host([fullwidth]) .surface.inline {
+      width: 100%;
     }
   `;
 

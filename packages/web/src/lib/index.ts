@@ -9,7 +9,9 @@ export {
   defineFusionBadge,
   FUSION_BADGE_TAG,
   FusionBadge,
+  type FusionBadgeColor,
   type FusionBadgeEmphasis,
+  type FusionBadgePosition,
   type FusionBadgeSize,
   type FusionBadgeTone,
 } from './badge/index.js';

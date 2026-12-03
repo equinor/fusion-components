@@ -3,16 +3,25 @@ import { property, state } from 'lit/decorators.js';
 
 export const FUSION_AVATAR_TAG = 'fusion-avatar';
 
-export type FusionAvatarSize = 'small' | 'medium' | 'large';
-export type FusionAvatarColor = 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger';
+export type FusionAvatarSize = 'x-small' | 'small' | 'medium' | 'large';
+export type FusionAvatarColor =
+  | 'primary'
+  | 'secondary'
+  | 'success'
+  | 'danger'
+  | 'warning'
+  | 'disabled'
+  | 'neutral'
+  | 'accent'
+  | 'info';
 
 /**
  * Fusion avatar primitive displaying an image, initials, or slotted fallback
- * with optional click interaction and badge slot.
+ * with optional click interaction, border ring, and badge overlay slot.
  *
  * @element fusion-avatar
  * @slot - Fallback content (initials or icon) when `src` is absent or fails to load.
- * @slot badge - Optional overlay badge anchored to the bottom-right corner.
+ * @slot badge - Optional overlay `<fusion-badge>` anchored around the avatar perimeter.
  * @fires fusion-click - Fired when a clickable avatar is activated.
  */
 export class FusionAvatar extends LitElement {
@@ -22,6 +31,68 @@ export class FusionAvatar extends LitElement {
       position: relative;
       vertical-align: middle;
       font-family: inherit;
+      --fwc-avatar-background: var(--eds-color-bg-neutral-surface, #f7f7f7);
+      --fwc-avatar-color: var(--eds-color-bg-accent-fill-emphasis-default, #206f77);
+      --fwc-avatar-size: 3.5rem;
+      --fwc-avatar-border-size: 3px;
+    }
+
+    :host(:not([border])) {
+      --fwc-avatar-ink-color: var(--eds-color-text-neutral-strong-on-emphasis, #ffffff);
+    }
+
+    :host([color='primary']),
+    :host([color='accent']) {
+      --fwc-avatar-color: var(--eds-color-bg-accent-fill-emphasis-default, #206f77);
+    }
+
+    :host([color='secondary']),
+    :host([color='neutral']) {
+      --fwc-avatar-color: var(--eds-color-bg-neutral-fill-emphasis-default, #636363);
+    }
+
+    :host([color='info']) {
+      --fwc-avatar-color: var(--eds-color-bg-info-fill-emphasis-default, #0084c4);
+    }
+
+    :host([color='success']) {
+      --fwc-avatar-color: var(--eds-color-bg-success-fill-emphasis-default, #207720);
+    }
+
+    :host([color='danger']) {
+      --fwc-avatar-color: var(--eds-color-bg-danger-fill-emphasis-default, #bc002a);
+    }
+
+    :host([color='warning']) {
+      --fwc-avatar-color: var(--eds-color-bg-warning-fill-emphasis-default, #9b4900);
+    }
+
+    :host([color='disabled']) {
+      --fwc-avatar-color: var(--eds-color-text-disabled, #aeaeae);
+    }
+
+    :host([size='x-small']) {
+      --fwc-avatar-size: 1.25rem;
+      --fwc-avatar-border-size: 1px;
+    }
+
+    :host([size='small']) {
+      --fwc-avatar-size: 2rem;
+      --fwc-avatar-border-size: 2px;
+    }
+
+    :host([size='medium']) {
+      --fwc-avatar-size: 3.5rem;
+      --fwc-avatar-border-size: 3px;
+    }
+
+    :host([size='large']) {
+      --fwc-avatar-size: 5rem;
+      --fwc-avatar-border-size: 4px;
+    }
+
+    :host([elevated]) .avatar {
+      box-shadow: 2px 3px 5px 0 var(--fwc-avatar-shadow-color, rgba(0, 0, 0, 0.5));
     }
 
     .avatar {
@@ -29,84 +100,45 @@ export class FusionAvatar extends LitElement {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: var(--eds-spacing-border-radius-pill);
+      width: var(--fwc-avatar-size);
+      height: var(--fwc-avatar-size);
+      font-size: calc(var(--fwc-avatar-size) * 0.5);
+      border-radius: 50%;
       overflow: hidden;
-      border: 0;
+      border: 0 solid var(--fwc-avatar-color);
       padding: 0;
       font-family: inherit;
-      font-weight: 600;
+      font-weight: 400;
+      line-height: 1;
       user-select: none;
       box-sizing: border-box;
-      background-color: var(--eds-color-bg-neutral-fill-muted-default);
-      color: var(--eds-color-text-neutral-strong);
+      background-color: var(--fwc-avatar-color);
+      color: var(--fwc-avatar-ink-color, var(--fwc-avatar-color));
       transition:
         box-shadow 120ms ease,
         transform 120ms ease;
     }
 
-    .avatar[data-size='small'] {
-      width: 28px;
-      height: 28px;
-      font-size: 0.75rem;
-    }
-
-    .avatar[data-size='medium'] {
-      width: 40px;
-      height: 40px;
-      font-size: 0.875rem;
-    }
-
-    .avatar[data-size='large'] {
-      width: 56px;
-      height: 56px;
-      font-size: 1.125rem;
-    }
-
-    .avatar[data-color='accent'] {
-      background-color: var(--eds-color-bg-accent-fill-muted-default);
-      color: var(--eds-color-text-accent-strong);
-    }
-
-    .avatar[data-color='info'] {
-      background-color: var(--eds-color-bg-info-fill-muted-default);
-      color: var(--eds-color-text-info-strong);
-    }
-
-    .avatar[data-color='success'] {
-      background-color: var(--eds-color-bg-success-fill-muted-default);
-      color: var(--eds-color-text-success-strong);
-    }
-
-    .avatar[data-color='warning'] {
-      background-color: var(--eds-color-bg-warning-fill-muted-default);
-      color: var(--eds-color-text-warning-strong);
-    }
-
-    .avatar[data-color='danger'] {
-      background-color: var(--eds-color-bg-danger-fill-muted-default);
-      color: var(--eds-color-text-danger-strong);
-    }
-
     :host([border]) .avatar {
-      box-shadow: 0 0 0 2px var(--eds-color-border-accent-strong);
+      border-width: var(--fwc-avatar-border-size);
+      background-color: var(--fwc-avatar-background);
+      border-color: var(--fwc-avatar-color);
+      color: var(--fwc-avatar-ink-color, var(--fwc-avatar-color));
     }
 
     button.avatar {
       cursor: pointer;
     }
 
-    button.avatar:hover:not(:disabled) {
-      box-shadow: 0 0 0 2px var(--eds-color-border-accent-strong);
-    }
-
     button.avatar:focus-visible {
-      outline: 2px solid var(--eds-color-border-focus);
+      outline: 2px solid var(--eds-color-border-focus, #206f77);
       outline-offset: 2px;
     }
 
+    :host([disabled]) .avatar,
     button.avatar:disabled {
       cursor: not-allowed;
-      opacity: 0.6;
+      opacity: 0.5;
     }
 
     img {
@@ -118,9 +150,10 @@ export class FusionAvatar extends LitElement {
 
     .badge-slot {
       position: absolute;
-      right: -2px;
-      bottom: -2px;
-      display: inline-flex;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
       pointer-events: none;
     }
   `;
@@ -138,13 +171,16 @@ export class FusionAvatar extends LitElement {
   size: FusionAvatarSize = 'medium';
 
   @property({ type: String, reflect: true })
-  color: FusionAvatarColor = 'accent';
+  color: FusionAvatarColor = 'primary';
 
   @property({ type: Boolean, reflect: true })
   clickable = false;
 
   @property({ type: Boolean, reflect: true })
   border = false;
+
+  @property({ type: Boolean, reflect: true })
+  elevated = false;
 
   @property({ type: Boolean, reflect: true })
   disabled = false;

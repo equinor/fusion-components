@@ -15,123 +15,183 @@ export type FusionSkeletonVariant = 'text' | 'circle' | 'rectangle' | 'square';
 export class FusionSkeleton extends LitElement {
   static override styles = css`
     :host {
-      display: inline-block;
+      display: block;
+      position: relative;
+      overflow: hidden;
       vertical-align: middle;
+      --fwc-skeleton-fill-color: var(--eds-color-bg-disabled, #eaeaea);
+      --fwc-skeleton-ink-color: var(--eds-color-text-disabled, #6f6f6f);
+      background-color: var(--fwc-skeleton-fill-color);
+      border-radius: var(--eds-spacing-border-radius-rounded, 0.25rem);
+      height: 1em;
     }
 
-    :host([fluid]) {
-      display: block;
+    :host([fluid]:not([variant='circle'])) {
       width: 100%;
+    }
+
+    :host([variant='text'][size='x-small']) {
+      height: 1em;
+      line-height: 1em;
+    }
+    :host([variant='text'][size='x-small']:not([fluid])) {
+      width: 5rem;
+    }
+    :host([variant='text'][size='small']) {
+      height: 1em;
+      line-height: 1em;
+    }
+    :host([variant='text'][size='small']:not([fluid])) {
+      width: 10rem;
+    }
+    :host([variant='text'][size='medium']) {
+      height: 1em;
+      line-height: 1em;
+    }
+    :host([variant='text'][size='medium']:not([fluid])) {
+      width: 20rem;
+    }
+    :host([variant='text'][size='large']) {
+      height: 1em;
+      line-height: 1em;
+    }
+    :host([variant='text'][size='large']:not([fluid])) {
+      width: 30rem;
+    }
+
+    :host([variant='circle']) {
+      border-radius: 50%;
+    }
+    :host([variant='circle'][size='x-small']) {
+      width: 1.25rem;
+      height: 1.25rem;
+      font-size: 0.625rem;
+      line-height: 1.25rem;
+    }
+    :host([variant='circle'][size='small']) {
+      width: 2rem;
+      height: 2rem;
+      font-size: 1rem;
+      line-height: 2rem;
+    }
+    :host([variant='circle'][size='medium']) {
+      width: 3.5rem;
+      height: 3.5rem;
+      font-size: 2rem;
+      line-height: 3.5rem;
+    }
+    :host([variant='circle'][size='large']) {
+      width: 5rem;
+      height: 5rem;
+      font-size: 3rem;
+      line-height: 5rem;
+    }
+
+    :host([variant='square'][size='x-small']) {
+      height: 1.25rem;
+      font-size: 0.625rem;
+      line-height: 1.25rem;
+    }
+    :host([variant='square'][size='x-small']:not([fluid])) {
+      width: 1.25rem;
+    }
+    :host([variant='square'][size='small']) {
+      height: 2.5rem;
+      font-size: 1.25rem;
+      line-height: 2.5rem;
+    }
+    :host([variant='square'][size='small']:not([fluid])) {
+      width: 2.5rem;
+    }
+    :host([variant='square'][size='medium']) {
+      height: 5rem;
+      font-size: 3rem;
+      line-height: 5rem;
+    }
+    :host([variant='square'][size='medium']:not([fluid])) {
+      width: 5rem;
+    }
+    :host([variant='square'][size='large']) {
+      height: 7.5rem;
+      font-size: 5rem;
+      line-height: 7.5rem;
+    }
+    :host([variant='square'][size='large']:not([fluid])) {
+      width: 7.5rem;
+    }
+
+    :host([variant='rectangle'][size='x-small']) {
+      height: 1.25rem;
+      font-size: 0.625rem;
+      line-height: 1.25rem;
+    }
+    :host([variant='rectangle'][size='x-small']:not([fluid])) {
+      width: 3rem;
+    }
+    :host([variant='rectangle'][size='small']) {
+      height: 2.5rem;
+      font-size: 1.25rem;
+      line-height: 2.5rem;
+    }
+    :host([variant='rectangle'][size='small']:not([fluid])) {
+      width: 5rem;
+    }
+    :host([variant='rectangle'][size='medium']) {
+      height: 5rem;
+      font-size: 3rem;
+      line-height: 5rem;
+    }
+    :host([variant='rectangle'][size='medium']:not([fluid])) {
+      width: 10rem;
+    }
+    :host([variant='rectangle'][size='large']) {
+      height: 7.5rem;
+      font-size: 5rem;
+      line-height: 7.5rem;
+    }
+    :host([variant='rectangle'][size='large']:not([fluid])) {
+      width: 15rem;
+    }
+
+    :host(:not([inactive]))::after {
+      background-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.05), transparent);
+      animation: 1.6s linear 0.5s infinite normal none running fusion-skeleton-shine;
+      content: '';
+      position: absolute;
+      transform: translateX(-100%);
+      inset: 0;
+      pointer-events: none;
     }
 
     .skeleton {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background-color: var(--eds-color-bg-neutral-fill-muted-default);
-      border-radius: var(--eds-spacing-border-radius-rounded);
-      overflow: hidden;
-      position: relative;
-      color: var(--eds-color-text-neutral-subtle);
-    }
-
-    .skeleton[data-variant='text'] {
-      border-radius: var(--eds-spacing-border-radius-rounded);
-    }
-
-    .skeleton[data-variant='text'][data-size='x-small'] {
-      height: 0.75rem;
-      width: 6rem;
-    }
-
-    .skeleton[data-variant='text'][data-size='small'] {
-      height: 0.875rem;
-      width: 10rem;
-    }
-
-    .skeleton[data-variant='text'][data-size='medium'] {
-      height: 1rem;
-      width: 14rem;
-    }
-
-    .skeleton[data-variant='text'][data-size='large'] {
-      height: 1.5rem;
-      width: 18rem;
-    }
-
-    .skeleton[data-variant='circle'],
-    .skeleton[data-variant='square'] {
-      aspect-ratio: 1 / 1;
-    }
-
-    .skeleton[data-variant='circle'] {
-      border-radius: var(--eds-spacing-border-radius-pill);
-    }
-
-    .skeleton[data-variant='circle'][data-size='x-small'],
-    .skeleton[data-variant='square'][data-size='x-small'] {
-      width: 24px;
-      height: 24px;
-    }
-
-    .skeleton[data-variant='circle'][data-size='small'],
-    .skeleton[data-variant='square'][data-size='small'] {
-      width: 32px;
-      height: 32px;
-    }
-
-    .skeleton[data-variant='circle'][data-size='medium'],
-    .skeleton[data-variant='square'][data-size='medium'] {
-      width: 48px;
-      height: 48px;
-    }
-
-    .skeleton[data-variant='circle'][data-size='large'],
-    .skeleton[data-variant='square'][data-size='large'] {
-      width: 64px;
-      height: 64px;
-    }
-
-    .skeleton[data-variant='rectangle'][data-size='x-small'] {
-      width: 120px;
-      height: 48px;
-    }
-
-    .skeleton[data-variant='rectangle'][data-size='small'] {
-      width: 180px;
-      height: 72px;
-    }
-
-    .skeleton[data-variant='rectangle'][data-size='medium'] {
-      width: 240px;
-      height: 112px;
-    }
-
-    .skeleton[data-variant='rectangle'][data-size='large'] {
-      width: 320px;
-      height: 160px;
-    }
-
-    :host([fluid]) .skeleton {
       width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      color: var(--fwc-skeleton-ink-color);
+      font-size: 0.875em;
+      box-sizing: border-box;
     }
 
-    .skeleton:not([data-inactive='true']) {
-      animation: fusion-skeleton-pulse 1.6s ease-in-out infinite;
+    :host([variant='text']) .skeleton {
+      justify-content: flex-start;
     }
 
-    @keyframes fusion-skeleton-pulse {
-      0%,
-      100% {
-        opacity: 1;
+    :host(:not([variant='text'])) .skeleton {
+      justify-content: center;
+    }
+
+    @keyframes fusion-skeleton-shine {
+      0% {
+        transform: translateX(-100%);
       }
-      50% {
-        opacity: 0.45;
+      100% {
+        transform: translateX(100%);
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .skeleton:not([data-inactive='true']) {
+      :host(:not([inactive]))::after {
         animation: none;
       }
     }
@@ -158,6 +218,7 @@ export class FusionSkeleton extends LitElement {
     }
     return html`
       <span
+        id="root"
         class="skeleton"
         part="skeleton"
         role="status"
@@ -167,7 +228,7 @@ export class FusionSkeleton extends LitElement {
         data-variant=${this.variant}
         data-inactive=${String(this.inactive)}
       >
-        ${this.icon ? html`<fusion-icon icon=${this.icon}></fusion-icon>` : nothing}
+        <slot>${this.icon ? html`<fusion-icon icon=${this.icon}></fusion-icon>` : nothing}</slot>
       </span>
     `;
   }

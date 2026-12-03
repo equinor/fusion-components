@@ -17,28 +17,36 @@ export class FusionPage extends LitElement {
       height: 100%;
       width: 100%;
       font-family: inherit;
-      color: var(--eds-color-text-neutral-strong);
-      background-color: var(--eds-color-bg-neutral-canvas);
     }
 
     .page {
       display: grid;
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      min-height: 100%;
+      grid-template-areas:
+        'header'
+        'main'
+        'footer';
+      grid-template-rows: auto 1fr auto;
+      grid-template-columns: 1fr;
       height: 100%;
     }
 
-    main {
-      min-width: 0;
-      padding: var(--eds-spacing-vertical-md) var(--eds-spacing-horizontal-md);
-      box-sizing: border-box;
-      overflow: auto;
+    slot[name='header'] {
+      grid-area: header;
     }
 
-    ::slotted([slot='footer']) {
-      border-top: 1px solid var(--eds-color-border-neutral-subtle);
-      background-color: var(--eds-color-bg-neutral-surface);
-      padding: var(--eds-spacing-vertical-sm) var(--eds-spacing-horizontal-md);
+    main {
+      grid-area: main;
+      min-width: 0;
+      overflow: hidden;
+      overflow-y: auto;
+    }
+
+    slot[name='main']::slotted(:first-child) {
+      min-height: 100%;
+    }
+
+    slot[name='footer'] {
+      grid-area: footer;
     }
   `;
 

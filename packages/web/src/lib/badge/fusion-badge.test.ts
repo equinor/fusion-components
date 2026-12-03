@@ -35,4 +35,30 @@ describe('FusionBadge', () => {
     expect(span?.dataset.emphasis).toBe('strong');
     expect(span?.dataset.size).toBe('sm');
   });
+
+  it('supports upstream circular badge props: color, size, position, value, icon, and disabled', async () => {
+    const el = document.createElement(FUSION_BADGE_TAG) as FusionBadge;
+    el.setAttribute('circular', '');
+    el.setAttribute('color', 'success');
+    el.setAttribute('size', 'large');
+    el.setAttribute('position', 'bottom-left');
+    el.setAttribute('value', 'F');
+    document.body.append(el);
+    await el.updateComplete;
+
+    const container = el.shadowRoot?.querySelector('#container');
+    expect(el.getAttribute('data-mode')).toBe('circular');
+    expect(container?.getAttribute('data-mode')).toBe('circular');
+    expect(el.shadowRoot?.querySelector('slot[name="value"]')?.textContent).toBe('F');
+
+    el.removeAttribute('value');
+    el.value = undefined;
+    el.setAttribute('icon', 'car');
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('fusion-icon')?.getAttribute('name')).toBe('car');
+
+    el.disabled = true;
+    await el.updateComplete;
+    expect(el.color).toBe('disabled');
+  });
 });

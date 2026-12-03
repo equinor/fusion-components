@@ -51,42 +51,42 @@ export class FusionLinkButton extends LitElement {
       --_btn-bg: transparent;
       --_btn-bg-hover: var(--eds-color-bg-accent-fill-muted-hover, #deedee);
       --_btn-bg-active: var(--eds-color-bg-accent-fill-muted-active, #c3e0e2);
-      --_btn-color: var(--eds-color-text-accent-strong, #007079);
-      --_btn-border: var(--eds-color-border-accent-strong, #007079);
+      --_btn-color: var(--eds-color-bg-accent-fill-emphasis-default, #206f77);
+      --_btn-border: var(--eds-color-border-accent-strong, #21767e);
     }
 
     :host([variant='outlined'][color='secondary']) {
       --_btn-bg-hover: var(--eds-color-bg-neutral-fill-muted-hover, #e6eaed);
       --_btn-bg-active: var(--eds-color-bg-neutral-fill-muted-active, #d5dce0);
-      --_btn-color: var(--eds-color-text-neutral-strong, #243746);
-      --_btn-border: var(--eds-color-border-neutral-strong, #243746);
+      --_btn-color: var(--eds-color-bg-neutral-fill-emphasis-default, #636363);
+      --_btn-border: var(--eds-color-border-neutral-strong, #696969);
     }
 
     :host([variant='outlined'][color='danger']) {
       --_btn-bg-hover: var(--eds-color-bg-danger-fill-muted-hover, #ffebee);
       --_btn-bg-active: var(--eds-color-bg-danger-fill-muted-active, #ffcdd2);
-      --_btn-color: var(--eds-color-text-danger-strong, #eb0000);
-      --_btn-border: var(--eds-color-border-danger-strong, #eb0000);
+      --_btn-color: var(--eds-color-bg-danger-fill-emphasis-default, #bc002a);
+      --_btn-border: var(--eds-color-border-danger-strong, #c6002d);
     }
 
     :host([variant='ghost']) {
       --_btn-bg: transparent;
       --_btn-bg-hover: var(--eds-color-bg-accent-fill-muted-hover, #deedee);
       --_btn-bg-active: var(--eds-color-bg-accent-fill-muted-active, #c3e0e2);
-      --_btn-color: var(--eds-color-text-accent-strong, #007079);
+      --_btn-color: var(--eds-color-bg-accent-fill-emphasis-default, #206f77);
       --_btn-border: transparent;
     }
 
     :host([variant='ghost'][color='secondary']) {
       --_btn-bg-hover: var(--eds-color-bg-neutral-fill-muted-hover, #e6eaed);
       --_btn-bg-active: var(--eds-color-bg-neutral-fill-muted-active, #d5dce0);
-      --_btn-color: var(--eds-color-text-neutral-strong, #243746);
+      --_btn-color: var(--eds-color-bg-neutral-fill-emphasis-default, #636363);
     }
 
     :host([variant='ghost'][color='danger']) {
       --_btn-bg-hover: var(--eds-color-bg-danger-fill-muted-hover, #ffebee);
       --_btn-bg-active: var(--eds-color-bg-danger-fill-muted-active, #ffcdd2);
-      --_btn-color: var(--eds-color-text-danger-strong, #eb0000);
+      --_btn-color: var(--eds-color-bg-danger-fill-emphasis-default, #bc002a);
     }
 
     :host([dense]) {

@@ -15,43 +15,35 @@ export class FusionLayout extends LitElement {
     :host {
       display: block;
       width: 100%;
+      height: 100%;
       font-family: inherit;
-      color: var(--eds-color-text-neutral-strong);
-      background-color: var(--eds-color-bg-neutral-canvas);
     }
 
     .layout {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      min-height: 100%;
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
+      height: 100%;
     }
 
     .layout.with-sidebar {
-      grid-template-columns: minmax(220px, var(--fusion-layout-sidebar-width, 280px)) minmax(0, 1fr);
+      grid-template-columns: min-content 1fr;
     }
 
     .sidebar {
-      border-inline-end: 1px solid var(--eds-color-border-neutral-subtle);
-      background-color: var(--eds-color-bg-neutral-surface);
-      padding: var(--eds-spacing-vertical-md) var(--eds-spacing-horizontal-md);
+      height: 100%;
       box-sizing: border-box;
     }
 
     .content {
-      padding: var(--eds-spacing-vertical-md) var(--eds-spacing-horizontal-md);
-      box-sizing: border-box;
+      height: 100%;
       min-width: 0;
+      box-sizing: border-box;
     }
 
-    @media (max-width: 768px) {
-      .layout.with-sidebar {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
-      .sidebar {
-        border-inline-end: 0;
-        border-bottom: 1px solid var(--eds-color-border-neutral-subtle);
-      }
+    slot[name='content']::slotted(*),
+    slot[name='sidebar']::slotted(*) {
+      height: 100%;
     }
   `;
 

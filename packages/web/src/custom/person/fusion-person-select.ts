@@ -386,6 +386,43 @@ export class FusionPersonSelect extends LitElement implements PersonSearchContro
   @state()
   search = '';
 
+  static override get observedAttributes(): string[] {
+    return [
+      ...super.observedAttributes,
+      'selectedperson',
+      'leadingicon',
+      'initialtext',
+      'dropdownheight',
+    ];
+  }
+
+  override attributeChangedCallback(
+    name: string,
+    oldVal: string | null,
+    newVal: string | null,
+  ): void {
+    if (name === 'selectedperson') {
+      if (newVal?.length) {
+        try {
+          this.selectedPerson = JSON.parse(newVal);
+        } catch {
+          this.selectedPerson = newVal.includes('@')
+            ? ({ upn: newVal.toLowerCase() } as unknown as PersonInfo)
+            : ({ azureId: newVal.toLowerCase() } as unknown as PersonInfo);
+        }
+      } else {
+        this.selectedPerson = null;
+      }
+    } else if (name === 'leadingicon' && newVal !== null) {
+      this.leadingIcon = newVal;
+    } else if (name === 'initialtext' && newVal !== null) {
+      this.initialText = newVal;
+    } else if (name === 'dropdownheight' && newVal !== null) {
+      this.dropdownHeight = newVal;
+    }
+    super.attributeChangedCallback(name, oldVal, newVal);
+  }
+
   @property({
     attribute: 'selected-person',
     converter(value) {

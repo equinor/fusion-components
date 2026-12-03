@@ -1,4 +1,5 @@
 import {
+  accessible,
   add,
   alarm,
   apps,
@@ -9,6 +10,8 @@ import {
   blocked,
   calendar,
   call,
+  camera,
+  car,
   check,
   check_circle_outlined,
   chevron_down,
@@ -18,6 +21,7 @@ import {
   close,
   code,
   comment_chat,
+  comment_more,
   copy,
   delete_to_trash,
   download,
@@ -90,6 +94,7 @@ export interface FusionIconData {
 const iconRegistry = new Map<string, FusionIconData>();
 
 const CORE_EDS_ICONS: Record<string, IconData> = {
+  accessible,
   add,
   alarm,
   apps,
@@ -100,6 +105,8 @@ const CORE_EDS_ICONS: Record<string, IconData> = {
   blocked,
   calendar,
   call,
+  camera,
+  car,
   check,
   check_circle_outlined,
   chevron_down,
@@ -109,6 +116,7 @@ const CORE_EDS_ICONS: Record<string, IconData> = {
   close,
   code,
   comment_chat,
+  comment_more,
   copy,
   delete_to_trash,
   download,

@@ -49,23 +49,23 @@ export class FusionDotsProgress extends LitElement {
     }
 
     .dots[data-color='primary'] {
-      color: var(--eds-color-text-accent-strong);
+      color: var(--eds-color-bg-accent-fill-emphasis-default, #206f77);
     }
 
     .dots[data-color='neutral'] {
-      color: var(--eds-color-text-neutral-strong);
+      color: var(--eds-color-bg-neutral-fill-emphasis-default, #636363);
     }
 
     .dots[data-color='success'] {
-      color: var(--eds-color-text-success-strong);
+      color: var(--eds-color-bg-success-fill-emphasis-default, #207720);
     }
 
     .dots[data-color='warning'] {
-      color: var(--eds-color-text-warning-strong);
+      color: var(--eds-color-bg-warning-fill-emphasis-default, #9b4900);
     }
 
     .dots[data-color='danger'] {
-      color: var(--eds-color-text-danger-strong);
+      color: var(--eds-color-bg-danger-fill-emphasis-default, #bc002a);
     }
 
     .dot {

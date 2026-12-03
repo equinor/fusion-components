@@ -46,63 +46,69 @@ export class FusionIconButton extends LitElement {
       border: 0;
       padding: 0;
       background-color: transparent;
-      color: var(--eds-color-text-accent-strong);
+      color: var(--eds-color-bg-accent-fill-emphasis-default, #206f77);
       text-decoration: none;
       cursor: pointer;
-      border-radius: var(--eds-spacing-border-radius-rounded);
+      border-radius: var(--eds-spacing-border-radius-rounded, 4px);
       transition:
         background-color 120ms ease,
         color 120ms ease;
     }
 
     :host([rounded]) .control {
-      border-radius: var(--eds-spacing-border-radius-pill);
+      border-radius: var(--eds-spacing-border-radius-pill, 9999px);
     }
 
     .control[data-size='x-small'] {
-      width: 24px;
-      height: 24px;
-      --fusion-icon-size: 16px;
+      width: 29px;
+      height: 29px;
+      --fusion-icon-size: 14px;
     }
 
     .control[data-size='small'] {
-      width: 32px;
-      height: 32px;
-      --fusion-icon-size: 18px;
+      width: 38px;
+      height: 38px;
+      --fusion-icon-size: 19px;
     }
 
     .control[data-size='medium'] {
-      width: 40px;
-      height: 40px;
+      width: 48px;
+      height: 48px;
       --fusion-icon-size: 24px;
     }
 
     .control[data-size='large'] {
-      width: 48px;
-      height: 48px;
-      --fusion-icon-size: 28px;
+      width: 58px;
+      height: 58px;
+      --fusion-icon-size: 29px;
+    }
+
+    .control[data-size='x-large'] {
+      width: 67px;
+      height: 67px;
+      --fusion-icon-size: 34px;
     }
 
     .control[data-color='primary'] {
-      color: var(--eds-color-text-accent-strong);
+      color: var(--eds-color-bg-accent-fill-emphasis-default, #206f77);
     }
 
     .control[data-color='primary']:hover:not(:disabled) {
-      background-color: var(--eds-color-bg-accent-fill-muted-hover);
+      background-color: var(--eds-color-bg-accent-fill-muted-hover, #deedee);
     }
 
     .control[data-color='secondary'],
     .control[data-color='neutral'] {
-      color: var(--eds-color-text-neutral-strong);
+      color: var(--eds-color-bg-neutral-fill-emphasis-default, #636363);
     }
 
     .control[data-color='secondary']:hover:not(:disabled),
     .control[data-color='neutral']:hover:not(:disabled) {
-      background-color: var(--eds-color-bg-neutral-fill-muted-hover);
+      background-color: var(--eds-color-bg-neutral-fill-muted-hover, #dcdcdc);
     }
 
     .control[data-color='success'] {
-      color: var(--eds-color-text-success-strong, #4bb748);
+      color: var(--eds-color-bg-success-fill-emphasis-default, #207720);
     }
 
     .control[data-color='success']:hover:not(:disabled) {
@@ -110,7 +116,7 @@ export class FusionIconButton extends LitElement {
     }
 
     .control[data-color='warning'] {
-      color: var(--eds-color-text-warning-strong, #ad6200);
+      color: var(--eds-color-bg-warning-fill-emphasis-default, #9b4900);
     }
 
     .control[data-color='warning']:hover:not(:disabled) {
@@ -118,11 +124,15 @@ export class FusionIconButton extends LitElement {
     }
 
     .control[data-color='danger'] {
-      color: var(--eds-color-text-danger-strong);
+      color: var(--eds-color-bg-danger-fill-emphasis-default, #bc002a);
     }
 
     .control[data-color='danger']:hover:not(:disabled) {
-      background-color: var(--eds-color-bg-danger-fill-muted-hover);
+      background-color: var(--eds-color-bg-danger-fill-muted-hover, #ffc1c1);
+    }
+
+    .control[data-color='disabled'] {
+      color: var(--eds-color-text-disabled, #aeaeae);
     }
 
     .control:focus-visible {

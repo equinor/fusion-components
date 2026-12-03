@@ -281,4 +281,33 @@ describe('Wave 2 components', () => {
 
     provider.remove();
   });
+
+  it('resolves selectedPerson UPN and Azure ID attributes on fusion-person-select', async () => {
+    const provider = document.createElement('fusion-person-provider') as FusionPersonProvider;
+    provider.resolver = mockPersonResolver;
+    provider.innerHTML = `
+      <fusion-person-select id="ps-upn" selectedPerson="${ADA.upn}"></fusion-person-select>
+      <fusion-person-select id="ps-id" selectedPerson="${GRACE.azureId}"></fusion-person-select>
+    `;
+    document.body.append(provider);
+
+    const psUpn = provider.querySelector('#ps-upn') as HTMLElement & {
+      controllers: { element: { selectedIds: Set<string> } };
+      updateComplete: Promise<boolean>;
+    };
+    const psId = provider.querySelector('#ps-id') as HTMLElement & {
+      controllers: { element: { selectedIds: Set<string> } };
+      updateComplete: Promise<boolean>;
+    };
+
+    await new Promise((r) => setTimeout(r, 80));
+    await Promise.all([psUpn.updateComplete, psId.updateComplete]);
+    await new Promise((r) => setTimeout(r, 40));
+    await Promise.all([psUpn.updateComplete, psId.updateComplete]);
+
+    expect(psUpn.controllers.element.selectedIds.has(ADA.azureId)).toBe(true);
+    expect(psId.controllers.element.selectedIds.has(GRACE.azureId)).toBe(true);
+
+    provider.remove();
+  });
 });
