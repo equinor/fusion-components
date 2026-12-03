@@ -35,7 +35,7 @@ export function QuickInstallBar() {
               aria-selected={mode === m}
               onClick={() => setMode(m)}
             >
-              {m === 'web' ? 'Web (pnpm)' : m === 'react' ? 'React (pnpm)' : 'Zero-Compile HTML'}
+              {m === 'web' ? 'Web' : m === 'react' ? 'React' : 'HTML'}
             </button>
           ))}
         </div>

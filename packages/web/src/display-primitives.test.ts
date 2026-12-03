@@ -36,6 +36,23 @@ describe('Wave 1 display primitives', () => {
     await el.updateComplete;
 
     expect(el.shadowRoot?.querySelector('svg path')?.getAttribute('d')).toContain('M12 2L15 9');
+
+    // Host dimension custom property reflects named, alias, and numeric sizes.
+    el.size = 'xs';
+    await el.updateComplete;
+    expect(el.style.getPropertyValue('--_icon-size')).toBe('16px');
+
+    el.size = 'x-large';
+    await el.updateComplete;
+    expect(el.style.getPropertyValue('--_icon-size')).toBe('48px');
+
+    el.size = 48;
+    await el.updateComplete;
+    expect(el.style.getPropertyValue('--_icon-size')).toBe('48px');
+
+    el.size = undefined;
+    await el.updateComplete;
+    expect(el.style.getPropertyValue('--_icon-size')).toBe('');
   });
 
   it('renders fwc-avatar initials, image fallback, and clickable event', async () => {

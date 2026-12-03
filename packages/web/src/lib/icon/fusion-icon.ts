@@ -85,7 +85,18 @@ import { property } from 'lit/decorators.js';
 export const FUSION_ICON_TAG = 'fwc-icon';
 
 export type FusionIconName = string;
-export type FusionIconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number;
+export type FusionIconSize =
+  | 'xs'
+  | 'sm'
+  | 'md'
+  | 'lg'
+  | 'xl'
+  | 'x-small'
+  | 'small'
+  | 'medium'
+  | 'large'
+  | 'x-large'
+  | number;
 
 export interface FusionIconData {
   name?: string;
@@ -210,6 +221,11 @@ const SIZE_MAP: Record<Exclude<FusionIconSize, number>, string> = {
   md: '24px',
   lg: '32px',
   xl: '48px',
+  'x-small': '16px',
+  small: '18px',
+  medium: '24px',
+  large: '32px',
+  'x-large': '48px',
 };
 
 /**
@@ -229,8 +245,8 @@ export class FusionIcon extends LitElement {
       justify-content: center;
       vertical-align: middle;
       line-height: 0;
-      width: var(--fusion-icon-size, var(--fwc-icon-size, 1.5em));
-      height: var(--fusion-icon-size, var(--fwc-icon-size, 1.5em));
+      width: var(--fusion-icon-size, var(--fwc-icon-size, var(--_icon-size, 1.5em)));
+      height: var(--fusion-icon-size, var(--fwc-icon-size, var(--_icon-size, 1.5em)));
       color: currentColor;
       flex-shrink: 0;
     }
@@ -301,9 +317,19 @@ export class FusionIcon extends LitElement {
     return SIZE_MAP[this.size as Exclude<FusionIconSize, number>] ?? SIZE_MAP.md;
   }
 
+  protected override updated(changed: Map<PropertyKey, unknown>): void {
+    if (changed.has('size')) {
+      const dim = this.resolveDimension();
+      if (dim) {
+        this.style.setProperty('--_icon-size', dim);
+      } else {
+        this.style.removeProperty('--_icon-size');
+      }
+    }
+  }
+
   override render() {
     const resolved = this.resolveIconData();
-    const dim = this.resolveDimension();
     const isDecorative = !this.label;
 
     if (!resolved) {
@@ -318,7 +344,6 @@ export class FusionIcon extends LitElement {
       <svg
         part="svg"
         viewBox="0 0 ${resolved.width} ${resolved.height}"
-        style=${dim ? `width: var(--fusion-icon-size, ${dim}); height: var(--fusion-icon-size, ${dim});` : nothing}
         role=${this.label ? 'img' : nothing}
         aria-label=${this.label ?? nothing}
         aria-hidden=${isDecorative ? 'true' : nothing}

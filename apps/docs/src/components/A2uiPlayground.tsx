@@ -491,7 +491,11 @@ export function A2uiPlayground() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
               <span
                 className="doc-pill"
-                style={parsed.ok ? { color: '#207720' } : { color: '#a50827' }}
+                style={
+                  parsed.ok
+                    ? { color: 'var(--eds-color-text-success-subtle, #20691f)' }
+                    : { color: 'var(--eds-color-text-danger-subtle, #a50827)' }
+                }
               >
                 {parsed.ok ? `Valid v1.0 · ${parsed.componentCount} nodes` : 'Syntax Error'}
               </span>

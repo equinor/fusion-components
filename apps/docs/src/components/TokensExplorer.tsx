@@ -371,8 +371,8 @@ export function TokensExplorer() {
                 type="button"
                 onClick={() => handleCopy(r.name)}
                 style={{
-                  flex: '1 1 110px',
-                  padding: '14px 12px',
+                  flex: '1 1 140px',
+                  padding: '12px',
                   borderRadius: `var(${r.name})`,
                   border: '1.5px solid var(--doc-border-accent)',
                   backgroundColor: 'var(--doc-brand-moss-subtle-bg)',
@@ -381,9 +381,24 @@ export function TokensExplorer() {
                   fontFamily: 'inherit',
                   fontSize: '0.78rem',
                   fontWeight: 600,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '4px',
                 }}
               >
-                {r.label}
+                <span>{r.label}</span>
+                <span
+                  style={{
+                    fontFamily: '"JetBrains Mono", ui-monospace, monospace',
+                    fontSize: '0.66rem',
+                    fontWeight: 400,
+                    color: 'var(--doc-text-secondary)',
+                    wordBreak: 'break-all',
+                  }}
+                >
+                  {r.name}
+                </span>
               </button>
             ))}
           </div>

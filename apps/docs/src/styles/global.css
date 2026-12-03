@@ -14,7 +14,7 @@
   --doc-bg-page: #f3f5f7;
   --doc-bg-surface: #ffffff;
   --doc-bg-elevated: #ffffff;
-  --doc-bg-stage: #fafbfc;
+  --doc-bg-stage: #ffffff;
   --doc-bg-stage-subtle: #eff2f5;
   --doc-bg-subtle: #eef1f4;
   --doc-bg-code: #141b22;
@@ -562,10 +562,11 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.72rem;
+  font-size: clamp(0.625rem, 2.7vw, 0.72rem);
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
   color: var(--doc-text-accent);
 }
 
@@ -811,11 +812,10 @@ a.doc-card:hover {
 
 .doc-pkg-spec {
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.72rem;
+  font-size: 0.6875rem;
+  letter-spacing: -0.025em;
   color: var(--doc-text-accent);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .doc-card__foot {

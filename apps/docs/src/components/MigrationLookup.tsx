@@ -250,16 +250,35 @@ export function MigrationLookup() {
             {filtered.map((row) => (
               <tr key={row.legacyPkg}>
                 <td>
-                  <code className="doc-code-default">{row.legacyPkg}</code>
+                  <span
+                    style={{
+                      fontFamily: '"JetBrains Mono", ui-monospace, monospace',
+                      fontSize: '0.78rem',
+                      color: 'var(--doc-text-muted)',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {row.legacyPkg}
+                  </span>
                 </td>
                 <td style={{ color: 'var(--doc-text-muted)', textAlign: 'center' }}>→</td>
                 <td>
-                  <code className="doc-code-type">{row.newSubpath}</code>
+                  <span
+                    style={{
+                      fontFamily: '"JetBrains Mono", ui-monospace, monospace',
+                      fontSize: '0.78rem',
+                      fontWeight: 500,
+                      color: 'var(--doc-text-accent)',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {row.newSubpath}
+                  </span>
                   <div
                     style={{
                       fontSize: '0.75rem',
                       color: 'var(--doc-text-muted)',
-                      marginTop: '4px',
+                      marginTop: '3px',
                     }}
                   >
                     {row.notes}

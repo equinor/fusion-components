@@ -243,11 +243,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
     setTokenChipSize('');
   };
 
-  const resetCurrent = () => {
-    setActivePreset('');
-    setStageBg('grid');
-    setLocalTheme('inherit');
-    resetTokens();
+  const resetSlugDefaults = () => {
     setBtnLabel('Deploy release');
     setBtnVariant('contained');
     setBtnColor('primary');
@@ -281,18 +277,33 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
     setAvColor('primary');
     setAvSize('medium');
     setAvBorder(false);
+    setAvBadge(true);
     setProgColor('primary');
     setProgSize('medium');
     setSkelInactive(false);
+    setDivOrientation('horizontal');
+    setDivSpacing('medium');
+    setListMulti(false);
+    setListActivatable(true);
     setPopoverOpen(false);
+    setPopoverPlacement('bottom-start');
     setMenuOpen(false);
     setLayoutSidebar(true);
+    setRangeVariant('datetime');
+  };
+
+  const resetCurrent = () => {
+    setActivePreset('');
+    setStageBg('grid');
+    setLocalTheme('inherit');
+    resetTokens();
+    resetSlugDefaults();
     if (typeof window !== 'undefined' && window.location.search) {
       window.history.replaceState(null, '', window.location.pathname);
     }
   };
 
-  // Hydrate whitelisted query params on mount
+  // Hydrate whitelisted query params on mount across all workbench slugs
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -313,6 +324,30 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
       if (s === 'sm' || s === 'md' || s === 'lg') setBtnSize(s);
       if (params.get('dense') === '1') setBtnDense(true);
       if (params.get('disabled') === '1') setBtnDisabled(true);
+    } else if (slug === 'icon-button') {
+      const c = params.get('color');
+      if (
+        c === 'primary' ||
+        c === 'secondary' ||
+        c === 'success' ||
+        c === 'danger' ||
+        c === 'warning' ||
+        c === 'disabled'
+      ) {
+        setIbColor(c);
+      }
+      const s = params.get('size');
+      if (s === 'x-small' || s === 'small' || s === 'medium' || s === 'large' || s === 'x-large') {
+        setIbSize(s);
+      }
+      if (params.get('rounded') === '1') setIbRounded(true);
+      if (params.get('disabled') === '1') setIbDisabled(true);
+      if (params.get('toggle') === '0') setIbToggleOn(false);
+    } else if (slug === 'selection-controls') {
+      if (params.get('checked') === '0') setCbChecked(false);
+      if (params.get('indeterminate') === '1') setCbIndeterminate(true);
+      if (params.get('switch') === '0') setSwSelected(false);
+      if (params.get('disabled') === '1') setSelDisabled(true);
     } else if (slug === 'text-inputs') {
       if (params.get('outlined') === '1') setTiOutlined(true);
       if (params.get('error') === '1') setTiError(true);
@@ -333,6 +368,59 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
       }
       const emp = params.get('emphasis');
       if (emp === 'subtle' || emp === 'strong') setBadgeEmphasis(emp);
+      const cv = params.get('chipVariant');
+      if (cv === 'filled' || cv === 'outlined') setChipVariant(cv);
+    } else if (slug === 'avatar') {
+      const c = params.get('color');
+      if (
+        c === 'primary' ||
+        c === 'secondary' ||
+        c === 'success' ||
+        c === 'danger' ||
+        c === 'warning' ||
+        c === 'disabled'
+      ) {
+        setAvColor(c);
+      }
+      const s = params.get('size');
+      if (s === 'x-small' || s === 'small' || s === 'medium' || s === 'large') setAvSize(s);
+      if (params.get('border') === '1') setAvBorder(true);
+      if (params.get('badge') === '0') setAvBadge(false);
+    } else if (slug === 'progress') {
+      const c = params.get('color');
+      if (
+        c === 'primary' ||
+        c === 'neutral' ||
+        c === 'success' ||
+        c === 'warning' ||
+        c === 'danger'
+      ) {
+        setProgColor(c);
+      }
+      const s = params.get('size');
+      if (s === 'x-small' || s === 'small' || s === 'medium' || s === 'large' || s === 'x-large') {
+        setProgSize(s);
+      }
+      if (params.get('inactive') === '1') setSkelInactive(true);
+    } else if (slug === 'overlays') {
+      const pl = params.get('placement');
+      if (
+        pl === 'top' ||
+        pl === 'bottom' ||
+        pl === 'left' ||
+        pl === 'right' ||
+        pl === 'bottom-start' ||
+        pl === 'bottom-end' ||
+        pl === 'top-start' ||
+        pl === 'top-end'
+      ) {
+        setPopoverPlacement(pl);
+      }
+      if (params.get('popover') === '1') setPopoverOpen(true);
+      if (params.get('menu') === '1') setMenuOpen(true);
+    } else if (slug === 'dates') {
+      const rv = params.get('range');
+      if (rv === 'datetime' || rv === 'distance' || rv === 'relative') setRangeVariant(rv);
     }
     setHydrated(true);
   }, [slug]);
@@ -351,6 +439,17 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
       if (btnSize !== 'md') params.set('size', btnSize);
       if (btnDense) params.set('dense', '1');
       if (btnDisabled) params.set('disabled', '1');
+    } else if (slug === 'icon-button') {
+      if (ibColor !== 'primary') params.set('color', ibColor);
+      if (ibSize !== 'medium') params.set('size', ibSize);
+      if (ibRounded) params.set('rounded', '1');
+      if (ibDisabled) params.set('disabled', '1');
+      if (!ibToggleOn) params.set('toggle', '0');
+    } else if (slug === 'selection-controls') {
+      if (!cbChecked) params.set('checked', '0');
+      if (cbIndeterminate) params.set('indeterminate', '1');
+      if (!swSelected) params.set('switch', '0');
+      if (selDisabled) params.set('disabled', '1');
     } else if (slug === 'text-inputs') {
       if (tiOutlined) params.set('outlined', '1');
       if (tiError) params.set('error', '1');
@@ -360,6 +459,22 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
     } else if (slug === 'badge-chip') {
       if (badgeTone !== 'success') params.set('tone', badgeTone);
       if (badgeEmphasis !== 'subtle') params.set('emphasis', badgeEmphasis);
+      if (chipVariant !== 'filled') params.set('chipVariant', chipVariant);
+    } else if (slug === 'avatar') {
+      if (avColor !== 'primary') params.set('color', avColor);
+      if (avSize !== 'medium') params.set('size', avSize);
+      if (avBorder) params.set('border', '1');
+      if (!avBadge) params.set('badge', '0');
+    } else if (slug === 'progress') {
+      if (progColor !== 'primary') params.set('color', progColor);
+      if (progSize !== 'medium') params.set('size', progSize);
+      if (skelInactive) params.set('inactive', '1');
+    } else if (slug === 'overlays') {
+      if (popoverPlacement !== 'bottom-start') params.set('placement', popoverPlacement);
+      if (popoverOpen) params.set('popover', '1');
+      if (menuOpen) params.set('menu', '1');
+    } else if (slug === 'dates') {
+      if (rangeVariant !== 'datetime') params.set('range', rangeVariant);
     }
     const nextSearch = params.toString();
     const nextUrl = nextSearch
@@ -378,12 +493,33 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
     btnSize,
     btnDense,
     btnDisabled,
+    ibColor,
+    ibSize,
+    ibRounded,
+    ibDisabled,
+    ibToggleOn,
+    cbChecked,
+    cbIndeterminate,
+    swSelected,
+    selDisabled,
     tiOutlined,
     tiError,
     selectOutlined,
     selectDisabled,
     badgeTone,
     badgeEmphasis,
+    chipVariant,
+    avColor,
+    avSize,
+    avBorder,
+    avBadge,
+    progColor,
+    progSize,
+    skelInactive,
+    popoverPlacement,
+    popoverOpen,
+    menuOpen,
+    rangeVariant,
   ]);
 
   const presets: { id: string; label: string; apply: () => void }[] = (() => {
@@ -709,7 +845,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
   }
 
   // ── Code tabs generator per module ───────────────────────────────────
-  const codeTabs: CodeTab[] = (() => {
+  const rawCodeTabs: CodeTab[] = (() => {
     switch (slug) {
       case 'button': {
         const attrs = [
@@ -787,7 +923,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             id: 'bundle',
             label: 'Zero-Compile HTML',
             language: 'html',
-            code: `<script type="module" src="/bundle/icon-button.js"></script>\n<fwc-icon-button icon="notifications" color="${ibColor}" size="${ibSize}"></fwc-icon-button>`,
+            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/icon-button.js"></script>\n<fwc-icon-button icon="notifications" color="${ibColor}" size="${ibSize}"></fwc-icon-button>`,
           },
         ];
 
@@ -804,6 +940,12 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             label: 'React (@lit/react)',
             language: 'tsx',
             code: `import { Checkbox, Switch, Radio } from '@equinor/fusion-components-react';\n\n<Checkbox checked={${cbChecked}} indeterminate={${cbIndeterminate}} disabled={${selDisabled}} />\n<Switch selected={${swSelected}} disabled={${selDisabled}} />\n<Radio name="basin" value="north" checked={${radioVal === 'north'}} />`,
+          },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/checkbox.js"></script>\n<script type="module" src="/bundle/switch.js"></script>\n<fwc-checkbox${cbChecked ? ' checked' : ''}></fwc-checkbox>\n<fwc-switch${swSelected ? ' selected' : ''}></fwc-switch>`,
           },
           {
             id: 'a2ui',
@@ -835,6 +977,12 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             label: 'React (@lit/react)',
             language: 'tsx',
             code: `import { TextInput, TextArea } from '@equinor/fusion-components-react';\n\n<TextInput\n  label="${tiLabel}"\n  value="${tiValue}"${tiOutlined ? '\n  outlined' : ''}${tiError ? '\n  errorMessage="Required field"' : ''}${tiCounter ? '\n  charCounter\n  maxLength={40}' : ''}\n/>`,
+          },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/textinput.js"></script>\n<fwc-textinput label="${tiLabel}" value="${tiValue}"${tiOutlined ? ' outlined' : ''}></fwc-textinput>`,
           },
           {
             id: 'a2ui',
@@ -979,6 +1127,25 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
         ];
     }
   })();
+
+  // Emit active CSS token overrides directly into HTML / Lit and React code snippets.
+  const codeTabs: CodeTab[] = hasTokenOverrides
+    ? rawCodeTabs.map((tab) => {
+        const entries = Object.entries(tokenStyleVars);
+        if (tab.id === 'html' || tab.id === 'bundle') {
+          const cssBlock = `<style>\n  .demo-host {\n${entries
+            .map(([k, v]) => `    ${k}: ${v};`)
+            .join('\n')}\n  }\n</style>\n\n`;
+          return { ...tab, code: `${cssBlock}${tab.code}` };
+        }
+        if (tab.id === 'react') {
+          const objEntries = entries.map(([k, v]) => `  '${k}': '${v}',`).join('\n');
+          const styleBlock = `const tokenOverrides = {\n${objEntries}\n} as React.CSSProperties;\n\n`;
+          return { ...tab, code: `${styleBlock}${tab.code}` };
+        }
+        return tab;
+      })
+    : rawCodeTabs;
 
   // ── Render live stage content ────────────────────────────────────────
   const renderStage = () => {
@@ -1199,6 +1366,9 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
               size={chipSize}
               value="North Sea"
               removable={chipRemovable}
+              style={
+                tokenChipSize ? ({ '--fwc-chip-size': tokenChipSize } as CSSProperties) : undefined
+              }
               onFusionRemove={(e) => pushEvent('chip:fusion-remove', e.detail)}
             />
             <div style={{ position: 'relative', display: 'inline-flex' }}>
@@ -1212,7 +1382,17 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
       case 'avatar':
         return (
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '24px' }}>
-            <Avatar value={avValue} color={avColor} size={avSize} border={avBorder}>
+            <Avatar
+              value={avValue}
+              color={avColor}
+              size={avSize}
+              border={avBorder}
+              style={
+                tokenAvatarSize
+                  ? ({ '--fwc-avatar-size': tokenAvatarSize } as CSSProperties)
+                  : undefined
+              }
+            >
               {avBadge && (
                 <Badge slot="badge" circular color="success" icon="person" size="small" />
               )}
@@ -1926,6 +2106,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
                     className="doc-preset-chip"
                     aria-pressed={activePreset === p.id}
                     onClick={() => {
+                      resetSlugDefaults();
                       setActivePreset(p.id);
                       p.apply();
                     }}
@@ -1944,7 +2125,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
                   ...(localTheme === 'dark'
                     ? { backgroundColor: '#12181d', color: '#f2f7fa' }
                     : localTheme === 'light'
-                      ? { backgroundColor: '#fafbfc', color: '#1d1d1d' }
+                      ? { backgroundColor: '#ffffff', color: '#1d1d1d' }
                       : {}),
                   ...tokenStyleVars,
                 } as CSSProperties

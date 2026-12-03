@@ -736,18 +736,33 @@ export function ComponentDirectory() {
               <div
                 style={{
                   display: 'flex',
-                  flexWrap: 'wrap',
+                  flexWrap: 'nowrap',
+                  alignItems: 'center',
                   gap: '4px',
                   marginTop: 'auto',
                   paddingTop: '6px',
+                  overflow: 'hidden',
                 }}
               >
                 {item.tags.slice(0, 2).map((tag) => (
-                  <code key={tag} style={{ fontSize: '0.72rem' }}>
+                  <code
+                    key={tag}
+                    style={{
+                      fontSize: '0.7rem',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      minWidth: 0,
+                    }}
+                  >
                     &lt;{tag}&gt;
                   </code>
                 ))}
-                {item.tags.length > 2 && <span className="doc-pill">+{item.tags.length - 2}</span>}
+                {item.tags.length > 2 && (
+                  <span className="doc-pill" style={{ flexShrink: 0 }}>
+                    +{item.tags.length - 2}
+                  </span>
+                )}
               </div>
             )}
           </a>

@@ -78,7 +78,29 @@ const usageTabs = [
       automatically across all components.
     </div>
 
-    <h2>4. Heavy Package Boundaries</h2>
+    <h2>4. Custom Element Naming Schema</h2>
+    <p>
+      Custom element tag prefixes communicate runtime dependencies and trust boundaries directly in
+      markup:
+    </p>
+    <ul>
+      <li>
+        <strong><code>fwc-*</code></strong> — Pure UI primitives and domain presentation components
+        (Lit 3 + EDS v2, zero Fusion Framework runtime deps; 1:1 portal continuity with legacy{' '}
+        <code>fusion-web-components</code>).
+      </li>
+      <li>
+        <strong><code>fwc-a2ui-*</code></strong> — A2UI v1.0 surface renderer (
+        <code>&lt;fwc-a2ui-surface&gt;</code>) driven by structured agent payloads.
+      </li>
+      <li>
+        <strong><code>fwc-framework-*</code></strong> — Opt-in Fusion Framework host, module/app
+        loaders, and connected providers (<code>@equinor/fusion-components-framework</code>). Never
+        exposed in A2UI catalogs.
+      </li>
+    </ul>
+
+    <h2>5. Heavy Package Boundaries</h2>
     <p>
       To keep core bundles fast and lean, third-party rich editors and agent runtimes live in
       dedicated packages:
