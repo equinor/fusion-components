@@ -28,6 +28,7 @@
     "./dist/lib/switch/index.js",
     "./dist/lib/textarea/index.js",
     "./dist/lib/textinput/index.js",
+    "./dist/lib/theme/index.js",
     "./dist/custom/date/index.js",
     "./dist/custom/intersection/index.js",
     "./dist/custom/layout/index.js",
@@ -173,6 +174,10 @@
       "types": "./dist/lib/textinput/index.d.ts",
       "import": "./dist/lib/textinput/index.js"
     },
+    "./theme": {
+      "types": "./dist/lib/theme/index.d.ts",
+      "import": "./dist/lib/theme/index.js"
+    },
     "./tokens.css": "./dist/tokens.css",
     "./bundle": {
       "types": "./dist/index.d.ts",
@@ -306,13 +311,17 @@
       "types": "./dist/lib/textinput/index.d.ts",
       "import": "./dist/bundle/textinput.js"
     },
+    "./bundle/theme": {
+      "types": "./dist/lib/theme/index.d.ts",
+      "import": "./dist/bundle/theme.js"
+    },
     "./bundle/tokens.css": "./dist/bundle/tokens.css"
   },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && cp src/tokens.css dist/tokens.css && node scripts/build-bundles.mjs",
+    "build": "node scripts/generate-theme-css.mjs && tsc -p tsconfig.build.json && cp src/tokens.css dist/tokens.css && node scripts/build-bundles.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },

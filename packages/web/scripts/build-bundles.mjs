@@ -29,6 +29,7 @@ const LIB_COMPONENTS = [
   'switch',
   'textarea',
   'textinput',
+  'theme',
 ];
 
 const CUSTOM_COMPONENTS = [

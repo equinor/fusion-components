@@ -696,6 +696,12 @@ export function A2uiPlayground() {
             language: 'html',
             code: `import '@equinor/fusion-components-a2ui';\n\nconst surface = document.createElement('fwc-a2ui-surface');\nsurface.messages = messages;\nsurface.addEventListener('fusion-a2ui-action', (e) => console.log(e.detail));\ndocument.body.append(surface);`,
           },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/theme.js"></script>\n<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/a2ui/surface.js"></script>\n\n<fwc-theme>\n  <fwc-a2ui-surface></fwc-a2ui-surface>\n</fwc-theme>`,
+          },
         ]}
       />
     </div>

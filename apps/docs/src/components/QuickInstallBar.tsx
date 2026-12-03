@@ -7,7 +7,7 @@ const COMMANDS: Record<InstallMode, string> = {
   web: 'pnpm add @equinor/fusion-components-web @equinor/eds-tokens',
   react: 'pnpm add @equinor/fusion-components-react @equinor/eds-tokens',
   bundle:
-    '<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/button.js"></script>',
+    '<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>',
 };
 
 export function QuickInstallBar() {

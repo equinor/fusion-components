@@ -218,7 +218,7 @@ export function IconBrowser() {
               id: 'bundle',
               label: 'Zero-Compile HTML',
               language: 'html',
-              code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/icon.js"></script>\n<fwc-icon name="${selected}" size="${previewSize}"></fwc-icon>`,
+              code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/theme.js"></script>\n<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/icon.js"></script>\n\n<fwc-theme>\n  <fwc-icon name="${selected}" size="${previewSize}"></fwc-icon>\n</fwc-theme>`,
             },
           ]}
         />

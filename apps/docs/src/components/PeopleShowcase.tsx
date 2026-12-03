@@ -386,7 +386,7 @@ export function PeopleShowcase() {
               id: 'bundle',
               label: 'Zero-Compile HTML',
               language: 'html',
-              code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module">\n  import '/bundle/people.js';\n  import { createMockPersonResolver } from '/bundle/person-mock.js';\n  document.querySelector('fwc-person-provider').resolver = createMockPersonResolver({ delayMs: ${delayMs} });\n</script>`,
+              code: `<script type="module">\n  import 'https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/theme.js';\n  import 'https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/people.js';\n  import { createMockPersonResolver } from 'https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/person-mock.js';\n  document.querySelector('fwc-person-provider').resolver = createMockPersonResolver({ delayMs: ${delayMs} });\n</script>\n\n<fwc-theme>\n  <fwc-person-provider>\n    <fwc-people-picker multiple></fwc-people-picker>\n  </fwc-person-provider>\n</fwc-theme>`,
             },
           ]}
         />

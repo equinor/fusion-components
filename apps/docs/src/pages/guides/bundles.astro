@@ -2,24 +2,32 @@
 import { CodeTabs } from '../../components/CodeTabs.tsx';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 
+const CDN_BASE = 'https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist';
+
 const bundleTabs = [
   {
-    id: 'single',
-    label: 'Per-Component Bundle (HTML)',
+    id: 'autoloader',
+    label: 'One-Script Autoloader (Recommended)',
     language: 'html' as const,
-    code: `<!doctype html>\n<html lang="en" data-color-scheme="light">\n<head>\n  <link rel="stylesheet" href="https://cdn.example/fusion-components-web/dist/tokens.css" />\n  <script type="module" src="https://cdn.example/fusion-components-web/dist/bundle/button.js"></script>\n  <script type="module" src="https://cdn.example/fusion-components-web/dist/bundle/badge.js"></script>\n</head>\n<body>\n  <fwc-button variant="primary">Zero-compile action</fwc-button>\n  <fwc-badge tone="success">Ready</fwc-badge>\n</body>\n</html>`,
+    code: `<!doctype html>\n<html lang="en">\n<head>\n  <!-- ~3.5 KB lazy autoloader: discovers fwc-* tags in DOM and fetches only what you use -->\n  <script type="module" src="${CDN_BASE}/autoloader.js"></script>\n</head>\n<body>\n  <!-- Scoped EDS v2 tokens with zero <link> tags and zero global :root pollution -->\n  <fwc-theme color-scheme="light">\n    <fwc-button variant="primary">Zero-compile action</fwc-button>\n    <fwc-badge tone="success" emphasis="subtle">Ready</fwc-badge>\n  </fwc-theme>\n</body>\n</html>`,
   },
   {
-    id: 'full',
-    label: 'Full Library + People Mock',
+    id: 'one-by-one',
+    label: 'One-by-One (Shared Chunks)',
     language: 'html' as const,
-    code: `<script type="module">\n  import '@equinor/fusion-components-web/bundle';\n  import { createMockPersonResolver } from '@equinor/fusion-components-web/bundle/person-mock';\n\n  const provider = document.querySelector('fwc-person-provider');\n  provider.resolver = createMockPersonResolver({ delayMs: 0 });\n</script>`,
+    code: `<!-- Code-split ESM entries share Lit / Floating UI chunks cached once by the browser -->\n<script type="module" src="${CDN_BASE}/theme.js"></script>\n<script type="module" src="${CDN_BASE}/button.js"></script>\n<script type="module" src="${CDN_BASE}/badge.js"></script>\n\n<fwc-theme color-scheme="dark">\n  <fwc-button variant="primary">Deploy</fwc-button>\n  <fwc-badge tone="success" emphasis="subtle">Operational</fwc-badge>\n</fwc-theme>`,
   },
   {
-    id: 'markdown',
-    label: 'Standalone Markdown Bundle',
+    id: 'ssr-tokens',
+    label: 'Optional Zero-FOUC CSS + People Mock',
     language: 'html' as const,
-    code: `<script type="module" src="/packages/markdown/dist/bundle/viewer.js"></script>\n<fwc-markdown-viewer>\n  # Rendered with zero bundler\n</fwc-markdown-viewer>`,
+    code: `<!-- Optional static EDS v2 CSS for zero-FOUC SSR/static HTML before JS upgrades -->\n<link rel="stylesheet" href="${CDN_BASE}/tokens.css" />\n<script type="module">\n  import '${CDN_BASE}/people.js';\n  import { createMockPersonResolver } from '${CDN_BASE}/person-mock.js';\n\n  const provider = document.querySelector('fwc-person-provider');\n  provider.resolver = createMockPersonResolver({ delayMs: 0 });\n</script>`,
+  },
+  {
+    id: 'heavy',
+    label: 'Markdown, A2UI & Framework',
+    language: 'html' as const,
+    code: `<!-- Heavy optional packages are code-split under subpaths and never loaded unless used -->\n<script type="module" src="${CDN_BASE}/theme.js"></script>\n<script type="module" src="${CDN_BASE}/markdown/viewer.js"></script>\n<script type="module" src="${CDN_BASE}/a2ui/surface.js"></script>\n<script type="module" src="${CDN_BASE}/framework/index.js"></script>`,
   },
 ];
 ---
@@ -31,33 +39,38 @@ const bundleTabs = [
       <span>/</span>
       <a href="/guides/getting-started">Guides</a>
       <span>/</span>
-      <span>Direct-DOM Bundles</span>
+      <span>Direct-DOM &amp; CDN</span>
     </nav>
-    <h1>Direct-DOM Zero-Compile Bundles</h1>
+    <h1>Zero-Compile CDN &amp; Direct-DOM Bundles</h1>
     <p>
-      Both <code>@equinor/fusion-components-web</code> and
-      <code>@equinor/fusion-components-markdown</code> emit self-contained browser ESM bundles with
-      <strong>zero bare module specifiers</strong>. Drop them straight into plain HTML, SharePoint
-      web parts, static prototypes, or legacy apps with no bundler or import map.
+      The unified npm CDN package <code>@equinor/fusion-components</code> publishes a
+      <strong>code-split browser ESM distribution</strong> (with zero bare specifiers and shared
+      Lit/Floating UI chunks) directly to npm — ready via <code>cdn.jsdelivr.net</code>,
+      <code>unpkg.com</code>, or <code>esm.sh</code> with zero custom CDN infrastructure.
     </p>
   </header>
 
   <div class="doc-prose">
     <div class="doc-callout">
-      Every file under <code>dist/bundle/*.js</code> is verified by automated Vitest checks to have
-      zero unresolved bare imports (<code>lit</code>, <code>@floating-ui/dom</code>,
-      <code>@equinor/eds-icons</code>, and <code>prosemirror-*</code> are bundled cleanly inside).
+      Wrap components in <code>&lt;fwc-theme color-scheme="light | dark | auto"&gt;</code> for
+      scoped EDS v2 CSS custom properties with zero <code>&lt;link&gt;</code> tags and zero global
+      <code>:root</code> pollution. For zero-FOUC SSR or static pages, you can also opt into
+      <code>/dist/tokens.css</code>.
     </div>
 
-    <h2>Usage in Plain HTML</h2>
+    <h2>Drop-In HTML Usage</h2>
     <CodeTabs client:load tabs={bundleTabs} standalone />
 
-    <h2>Available Bundle Entrypoints</h2>
+    <h2>Available CDN Entrypoints (<code>@equinor/fusion-components</code>)</h2>
     <ul>
-      <li><code>@equinor/fusion-components-web/bundle</code> — All 44 components + full EDS icon catalog</li>
-      <li><code>@equinor/fusion-components-web/bundle/button</code>, <code>/bundle/badge</code>, <code>/bundle/select</code>, <code>/bundle/people</code>, <code>/bundle/person</code>, etc. — Per-component standalone bundles</li>
-      <li><code>@equinor/fusion-components-web/bundle/person-mock</code> &amp; <code>/bundle/searchable-dropdown-mock</code> — Offline demo/testing resolvers</li>
-      <li><code>@equinor/fusion-components-markdown/bundle/editor</code> &amp; <code>/bundle/viewer</code> — Standalone Markdown bundles</li>
+      <li><code>/dist/autoloader.js</code> — ~3.5 KB <code>MutationObserver</code> lazy loader covering all 62 <code>fwc-*</code>, <code>fwc-a2ui-*</code>, and <code>fwc-framework-*</code> tags (exports <code>discover(root)</code> &amp; <code>setBasePath(url)</code>)</li>
+      <li><code>/dist/theme.js</code> — Scoped EDS v2 <code>&lt;fwc-theme&gt;</code> provider (Light, Dark, Auto, Comfortable density)</li>
+      <li><code>/dist/button.js</code>, <code>/dist/badge.js</code>, <code>/dist/select.js</code>, <code>/dist/people.js</code>, <code>/dist/person.js</code>, … — One-by-one code-split entries sharing cached runtime chunks</li>
+      <li><code>/dist/all.js</code> — Eager core web components + <code>&lt;fwc-theme&gt;</code> + full EDS icon set</li>
+      <li><code>/dist/markdown/editor.js</code> &amp; <code>/dist/markdown/viewer.js</code> — Isolated Markdown editor/viewer entries</li>
+      <li><code>/dist/a2ui/surface.js</code> — Isolated A2UI v1.0 surface &amp; Fusion catalog entry</li>
+      <li><code>/dist/framework/index.js</code>, <code>/dist/framework/app.js</code>, <code>/dist/framework/http.js</code>, <code>/dist/framework/person-provider.js</code>, <code>/dist/framework/a2ui-host.js</code> — Opt-in Fusion Framework loaders</li>
+      <li><code>/dist/tokens.css</code> — Optional static EDS v2 CSS for zero-FOUC SSR/static pages</li>
     </ul>
   </div>
 </DocsLayout>

@@ -168,3 +168,10 @@ export {
   type FusionTextInputType,
   type FusionTextInputVariant,
 } from './textinput/index.js';
+export {
+  defineFusionTheme,
+  FUSION_THEME_TAG,
+  type FusionColorScheme,
+  FusionTheme,
+  type FusionThemeDensity,
+} from './theme/index.js';

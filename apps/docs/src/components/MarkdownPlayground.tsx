@@ -192,7 +192,7 @@ export function MarkdownPlayground() {
             id: 'bundle',
             label: 'Zero-Compile HTML',
             language: 'html',
-            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/packages/markdown/dist/bundle/editor.js"></script>\n<script type="module" src="/packages/markdown/dist/bundle/viewer.js"></script>\n\n<fwc-markdown-editor menu-size="${menuSize}" min-height="320px"></fwc-markdown-editor>\n<fwc-markdown-viewer></fwc-markdown-viewer>`,
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/theme.js"></script>\n<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/markdown/editor.js"></script>\n<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/markdown/viewer.js"></script>\n\n<fwc-theme>\n  <fwc-markdown-editor menu-size="${menuSize}" min-height="320px"></fwc-markdown-editor>\n  <fwc-markdown-viewer></fwc-markdown-viewer>\n</fwc-theme>`,
           },
         ]}
       />

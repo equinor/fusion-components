@@ -141,3 +141,8 @@ export {
   type FusionTextInputVariant,
   TextInput,
 } from './textinput/index.js';
+export {
+  type FusionColorScheme,
+  type FusionThemeDensity,
+  Theme,
+} from './theme/index.js';

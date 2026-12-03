@@ -57,7 +57,7 @@ export function ImportBar({ webImport, reactImport, bundleSrc, a2uiComponent }: 
           aria-selected={mode === 'bundle'}
           onClick={() => setMode('bundle')}
         >
-          Bundle
+          CDN
         </button>
       </div>
 

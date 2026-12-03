@@ -876,7 +876,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             id: 'bundle',
             label: 'Zero-Compile HTML',
             language: 'html',
-            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/button.js"></script>\n<fwc-button ${attrs}>${btnLabel}</fwc-button>`,
+            code: `<!-- Option A: One-script autoloader + scoped <fwc-theme> -->\n<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>\n<!-- Option B: One-by-one code-split entries (shared Lit chunk) -->\n<!-- <script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/theme.js"></script> -->\n<!-- <script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/button.js"></script> -->\n\n<fwc-theme color-scheme="light">\n  <fwc-button ${attrs}>${btnLabel}</fwc-button>\n</fwc-theme>`,
           },
           {
             id: 'a2ui',
@@ -923,7 +923,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             id: 'bundle',
             label: 'Zero-Compile HTML',
             language: 'html',
-            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/icon-button.js"></script>\n<fwc-icon-button icon="notifications" color="${ibColor}" size="${ibSize}"></fwc-icon-button>`,
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/theme.js"></script>\n<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/icon-button.js"></script>\n\n<fwc-theme>\n  <fwc-icon-button icon="notifications" color="${ibColor}" size="${ibSize}"></fwc-icon-button>\n</fwc-theme>`,
           },
         ];
 
@@ -945,7 +945,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             id: 'bundle',
             label: 'Zero-Compile HTML',
             language: 'html',
-            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/checkbox.js"></script>\n<script type="module" src="/bundle/switch.js"></script>\n<fwc-checkbox${cbChecked ? ' checked' : ''}></fwc-checkbox>\n<fwc-switch${swSelected ? ' selected' : ''}></fwc-switch>`,
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>\n\n<fwc-theme>\n  <fwc-checkbox${cbChecked ? ' checked' : ''}></fwc-checkbox>\n  <fwc-switch${swSelected ? ' selected' : ''}></fwc-switch>\n</fwc-theme>`,
           },
           {
             id: 'a2ui',
@@ -982,7 +982,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             id: 'bundle',
             label: 'Zero-Compile HTML',
             language: 'html',
-            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/textinput.js"></script>\n<fwc-textinput label="${tiLabel}" value="${tiValue}"${tiOutlined ? ' outlined' : ''}></fwc-textinput>`,
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/theme.js"></script>\n<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/textinput.js"></script>\n\n<fwc-theme>\n  <fwc-textinput label="${tiLabel}" value="${tiValue}"${tiOutlined ? ' outlined' : ''}></fwc-textinput>\n</fwc-theme>`,
           },
           {
             id: 'a2ui',
@@ -1020,7 +1020,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             id: 'bundle',
             label: 'Zero-Compile HTML',
             language: 'html',
-            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/select.js"></script>\n<fwc-select label="Environment"${selectOutlined ? ' outlined' : ''}${selectDisabled ? ' disabled' : ''}>\n  <fwc-list-item value="prod" selected>Production</fwc-list-item>\n  <fwc-list-item value="qa">Quality Assurance</fwc-list-item>\n</fwc-select>`,
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/theme.js"></script>\n<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/select.js"></script>\n\n<fwc-theme>\n  <fwc-select label="Environment"${selectOutlined ? ' outlined' : ''}${selectDisabled ? ' disabled' : ''}>\n    <fwc-list-item value="prod" selected>Production</fwc-list-item>\n    <fwc-list-item value="qa">Quality Assurance</fwc-list-item>\n  </fwc-select>\n</fwc-theme>`,
           },
           {
             id: 'a2ui',
@@ -1062,7 +1062,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             id: 'bundle',
             label: 'Zero-Compile HTML',
             language: 'html',
-            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/badge.js"></script>\n<script type="module" src="/bundle/chip.js"></script>\n<fwc-badge tone="${badgeTone}" emphasis="${badgeEmphasis}">${badgeText}</fwc-badge>`,
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/theme.js"></script>\n<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/badge.js"></script>\n<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/chip.js"></script>\n\n<fwc-theme>\n  <fwc-badge tone="${badgeTone}" emphasis="${badgeEmphasis}">${badgeText}</fwc-badge>\n</fwc-theme>`,
           },
           {
             id: 'a2ui',
@@ -1100,7 +1100,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             id: 'bundle',
             label: 'Zero-Compile HTML',
             language: 'html',
-            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/popover.js"></script>\n<fwc-popover placement="${popoverPlacement}">\n  <fwc-button variant="outlined">Toggle popover</fwc-button>\n  <div slot="popover">Anchored via @floating-ui/dom</div>\n</fwc-popover>`,
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/theme.js"></script>\n<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/popover.js"></script>\n\n<fwc-theme>\n  <fwc-popover placement="${popoverPlacement}">\n    <fwc-button variant="outlined">Toggle popover</fwc-button>\n    <div slot="popover">Anchored via @floating-ui/dom</div>\n  </fwc-popover>\n</fwc-theme>`,
           },
         ];
 
@@ -1122,7 +1122,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             id: 'bundle',
             label: 'Zero-Compile HTML',
             language: 'html',
-            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/${meta.webSubpath.split('/').pop()}.js"></script>\n<${meta.tags[0]}></${meta.tags[0]}>`,
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/theme.js"></script>\n<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/${meta.webSubpath.split('/').pop()}.js"></script>\n\n<fwc-theme>\n  <${meta.tags[0]}></${meta.tags[0]}>\n</fwc-theme>`,
           },
         ];
     }

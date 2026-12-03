@@ -19,6 +19,7 @@ equinor/fusion-components/
 ├── packages/a2ui/      # @equinor/fusion-components-a2ui      — @a2ui/web_core + @a2ui/lit catalog + <fwc-a2ui-surface>
 ├── packages/markdown/  # @equinor/fusion-components-markdown  — Dedicated ProseMirror editor & Marked/Prism viewer
 ├── packages/framework/ # @equinor/fusion-components-framework — Declarative <fwc-framework>, module/app loaders & providers
+├── packages/cdn/       # @equinor/fusion-components           — Code-split npm CDN distribution + autoloader.js
 ├── docs/               # Working architecture RFCs (e.g. docs/framework-components-rfc.md)
 └── apps/docs/          # @equinor/fusion-components-docs      — Astro site + interactive playground
 ```
@@ -36,22 +37,31 @@ React A2UI components (`A2uiSurface` and catalog exports) are intentionally isol
 - **Dedicated heavy package (`@equinor/fusion-components-markdown`)**: `fwc-markdown-viewer` (Marked + Prism) and `fwc-markdown-editor` (ProseMirror), with `./viewer`, `./editor`, `./react`, and zero-bare-specifier `./bundle/*` entrypoints
 - **A2UI v1.0 Fusion catalog overrides**: `Button`, `Badge`, `CheckBox`, `ChoicePicker`, `TextField` (`shortText` / `longText` / `number` / `obscured`), `Divider`, `Icon`
 
-## Direct-DOM (zero-compile) browser bundles
+## Direct-DOM CDN (`@equinor/fusion-components`) & `<fwc-theme>`
 
-`packages/web` and `packages/markdown` ship both standard npm ESM + `.d.ts` modules for bundlers and self-contained browser-ready ESM bundles under `dist/bundle/` (zero bare specifiers):
+`packages/cdn` (`@equinor/fusion-components`) publishes a **code-split browser ESM distribution** with zero bare specifiers and shared runtime chunks (`dist/chunks/*`) directly to npm, ready for `cdn.jsdelivr.net`, `unpkg.com`, or `esm.sh`:
 
-- `@equinor/fusion-components-web/bundle` — all 44 core web components (`bundle/lib` and `bundle/custom` also available)
-- `@equinor/fusion-components-web/bundle/<component>` — standalone per-component bundles (all 28 modules)
-- `@equinor/fusion-components-web/bundle/tokens.css` — standalone inlined EDS v2 CSS tokens
-- `@equinor/fusion-components-markdown/bundle/viewer` & `/bundle/editor` — standalone Markdown bundles
-
-Plain HTML pages can load them directly with no build step or import map:
+- **One-script autoloader + scoped `<fwc-theme>`** (zero `<link>` tags, zero `:root` pollution, lazy-loads only tags present in DOM):
 
 ```html
-<link rel="stylesheet" href="./dist/bundle/tokens.css" />
-<script type="module" src="./dist/bundle/button.js"></script>
-<fwc-button variant="primary">Save</fwc-button>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>
+
+<fwc-theme color-scheme="light">
+  <fwc-button variant="primary">Save</fwc-button>
+  <fwc-badge tone="success" emphasis="subtle">Ready</fwc-badge>
+</fwc-theme>
 ```
+
+- **One-by-one code-split imports** (share cached Lit / Floating UI chunks across entries):
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/theme.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/button.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/badge.js"></script>
+```
+
+- **Optional zero-FOUC CSS**: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/tokens.css" />` for SSR/static HTML pages before JS upgrades.
+- Heavy packages live under isolated CDN subpaths (`/dist/markdown/editor.js`, `/dist/markdown/viewer.js`, `/dist/a2ui/surface.js`, `/dist/framework/*.js`) and are never fetched unless used.
 
 ## Package boundary for heavy engines
 
