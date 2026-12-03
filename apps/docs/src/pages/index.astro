@@ -3,6 +3,7 @@ import { ComponentDirectory } from '../components/ComponentDirectory.tsx';
 import { HeroPreview } from '../components/HeroPreview.tsx';
 import { QuickInstallBar } from '../components/QuickInstallBar.tsx';
 import DocsLayout from '../layouts/DocsLayout.astro';
+import { withBase } from '../utils/url.ts';
 ---
 
 <DocsLayout title="Fusion Components" currentPath="/">
@@ -28,9 +29,9 @@ import DocsLayout from '../layouts/DocsLayout.astro';
         <span>0 MWC Deps</span>
       </div>
       <div class="doc-hero__actions">
-        <a class="doc-btn doc-btn--primary" href="/guides/getting-started">Get Started</a>
-        <a class="doc-btn doc-btn--secondary" href="/components/button">Browse Components</a>
-        <a class="doc-btn doc-btn--secondary" href="/packages/a2ui">Open A2UI Studio</a>
+        <a class="doc-btn doc-btn--primary" href={withBase('/guides/getting-started')}>Get Started</a>
+        <a class="doc-btn doc-btn--secondary" href={withBase('/components/button')}>Browse Components</a>
+        <a class="doc-btn doc-btn--secondary" href={withBase('/packages/a2ui')}>Open A2UI Studio</a>
       </div>
       <QuickInstallBar client:load />
     </div>
@@ -41,7 +42,7 @@ import DocsLayout from '../layouts/DocsLayout.astro';
   <section>
     <h2 class="doc-section-title">Four Consolidated Packages</h2>
     <div class="doc-grid-4">
-      <a class="doc-card" href="/components/button">
+      <a class="doc-card" href={withBase('/components/button')}>
         <div style="display:flex;align-items:center;gap:10px;">
           <span class="doc-pkg-icon" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -62,7 +63,7 @@ import DocsLayout from '../layouts/DocsLayout.astro';
         </div>
       </a>
 
-      <a class="doc-card" href="/guides/getting-started">
+      <a class="doc-card" href={withBase('/guides/getting-started')}>
         <div style="display:flex;align-items:center;gap:10px;">
           <span class="doc-pkg-icon" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -85,7 +86,7 @@ import DocsLayout from '../layouts/DocsLayout.astro';
         </div>
       </a>
 
-      <a class="doc-card" href="/packages/a2ui">
+      <a class="doc-card" href={withBase('/packages/a2ui')}>
         <div style="display:flex;align-items:center;gap:10px;">
           <span class="doc-pkg-icon" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -108,7 +109,7 @@ import DocsLayout from '../layouts/DocsLayout.astro';
         </div>
       </a>
 
-      <a class="doc-card" href="/packages/markdown">
+      <a class="doc-card" href={withBase('/packages/markdown')}>
         <div style="display:flex;align-items:center;gap:10px;">
           <span class="doc-pkg-icon" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

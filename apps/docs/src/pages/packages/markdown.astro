@@ -2,14 +2,15 @@
 import { ImportBar } from '../../components/ImportBar.tsx';
 import { MarkdownPlayground } from '../../components/MarkdownPlayground.tsx';
 import DocsLayout from '../../layouts/DocsLayout.astro';
+import { withBase } from '../../utils/url.ts';
 ---
 
 <DocsLayout title="Markdown Editor & Viewer" currentPath="/packages/markdown">
   <header class="doc-page-header">
     <nav class="doc-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
+      <a href={withBase('/')}>Home</a>
       <span>/</span>
-      <a href="/#directory">Dedicated Packages</a>
+      <a href={withBase('/#directory')}>Dedicated Packages</a>
       <span>/</span>
       <span>Markdown</span>
     </nav>

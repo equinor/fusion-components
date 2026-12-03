@@ -1,6 +1,7 @@
 ---
 import { CodeTabs } from '../../components/CodeTabs.tsx';
 import DocsLayout from '../../layouts/DocsLayout.astro';
+import { withBase } from '../../utils/url.ts';
 
 const installTabs = [
   {
@@ -42,7 +43,7 @@ const usageTabs = [
 <DocsLayout title="Installation & Setup" currentPath="/guides/getting-started">
   <header class="doc-page-header">
     <nav class="doc-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
+      <a href={withBase('/')}>Home</a>
       <span>/</span>
       <span>Guides</span>
       <span>/</span>

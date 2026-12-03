@@ -1,6 +1,7 @@
 ---
 import { CodeTabs } from '../../components/CodeTabs.tsx';
 import DocsLayout from '../../layouts/DocsLayout.astro';
+import { withBase } from '../../utils/url.ts';
 
 const CDN_BASE = 'https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist';
 
@@ -35,9 +36,9 @@ const bundleTabs = [
 <DocsLayout title="Direct-DOM Bundles" currentPath="/guides/bundles">
   <header class="doc-page-header">
     <nav class="doc-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
+      <a href={withBase('/')}>Home</a>
       <span>/</span>
-      <a href="/guides/getting-started">Guides</a>
+      <a href={withBase('/guides/getting-started')}>Guides</a>
       <span>/</span>
       <span>Direct-DOM &amp; CDN</span>
     </nav>

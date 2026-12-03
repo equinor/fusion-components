@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { NAV_GROUPS } from '../data/navigation.js';
+import { withBase } from '../utils/url.js';
 
 const CATEGORIES = [
   'All',
@@ -716,7 +717,7 @@ export function ComponentDirectory() {
 
       <div className="doc-grid-3">
         {items.map((item) => (
-          <a key={item.href} href={item.href} className="doc-card">
+          <a key={item.href} href={withBase(item.href)} className="doc-card">
             <div className="doc-dir-card__preview" aria-hidden="true">
               <MiniPreview href={item.href} />
             </div>

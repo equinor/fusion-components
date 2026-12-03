@@ -2,6 +2,7 @@
 import { SearchCommand } from '../components/SearchCommand.tsx';
 import { NAV_GROUPS, ORDERED_PAGES } from '../data/navigation.ts';
 import '../styles/global.css';
+import { stripBase, withBase } from '../utils/url.ts';
 
 interface Props {
   title?: string;
@@ -15,7 +16,7 @@ const {
   currentPath = Astro.url.pathname,
 } = Astro.props;
 
-const normalizedPath = currentPath === '/' ? '/' : currentPath.replace(/\/$/, '');
+const normalizedPath = stripBase(currentPath);
 const pageIndex = ORDERED_PAGES.findIndex((p) => p.href === normalizedPath);
 const prevPage = pageIndex > 0 ? ORDERED_PAGES[pageIndex - 1] : null;
 const nextPage =
@@ -28,7 +29,7 @@ const nextPage =
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <title>{title === 'Fusion Components' ? title : `${title} — Fusion Components`}</title>
     <script is:inline>
       (() => {
@@ -61,7 +62,7 @@ const nextPage =
           </svg>
         </button>
 
-        <a class="doc-brand" href="/">
+        <a class="doc-brand" href={withBase('/')}>
           <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
             <rect width="32" height="32" rx="7" fill="#243746" />
             <path
@@ -79,28 +80,28 @@ const nextPage =
         <nav class="doc-topbar__nav" aria-label="Primary">
           <a
             class="doc-topbar__link"
-            href="/guides/getting-started"
+            href={withBase('/guides/getting-started')}
             aria-current={normalizedPath.startsWith('/guides') ? 'page' : undefined}
           >
             Guides
           </a>
           <a
             class="doc-topbar__link"
-            href="/components/button"
+            href={withBase('/components/button')}
             aria-current={normalizedPath.startsWith('/components') ? 'page' : undefined}
           >
             Components
           </a>
           <a
             class="doc-topbar__link"
-            href="/packages/markdown"
+            href={withBase('/packages/markdown')}
             aria-current={normalizedPath === '/packages/markdown' ? 'page' : undefined}
           >
             Markdown
           </a>
           <a
             class="doc-topbar__link"
-            href="/packages/a2ui"
+            href={withBase('/packages/a2ui')}
             aria-current={normalizedPath === '/packages/a2ui' ? 'page' : undefined}
           >
             A2UI
@@ -145,7 +146,7 @@ const nextPage =
                     <li data-nav-item={searchBlob}>
                       <a
                         class="doc-sidebar__link"
-                        href={item.href}
+                        href={withBase(item.href)}
                         aria-current={isActive ? 'page' : undefined}
                       >
                         <span>{item.label}</span>
@@ -169,7 +170,7 @@ const nextPage =
             normalizedPath !== '/' && (prevPage || nextPage) && (
               <nav class="doc-pager" aria-label="Page navigation">
                 {prevPage ? (
-                  <a class="doc-pager__card doc-pager__card--prev" href={prevPage.href}>
+                  <a class="doc-pager__card doc-pager__card--prev" href={withBase(prevPage.href)}>
                     <span class="doc-pager__dir">← Previous · {prevPage.category}</span>
                     <span class="doc-pager__title">{prevPage.label}</span>
                   </a>
@@ -177,7 +178,7 @@ const nextPage =
                   <div />
                 )}
                 {nextPage ? (
-                  <a class="doc-pager__card doc-pager__card--next" href={nextPage.href}>
+                  <a class="doc-pager__card doc-pager__card--next" href={withBase(nextPage.href)}>
                     <span class="doc-pager__dir">{nextPage.category} · Next →</span>
                     <span class="doc-pager__title">{nextPage.label}</span>
                   </a>

@@ -2,6 +2,7 @@
 import { CodeTabs } from '../../components/CodeTabs.tsx';
 import { MigrationLookup } from '../../components/MigrationLookup.tsx';
 import DocsLayout from '../../layouts/DocsLayout.astro';
+import { withBase } from '../../utils/url.ts';
 
 const migrationTabs = [
   {
@@ -22,9 +23,9 @@ const migrationTabs = [
 <DocsLayout title="Migration Guide" currentPath="/guides/migration">
   <header class="doc-page-header">
     <nav class="doc-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
+      <a href={withBase('/')}>Home</a>
       <span>/</span>
-      <a href="/guides/getting-started">Guides</a>
+      <a href={withBase('/guides/getting-started')}>Guides</a>
       <span>/</span>
       <span>Migration</span>
     </nav>

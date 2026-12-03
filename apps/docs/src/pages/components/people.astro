@@ -2,14 +2,15 @@
 import { ImportBar } from '../../components/ImportBar.tsx';
 import { PeopleShowcase } from '../../components/PeopleShowcase.tsx';
 import DocsLayout from '../../layouts/DocsLayout.astro';
+import { withBase } from '../../utils/url.ts';
 ---
 
 <DocsLayout title="Person & People Showcase" currentPath="/components/people">
   <header class="doc-page-header">
     <nav class="doc-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
+      <a href={withBase('/')}>Home</a>
       <span>/</span>
-      <a href="/#directory">Fusion Domain</a>
+      <a href={withBase('/#directory')}>Fusion Domain</a>
       <span>/</span>
       <span>Person &amp; People</span>
     </nav>

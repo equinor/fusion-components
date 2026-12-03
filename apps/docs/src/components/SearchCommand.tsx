@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SEARCH_INDEX } from '../data/navigation.js';
+import { withBase } from '../utils/url.js';
 
 export function SearchCommand() {
   const [open, setOpen] = useState(false);
@@ -67,7 +68,7 @@ export function SearchCommand() {
       event.preventDefault();
       setActiveIndex((prev) => (results.length ? (prev - 1 + results.length) % results.length : 0));
     } else if (event.key === 'Enter' && results[activeIndex]) {
-      window.location.href = results[activeIndex].href;
+      window.location.href = withBase(results[activeIndex].href);
       setOpen(false);
     }
   };
@@ -143,7 +144,7 @@ export function SearchCommand() {
                 results.map((entry, idx) => (
                   <a
                     key={`${entry.href}-${entry.title}`}
-                    href={entry.href}
+                    href={withBase(entry.href)}
                     className="doc-modal__item"
                     data-active={idx === activeIndex ? 'true' : 'false'}
                     onMouseEnter={() => {

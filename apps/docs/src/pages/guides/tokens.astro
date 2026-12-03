@@ -1,14 +1,15 @@
 ---
 import { TokensExplorer } from '../../components/TokensExplorer.tsx';
 import DocsLayout from '../../layouts/DocsLayout.astro';
+import { withBase } from '../../utils/url.ts';
 ---
 
 <DocsLayout title="EDS v2 Tokens & Theme" currentPath="/guides/tokens">
   <header class="doc-page-header">
     <nav class="doc-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
+      <a href={withBase('/')}>Home</a>
       <span>/</span>
-      <a href="/guides/getting-started">Guides</a>
+      <a href={withBase('/guides/getting-started')}>Guides</a>
       <span>/</span>
       <span>EDS v2 Tokens &amp; Theme</span>
     </nav>

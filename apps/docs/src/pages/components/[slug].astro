@@ -3,6 +3,7 @@ import { ComponentWorkbench } from '../../components/ComponentWorkbench.tsx';
 import { ImportBar } from '../../components/ImportBar.tsx';
 import { COMPONENT_MODULES, type ComponentModuleMeta } from '../../data/component-catalog.ts';
 import DocsLayout from '../../layouts/DocsLayout.astro';
+import { withBase } from '../../utils/url.ts';
 
 export function getStaticPaths() {
   return COMPONENT_MODULES.map((mod) => ({
@@ -23,9 +24,9 @@ const reactImport = `import { ${mod.title.split('&')[0].trim().replace(/\s+/g, '
 <DocsLayout title={mod.title} description={mod.description} currentPath={`/components/${mod.slug}`}>
   <header class="doc-page-header">
     <nav class="doc-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
+      <a href={withBase('/')}>Home</a>
       <span>/</span>
-      <a href="/#directory">{mod.category}</a>
+      <a href={withBase('/#directory')}>{mod.category}</a>
       <span>/</span>
       <span>{mod.title}</span>
     </nav>

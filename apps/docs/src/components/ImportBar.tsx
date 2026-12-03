@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { copyText } from '../utils/clipboard.js';
+import { withBase } from '../utils/url.js';
 
 interface ImportBarProps {
   webImport: string;
@@ -76,7 +77,7 @@ export function ImportBar({ webImport, reactImport, bundleSrc, a2uiComponent }: 
           {copied ? 'Copied ✓' : 'Copy'}
         </button>
         {a2uiComponent && (
-          <a className="doc-pill doc-pill--accent" href="/packages/a2ui">
+          <a className="doc-pill doc-pill--accent" href={withBase('/packages/a2ui')}>
             A2UI: {a2uiComponent} →
           </a>
         )}
