@@ -1,0 +1,102 @@
+{
+  "name": "@equinor/fusion-components-framework",
+  "version": "0.0.0",
+  "description": "Declarative Lit 3 Fusion Framework host, module loaders, app loader, and connected providers",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "./dist/framework/index.js",
+    "./dist/framework/fwc-framework.js",
+    "./dist/modules/fwc-framework-http.js",
+    "./dist/modules/fwc-framework-app-module.js",
+    "./dist/app/index.js",
+    "./dist/app/fwc-framework-app-loader.js",
+    "./dist/providers/fwc-framework-person-provider.js",
+    "./dist/a2ui/fwc-framework-a2ui-host.js",
+    "./dist/bundle/*.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./context": {
+      "types": "./dist/context.d.ts",
+      "import": "./dist/context.js"
+    },
+    "./token-provider": {
+      "types": "./dist/token-provider.d.ts",
+      "import": "./dist/token-provider.js"
+    },
+    "./framework": {
+      "types": "./dist/framework/index.d.ts",
+      "import": "./dist/framework/index.js"
+    },
+    "./http": {
+      "types": "./dist/modules/fwc-framework-http.d.ts",
+      "import": "./dist/modules/fwc-framework-http.js"
+    },
+    "./app": {
+      "types": "./dist/app/index.d.ts",
+      "import": "./dist/app/index.js"
+    },
+    "./person-provider": {
+      "types": "./dist/providers/fwc-framework-person-provider.d.ts",
+      "import": "./dist/providers/fwc-framework-person-provider.js"
+    },
+    "./a2ui-host": {
+      "types": "./dist/a2ui/fwc-framework-a2ui-host.d.ts",
+      "import": "./dist/a2ui/fwc-framework-a2ui-host.js"
+    },
+    "./bundle": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/bundle/index.js"
+    },
+    "./bundle/framework": {
+      "types": "./dist/framework/index.d.ts",
+      "import": "./dist/bundle/framework.js"
+    },
+    "./bundle/http": {
+      "types": "./dist/modules/fwc-framework-http.d.ts",
+      "import": "./dist/bundle/http.js"
+    },
+    "./bundle/app": {
+      "types": "./dist/app/index.d.ts",
+      "import": "./dist/bundle/app.js"
+    },
+    "./bundle/person-provider": {
+      "types": "./dist/providers/fwc-framework-person-provider.d.ts",
+      "import": "./dist/bundle/person-provider.js"
+    },
+    "./bundle/a2ui-host": {
+      "types": "./dist/a2ui/fwc-framework-a2ui-host.d.ts",
+      "import": "./dist/bundle/a2ui-host.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build-bundles.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@equinor/fusion-components-a2ui": "workspace:*",
+    "@equinor/fusion-components-web": "workspace:*",
+    "@equinor/fusion-framework": "^9.1.1",
+    "@equinor/fusion-framework-module": "^6.2.1",
+    "@equinor/fusion-framework-module-app": "^8.3.1",
+    "@equinor/fusion-framework-module-http": "^8.1.6",
+    "@equinor/fusion-framework-module-msal": "^12.1.1",
+    "@lit/context": "^1.1.6",
+    "lit": "^3.3.3",
+    "rxjs": "^7.8.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

@@ -1,23 +1,29 @@
 # Fusion Components
 
-Consolidated visual component monorepo for Equinor Fusion — Web Components (Lit 3 + EDS v2 tokens), React wrappers (`@lit/react`), an A2UI v1.0 catalog + `<fwc-a2ui-surface>`, and an Astro documentation & interactive playground site.
+Consolidated visual component monorepo for Equinor Fusion — Web Components (Lit 3 + EDS v2 tokens), React wrappers (`@lit/react`), an A2UI v1.0 catalog + `<fwc-a2ui-surface>`, an opt-in Fusion Framework integration package (`@equinor/fusion-components-framework`), and an Astro documentation & interactive playground site.
 
-All custom elements retain canonical **`fwc-*`** HTML tag names (with `<fwc-a2ui-surface>` for A2UI) for seamless portal-wide continuity: registering `@equinor/fusion-components-web` once at Fusion Portal boot upgrades every existing `<fwc-*>` app to Lit 3 + EDS v2 with zero MWC dependencies and no template rewrites.
+### Custom element naming schema
+
+- **`fwc-*`**: Pure UI primitives and domain presentation components (Lit 3 + EDS v2, zero Fusion Framework runtime deps). Retains 1:1 canonical HTML tag continuity with legacy `fusion-web-components` so registering `@equinor/fusion-components-web` once at Fusion Portal boot upgrades existing apps seamlessly.
+- **`fwc-a2ui-*`**: A2UI v1.0 surface renderer (`<fwc-a2ui-surface>`) driven by structured agent payloads.
+- **`fwc-framework-*`**: Opt-in Fusion Framework host, optional module loaders, app loader, and connected providers (`<fwc-framework>`, `<fwc-framework-http>`, `<fwc-framework-app-module>`, `<fwc-framework-app-loader>`, `<fwc-framework-person-provider>`, `<fwc-framework-a2ui-host>`). Never exposed inside A2UI catalogs.
 
 ## Repository layout
 
 ```text
 equinor/fusion-components/
-├── packages/web/      # @equinor/fusion-components-web      — Lit 3 + @equinor/eds-tokens v2 (zero MWC, 44 elements)
-│   ├── src/lib/       # Styled UI library primitives (20 modules: button, badge, checkbox, list, menu, select, ...)
-│   └── src/custom/    # Fusion-specific / custom Lit components (8 modules: person, people, layout, page, date, ...)
-├── packages/react/    # @equinor/fusion-components-react    — Core @lit/react wrappers + /a2ui namespace
-├── packages/a2ui/     # @equinor/fusion-components-a2ui     — @a2ui/web_core + @a2ui/lit catalog + <fwc-a2ui-surface>
-├── packages/markdown/ # @equinor/fusion-components-markdown — Dedicated ProseMirror editor & Marked/Prism viewer
-└── apps/docs/         # @equinor/fusion-components-docs     — Astro site + interactive playground
+├── packages/web/       # @equinor/fusion-components-web       — Lit 3 + @equinor/eds-tokens v2 (zero MWC, 44 elements)
+│   ├── src/lib/        # Styled UI library primitives (20 modules: button, badge, checkbox, list, menu, select, ...)
+│   └── src/custom/     # Fusion-specific / custom Lit components (8 modules: person, people, layout, page, date, ...)
+├── packages/react/     # @equinor/fusion-components-react     — Core @lit/react wrappers + /a2ui namespace
+├── packages/a2ui/      # @equinor/fusion-components-a2ui      — @a2ui/web_core + @a2ui/lit catalog + <fwc-a2ui-surface>
+├── packages/markdown/  # @equinor/fusion-components-markdown  — Dedicated ProseMirror editor & Marked/Prism viewer
+├── packages/framework/ # @equinor/fusion-components-framework — Declarative <fwc-framework>, module/app loaders & providers
+├── docs/               # Working architecture RFCs (e.g. docs/framework-components-rfc.md)
+└── apps/docs/          # @equinor/fusion-components-docs      — Astro site + interactive playground
 ```
 
-All publishable packages expose tree-shakeable subpath exports (for example `@equinor/fusion-components-web/button`, `@equinor/fusion-components-react/checkbox`, `@equinor/fusion-components-react/a2ui`, `@equinor/fusion-components-markdown/viewer`) and explicit `sideEffects` declarations so bundler consumers (especially React apps) only include components they actually use without pulling in unrelated `customElements.define(...)` side effects or heavy third-party runtimes.
+Core UI packages (`web`, `react`, `a2ui`, `markdown`) remain 100% free of `@equinor/fusion-framework*` runtime dependencies. All publishable packages expose tree-shakeable subpath exports (for example `@equinor/fusion-components-web/button`, `@equinor/fusion-components-react/checkbox`, `@equinor/fusion-components-react/a2ui`, `@equinor/fusion-components-markdown/viewer`, `@equinor/fusion-components-framework/app`) and explicit `sideEffects` declarations so bundler consumers only include what they use.
 
 React A2UI components (`A2uiSurface` and catalog exports) are intentionally isolated under `@equinor/fusion-components-react/a2ui` (and `@equinor/fusion-components-react/a2ui/surface`) rather than the root `@equinor/fusion-components-react` barrel.
 
