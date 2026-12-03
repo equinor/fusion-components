@@ -5,6 +5,7 @@ export function SearchCommand() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const pointerMovedRef = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const results = useMemo(() => {
@@ -12,7 +13,18 @@ export function SearchCommand() {
     if (!q) {
       return SEARCH_INDEX.filter((item) => !item.title.startsWith('<')).slice(0, 12);
     }
-    return SEARCH_INDEX.filter((item) => item.keywords.includes(q)).slice(0, 16);
+    const score = (entry: (typeof SEARCH_INDEX)[number]): number => {
+      const title = entry.title.toLowerCase();
+      const bareTitle = title.replace(/^<|>$/g, '');
+      const isPage = !title.startsWith('<');
+      if (bareTitle === q || bareTitle === `fusion-${q}`) return isPage ? 0 : 1;
+      if (bareTitle.startsWith(q) || bareTitle.startsWith(`fusion-${q}`)) return isPage ? 2 : 3;
+      if (title.includes(q)) return isPage ? 4 : 5;
+      return isPage ? 6 : 7;
+    };
+    return SEARCH_INDEX.filter((item) => item.keywords.includes(q))
+      .sort((a, b) => score(a) - score(b) || a.title.localeCompare(b.title))
+      .slice(0, 16);
   }, [query]);
 
   useEffect(() => {
@@ -40,6 +52,7 @@ export function SearchCommand() {
   useEffect(() => {
     if (open) {
       setActiveIndex(0);
+      pointerMovedRef.current = false;
       requestAnimationFrame(() => inputRef.current?.focus());
     } else {
       setQuery('');
@@ -67,7 +80,20 @@ export function SearchCommand() {
         aria-label="Search documentation"
         onClick={() => setOpen(true)}
       >
-        <span>Search components…</span>
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          aria-hidden="true"
+          className="doc-search-trigger__icon"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="M21 21l-4.35-4.35" />
+        </svg>
+        <span className="doc-search-trigger__text">Search components…</span>
         <kbd>⌘K</kbd>
       </button>
 
@@ -101,7 +127,12 @@ export function SearchCommand() {
               }}
               onKeyDown={handleKeyDown}
             />
-            <div className="doc-modal__list">
+            <div
+              className="doc-modal__list"
+              onPointerMove={() => {
+                pointerMovedRef.current = true;
+              }}
+            >
               {results.length === 0 ? (
                 <div
                   style={{ padding: '16px', fontSize: '0.875rem', color: 'var(--doc-text-muted)' }}
@@ -115,7 +146,11 @@ export function SearchCommand() {
                     href={entry.href}
                     className="doc-modal__item"
                     data-active={idx === activeIndex ? 'true' : 'false'}
-                    onMouseEnter={() => setActiveIndex(idx)}
+                    onMouseEnter={() => {
+                      if (pointerMovedRef.current) {
+                        setActiveIndex(idx);
+                      }
+                    }}
                     onClick={() => setOpen(false)}
                   >
                     <div style={{ minWidth: 0 }}>

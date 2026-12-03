@@ -77,7 +77,7 @@ const MARKDOWN_API: ApiSpec = {
   events: [
     {
       event: 'change',
-      payload: 'string (serialized Markdown)',
+      payload: '{ value: string }',
       description: 'Dispatched by <fusion-markdown-editor> when document content changes.',
     },
   ],
@@ -98,9 +98,10 @@ export function MarkdownPlayground() {
       editor.value = INITIAL_MARKDOWN;
     }
     const onChange = (event: Event) => {
-      const detail = (event as CustomEvent<string>).detail;
-      if (typeof detail === 'string') {
-        setMarkdown(detail);
+      const detail = (event as CustomEvent<string | { value?: string }>).detail;
+      const next = typeof detail === 'string' ? detail : detail?.value;
+      if (typeof next === 'string') {
+        setMarkdown(next);
       }
     };
     editor.addEventListener('change', onChange);
@@ -180,10 +181,16 @@ export function MarkdownPlayground() {
             code: `import '@equinor/fusion-components-markdown/editor';\nimport '@equinor/fusion-components-markdown/viewer';\n\n<fusion-markdown-editor\n  menu-size="${menuSize}"\n  min-height="320px"\n  menu-items="strong,em,bullet_list,ordered_list,blockquote,h1,h2,tx"\n></fusion-markdown-editor>\n\n<fusion-markdown-viewer></fusion-markdown-viewer>`,
           },
           {
+            id: 'react',
+            label: 'React (@equinor/fusion-components-markdown/react)',
+            language: 'tsx',
+            code: `import { MarkdownEditor, MarkdownViewer } from '@equinor/fusion-components-markdown/react';\n\nexport function NotesStudio({ value, onChange }) {\n  return (\n    <>\n      <MarkdownEditor value={value} menuSize="${menuSize}" minHeight="320px" onChange={(e) => onChange(e.detail.value)} />\n      <MarkdownViewer value={value} />\n    </>\n  );\n}`,
+          },
+          {
             id: 'bundle',
             label: 'Zero-Compile HTML',
             language: 'html',
-            code: `<script type="module" src="/packages/markdown/dist/bundle/editor.js"></script>\n<script type="module" src="/packages/markdown/dist/bundle/viewer.js"></script>`,
+            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/packages/markdown/dist/bundle/editor.js"></script>\n<script type="module" src="/packages/markdown/dist/bundle/viewer.js"></script>\n\n<fusion-markdown-editor menu-size="${menuSize}" min-height="320px"></fusion-markdown-editor>\n<fusion-markdown-viewer></fusion-markdown-viewer>`,
           },
         ]}
       />

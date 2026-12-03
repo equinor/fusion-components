@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export interface LoggedEvent {
   id: number;
@@ -15,6 +15,14 @@ interface EventLogStripProps {
 
 export function EventLogStrip({ events, onClear, defaultOpen = false }: EventLogStripProps) {
   const [expanded, setExpanded] = useState(defaultOpen);
+  const prevCountRef = useRef(events.length);
+
+  useEffect(() => {
+    if (prevCountRef.current === 0 && events.length > 0) {
+      setExpanded(true);
+    }
+    prevCountRef.current = events.length;
+  }, [events.length]);
 
   return (
     <div className="doc-events">

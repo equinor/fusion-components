@@ -51,10 +51,6 @@ export class FusionMenu extends LitElement {
       transition: opacity 120ms ease, transform 120ms ease;
     }
 
-    :host([fullwidth]) .surface {
-      width: 100%;
-    }
-
     .surface.open {
       opacity: 1;
       visibility: visible;
@@ -68,6 +64,10 @@ export class FusionMenu extends LitElement {
       left: auto;
       transform: none;
       width: max-content;
+    }
+
+    .surface.inline:not(.open) {
+      display: none;
     }
 
     :host([fullwidth]) .surface.inline {
@@ -168,7 +168,10 @@ export class FusionMenu extends LitElement {
           this.dispatchEvent(new CustomEvent('closed', { bubbles: true, composed: true }));
         }
       }
-    } else if (this.open && (changed.has('anchor') || changed.has('placement'))) {
+    } else if (
+      this.open &&
+      (changed.has('anchor') || changed.has('placement') || changed.has('fullwidth'))
+    ) {
       this.startPositioning();
     }
   }
@@ -182,7 +185,12 @@ export class FusionMenu extends LitElement {
     const anchor = this.anchor;
     const update = () => {
       if (this.fullwidth) {
-        surface.style.minWidth = `${anchor.getBoundingClientRect().width}px`;
+        const width = `${anchor.getBoundingClientRect().width}px`;
+        surface.style.width = width;
+        surface.style.minWidth = width;
+      } else {
+        surface.style.width = '';
+        surface.style.minWidth = '';
       }
       void computePosition(anchor, surface, {
         placement: this.placement,

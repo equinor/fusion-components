@@ -299,13 +299,25 @@ export function PeopleShowcase() {
               <PersonSelect
                 placeholder="Search person by name or UPN…"
                 selectedPerson={activePerson}
-                onSelect={(e) => pushEvent('person-select', e.detail)}
+                onSelect={(e) => {
+                  const selected = (e.detail as { selected?: PersonInfo | null })?.selected;
+                  pushEvent(
+                    'person-select',
+                    selected
+                      ? {
+                          name: selected.name,
+                          upn: selected.upn,
+                          accountType: selected.accountType,
+                        }
+                      : { selected: null },
+                  );
+                }}
               />
             </div>
           </div>
         </section>
 
-        <EventLogStrip events={events} onClear={() => setEvents([])} defaultOpen />
+        <EventLogStrip events={events} onClear={() => setEvents([])} />
 
         <CodeTabs
           standalone

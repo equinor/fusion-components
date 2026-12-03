@@ -52,7 +52,7 @@ import {
   TextInput,
 } from '@equinor/fusion-components-react';
 import { createMockSearchableDropdownResolver } from '@equinor/fusion-components-web/searchable-dropdown/mock';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { MODULE_BY_SLUG, type WorkbenchSlug } from '../data/component-catalog.js';
 import { ApiReference } from './ApiReference.tsx';
 import { type CodeTab, CodeTabs } from './CodeTabs.tsx';
@@ -202,7 +202,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [popoverPlacement, setPopoverPlacement] = useState<FusionPopoverPlacement>('bottom-start');
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuAnchorRef = useRef<HTMLDivElement | null>(null);
+  const [menuAnchor, setMenuAnchor] = useState<HTMLDivElement | null>(null);
 
   // Layout & Page
   const [layoutSidebar, setLayoutSidebar] = useState(true);
@@ -297,7 +297,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             id: 'bundle',
             label: 'Zero-Compile HTML',
             language: 'html',
-            code: `<script type="module" src="/bundle/button.js"></script>\n<fusion-button ${attrs}>${btnLabel}</fusion-button>`,
+            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/button.js"></script>\n<fusion-button ${attrs}>${btnLabel}</fusion-button>`,
           },
           {
             id: 'a2ui',
@@ -308,7 +308,13 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
                 id: 'cta_btn',
                 component: 'Button',
                 variant:
-                  btnColor === 'danger' ? 'danger' : btnVariant === 'ghost' ? 'ghost' : 'primary',
+                  btnVariant === 'ghost'
+                    ? 'ghost'
+                    : btnColor === 'danger'
+                      ? 'danger'
+                      : btnColor === 'secondary'
+                        ? 'secondary'
+                        : 'primary',
                 size: btnSize,
                 child: 'cta_label',
                 action: { event: { name: 'deploy_release' } },
@@ -420,6 +426,12 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             code: `import { Select, ListItem } from '@equinor/fusion-components-react';\n\n<Select label="Environment"${selectOutlined ? ' outlined' : ''}${selectDisabled ? ' disabled' : ''}>\n  <ListItem value="prod" selected>Production</ListItem>\n  <ListItem value="qa">Quality Assurance</ListItem>\n</Select>`,
           },
           {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/select.js"></script>\n<fusion-select label="Environment"${selectOutlined ? ' outlined' : ''}${selectDisabled ? ' disabled' : ''}>\n  <fusion-list-item value="prod" selected>Production</fusion-list-item>\n  <fusion-list-item value="qa">Quality Assurance</fusion-list-item>\n</fusion-select>`,
+          },
+          {
             id: 'a2ui',
             label: 'A2UI JSON',
             language: 'json',
@@ -456,6 +468,12 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             code: `import { Badge, Chip } from '@equinor/fusion-components-react';\n\n<Badge tone="${badgeTone}" emphasis="${badgeEmphasis}" size="${badgeSize}">${badgeText}</Badge>\n<Chip variant="${chipVariant}" color="${chipColor}" size="${chipSize}" value="North Sea"${chipRemovable ? ' removable' : ''} />`,
           },
           {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/badge.js"></script>\n<script type="module" src="/bundle/chip.js"></script>\n<fusion-badge tone="${badgeTone}" emphasis="${badgeEmphasis}">${badgeText}</fusion-badge>`,
+          },
+          {
             id: 'a2ui',
             label: 'A2UI JSON',
             language: 'json',
@@ -487,6 +505,12 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             language: 'tsx',
             code: `import { Popover, Button } from '@equinor/fusion-components-react';\n\n<Popover placement="${popoverPlacement}" show={open}>\n  <Button variant="outlined" onFusionClick={() => setOpen(!open)}>Toggle popover</Button>\n  <div slot="popover">Anchored via @floating-ui/dom</div>\n</Popover>`,
           },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/popover.js"></script>\n<fusion-popover placement="${popoverPlacement}">\n  <fusion-button variant="outlined">Toggle popover</fusion-button>\n  <div slot="popover">Anchored via @floating-ui/dom</div>\n</fusion-popover>`,
+          },
         ];
 
       default:
@@ -507,7 +531,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             id: 'bundle',
             label: 'Zero-Compile HTML',
             language: 'html',
-            code: `<script type="module" src="/bundle/${meta.webSubpath.split('/').pop()}.js"></script>`,
+            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/${meta.webSubpath.split('/').pop()}.js"></script>\n<${meta.tags[0]}></${meta.tags[0]}>`,
           },
         ];
     }
@@ -685,7 +709,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             style={{
               display: 'flex',
               flexWrap: 'wrap',
-              alignItems: 'flex-start',
+              alignItems: 'flex-end',
               gap: '24px',
               width: '100%',
               maxWidth: '680px',
@@ -900,7 +924,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
               </div>
             </Popover>
 
-            <div ref={menuAnchorRef} style={{ position: 'relative', display: 'inline-block' }}>
+            <div ref={setMenuAnchor} style={{ position: 'relative', display: 'inline-block' }}>
               <Button
                 variant="contained"
                 icon="chevron_down"
@@ -915,7 +939,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
               </Button>
               <Menu
                 open={menuOpen}
-                anchor={menuAnchorRef.current}
+                anchor={menuAnchor}
                 onAction={(e) => {
                   pushEvent('menu:action', (e as unknown as CustomEvent).detail);
                   setMenuOpen(false);

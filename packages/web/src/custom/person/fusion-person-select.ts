@@ -51,6 +51,7 @@ export class PersonSelectController implements ReactiveController {
   protected timer?: ReturnType<typeof setTimeout>;
   protected _isOpen = false;
   public selectedIds: Set<string> = new Set();
+  public selectedMap: Map<string, PersonInfo> = new Map();
 
   #host: FusionPersonSelect;
 
@@ -111,7 +112,9 @@ export class PersonSelectController implements ReactiveController {
   public async selectPersonInfo(person: PersonInfo): Promise<void> {
     await this.#host.updateComplete;
     this.selectedIds.clear();
+    this.selectedMap.clear();
     this.selectedIds.add(person.azureId);
+    this.selectedMap.set(person.azureId, person);
     this.#firePersonSelectEvent(person);
     this.#host.requestUpdate();
   }
@@ -182,17 +185,22 @@ export class PersonSelectController implements ReactiveController {
     if (this.#host.multiple) {
       if (this.selectedIds.has(azureId)) {
         this.selectedIds.delete(azureId);
+        this.selectedMap.delete(azureId);
       } else {
         this.selectedIds.add(azureId);
+        this.selectedMap.set(azureId, dataSource);
       }
     } else {
       this.isOpen = false;
       if (this.selectedIds.has(azureId)) {
         this.selectedIds.clear();
+        this.selectedMap.clear();
         personData = null;
       } else {
         this.selectedIds.clear();
+        this.selectedMap.clear();
         this.selectedIds.add(azureId);
+        this.selectedMap.set(azureId, dataSource);
       }
     }
 
@@ -201,6 +209,7 @@ export class PersonSelectController implements ReactiveController {
     if (personData === null || this.#host.selectedPerson === null) {
       this.clearInput();
       this.selectedIds.clear();
+      this.selectedMap.clear();
     }
   }
 
@@ -227,6 +236,7 @@ export class PersonSelectController implements ReactiveController {
     this.clearInput();
     if (this.selectedIds.size) {
       this.selectedIds.clear();
+      this.selectedMap.clear();
     }
     this.#firePersonSelectEvent(null);
   }
@@ -307,7 +317,7 @@ const personSelectStyles: CSSResult[] = [
       --fwc-list-item-vertical-padding: 0;
     }
     fusion-person-list-item {
-      --fwc-person-list-item-background: #ffffff;
+      --fwc-person-list-item-background: var(--eds-color-bg-neutral-surface, #ffffff);
     }
     .selected-persons fusion-textinput {
       opacity: 0;
@@ -582,11 +592,14 @@ export class FusionPersonSelect extends LitElement implements PersonSearchContro
   }
 
   protected selectedPersonsTemplate(): HTMLTemplateResult {
-    const { selectedIds } = this.controllers.element;
+    const { selectedIds, selectedMap } = this.controllers.element;
     if (selectedIds.size < 1 || this.controllers.element.isOpen) {
       return html``;
     }
-    const people = Array.from(selectedIds).map((sel) => ({ azureId: sel }));
+    const people = Array.from(selectedIds).map((sel) => ({
+      azureId: sel,
+      dataSource: selectedMap.get(sel),
+    }));
     return html`${cache(
       html`<ul id="selected-persons">
         ${repeat(
@@ -597,6 +610,7 @@ export class FusionPersonSelect extends LitElement implements PersonSearchContro
               <fusion-person-list-item
                 size="small"
                 azureid=${item.azureId}
+                .dataSource=${item.dataSource}
                 @click=${() => {
                   this.controllers.element.isOpen = true;
                 }}

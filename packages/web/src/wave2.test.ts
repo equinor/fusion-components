@@ -408,4 +408,43 @@ describe('Wave 2 components', () => {
 
     document.body.innerHTML = '';
   });
+
+  it('sizes fullwidth fusion-menu to its anchor width instead of viewport 100%', async () => {
+    const anchor = document.createElement('button');
+    anchor.getBoundingClientRect = () =>
+      ({
+        width: 220,
+        height: 40,
+        top: 10,
+        left: 10,
+        right: 230,
+        bottom: 50,
+        x: 10,
+        y: 10,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    const menu = document.createElement('fusion-menu') as HTMLElement & {
+      anchor: HTMLElement | null;
+      fullwidth: boolean;
+      open: boolean;
+      updateComplete: Promise<boolean>;
+    };
+    menu.innerHTML = '<fusion-list-item value="a">Alpha</fusion-list-item>';
+    document.body.append(anchor, menu);
+
+    menu.anchor = anchor;
+    menu.fullwidth = true;
+    menu.open = true;
+    await menu.updateComplete;
+
+    const surface = menu.shadowRoot?.querySelector('.surface') as HTMLElement;
+    expect(surface.style.width).toBe('220px');
+
+    menu.fullwidth = false;
+    await menu.updateComplete;
+    expect(surface.style.width).toBe('');
+
+    anchor.remove();
+    menu.remove();
+  });
 });

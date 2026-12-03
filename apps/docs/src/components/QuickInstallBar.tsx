@@ -1,24 +1,51 @@
 import { useState } from 'react';
 
-type InstallMode = 'pnpm' | 'npm' | 'bundle';
+type InstallMode = 'web' | 'react' | 'bundle';
 
 const COMMANDS: Record<InstallMode, string> = {
-  pnpm: 'pnpm add @equinor/fusion-components-web @equinor/fusion-components-react @equinor/eds-tokens',
-  npm: 'npm install @equinor/fusion-components-web @equinor/fusion-components-react @equinor/eds-tokens',
-  bundle: '<script type="module" src="/bundle/button.js"></script>',
+  web: 'pnpm add @equinor/fusion-components-web @equinor/eds-tokens',
+  react: 'pnpm add @equinor/fusion-components-react @equinor/eds-tokens',
+  bundle:
+    '<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/bundle/button.js"></script>',
 };
 
+function copyTextFallback(text: string): boolean {
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    textarea.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 export function QuickInstallBar() {
-  const [mode, setMode] = useState<InstallMode>('pnpm');
+  const [mode, setMode] = useState<InstallMode>('web');
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
+    let ok = false;
     try {
-      await navigator.clipboard.writeText(COMMANDS[mode]);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(COMMANDS[mode]);
+        ok = true;
+      }
+    } catch {
+      ok = false;
+    }
+    if (!ok) {
+      ok = copyTextFallback(COMMANDS[mode]);
+    }
+    if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
-    } catch {
-      setCopied(false);
     }
   };
 
@@ -26,7 +53,7 @@ export function QuickInstallBar() {
     <div className="doc-install-bar">
       <div className="doc-install-bar__tabs">
         <div className="doc-segmented" role="tablist" aria-label="Install method">
-          {(['pnpm', 'npm', 'bundle'] as InstallMode[]).map((m) => (
+          {(['web', 'react', 'bundle'] as InstallMode[]).map((m) => (
             <button
               key={m}
               type="button"
@@ -35,7 +62,7 @@ export function QuickInstallBar() {
               aria-selected={mode === m}
               onClick={() => setMode(m)}
             >
-              {m === 'bundle' ? 'Zero-Compile HTML' : m}
+              {m === 'web' ? 'Web (pnpm)' : m === 'react' ? 'React (pnpm)' : 'Zero-Compile HTML'}
             </button>
           ))}
         </div>

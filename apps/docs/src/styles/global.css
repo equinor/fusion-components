@@ -1353,6 +1353,37 @@ a.doc-card:hover {
 }
 
 @media (max-width: 640px) {
+  .doc-topbar {
+    padding-inline: 12px;
+    gap: 8px;
+  }
+
+  .doc-topbar__left,
+  .doc-topbar__right {
+    gap: 8px;
+  }
+
+  .doc-topbar__eds-pill,
+  .doc-search-trigger__text,
+  .doc-search-trigger kbd,
+  #theme-label {
+    display: none;
+  }
+
+  .doc-search-trigger {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .doc-icon-btn {
+    padding: 0 8px;
+  }
+
+  .doc-brand span {
+    font-size: 0.875rem;
+  }
+
   .doc-grid-4,
   .doc-grid-3 {
     grid-template-columns: minmax(0, 1fr);
