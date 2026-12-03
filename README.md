@@ -1,5 +1,7 @@
 # Fusion Components
 
+**Live documentation & interactive playground:** [https://equinor.github.io/fusion-components/](https://equinor.github.io/fusion-components/)
+
 Consolidated visual component monorepo for Equinor Fusion — Web Components (Lit 3 + EDS v2 tokens), React wrappers (`@lit/react`), an A2UI v1.0 catalog + `<fwc-a2ui-surface>`, an opt-in Fusion Framework integration package (`@equinor/fusion-components-framework`), and an Astro documentation & interactive playground site.
 
 ### Custom element naming schema
