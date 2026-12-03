@@ -1,7 +1,7 @@
 import { css, html, LitElement, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 
-export const FUSION_AVATAR_TAG = 'fusion-avatar';
+export const FUSION_AVATAR_TAG = 'fwc-avatar';
 
 export type FusionAvatarSize = 'x-small' | 'small' | 'medium' | 'large';
 export type FusionAvatarColor =
@@ -19,9 +19,9 @@ export type FusionAvatarColor =
  * Fusion avatar primitive displaying an image, initials, or slotted fallback
  * with optional click interaction, border ring, and badge overlay slot.
  *
- * @element fusion-avatar
+ * @element fwc-avatar
  * @slot - Fallback content (initials or icon) when `src` is absent or fails to load.
- * @slot badge - Optional overlay `<fusion-badge>` anchored around the avatar perimeter.
+ * @slot badge - Optional overlay `<fwc-badge>` anchored around the avatar perimeter.
  * @fires fusion-click - Fired when a clickable avatar is activated.
  */
 export class FusionAvatar extends LitElement {

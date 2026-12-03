@@ -24,7 +24,7 @@ function mapA2uiTextFieldType(variant?: string): FusionTextInputType {
 }
 
 export class FusionA2uiTextFieldElement extends A2uiLitElement<typeof FusionA2uiTextFieldApi> {
-  static readonly tagName = 'fusion-a2ui-textfield';
+  static readonly tagName = 'fwc-a2ui-textfield';
 
   protected override readonly api = FusionA2uiTextFieldApi;
 
@@ -41,7 +41,7 @@ export class FusionA2uiTextFieldElement extends A2uiLitElement<typeof FusionA2ui
 
     if (props.variant === 'longText') {
       return html`
-        <fusion-textarea
+        <fwc-textarea
           variant="outlined"
           label=${props.label ?? nothing}
           .value=${value}
@@ -50,12 +50,12 @@ export class FusionA2uiTextFieldElement extends A2uiLitElement<typeof FusionA2ui
           @fusion-input=${(event: CustomEvent<FusionTextAreaDetail>) => {
             props.setValue?.(event.detail.value);
           }}
-        ></fusion-textarea>
+        ></fwc-textarea>
       `;
     }
 
     return html`
-      <fusion-textinput
+      <fwc-textinput
         variant="outlined"
         type=${mapA2uiTextFieldType(props.variant)}
         label=${props.label ?? nothing}
@@ -65,7 +65,7 @@ export class FusionA2uiTextFieldElement extends A2uiLitElement<typeof FusionA2ui
         @fusion-input=${(event: CustomEvent<FusionTextInputDetail>) => {
           props.setValue?.(event.detail.value);
         }}
-      ></fusion-textinput>
+      ></fwc-textinput>
     `;
   }
 }

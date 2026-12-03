@@ -13,7 +13,7 @@ import { personStyle } from './style.css.js';
 import type { PersonInfo, PersonItemSize } from './types.js';
 import { mapResolveToPersonInfo } from './utils.js';
 
-export const FUSION_PERSON_CARD_TAG = 'fusion-person-card';
+export const FUSION_PERSON_CARD_TAG = 'fwc-person-card';
 
 const styleSizes = css`
   :host .person-card__section {
@@ -209,7 +209,7 @@ const cardStyle: CSSResult = css`
     padding: 0.5em;
     border-radius: 100%;
   }
-  .copyable-text .copyable-text__button fusion-icon {
+  .copyable-text .copyable-text__button fwc-icon {
     position: relative;
     top: 0.2em;
   }
@@ -224,7 +224,7 @@ const cardStyle: CSSResult = css`
  * Teams chat/call, Delve), copyable contact fields, expandable Entra/UPN/employee
  * metadata, manager, and project/task allocations.
  *
- * @element fusion-person-card
+ * @element fwc-person-card
  */
 export class FusionPersonCard extends PersonBaseElement {
   static override styles: CSSResult[] = [personStyle, styleSizes, cardStyle];
@@ -267,8 +267,8 @@ export class FusionPersonCard extends PersonBaseElement {
       const { title, href, icon, hasValue, blank } = props;
       const iconElement =
         icon === 'delveIcon'
-          ? html`<fusion-icon>${delveIcon}</fusion-icon>`
-          : html`<fusion-icon icon=${icon}></fusion-icon>`;
+          ? html`<fwc-icon>${delveIcon}</fwc-icon>`
+          : html`<fwc-icon icon=${icon}></fwc-icon>`;
 
       if (!hasValue) {
         return html`
@@ -356,7 +356,7 @@ export class FusionPersonCard extends PersonBaseElement {
         @click=${() => this.copyToClipboard(value)}
         title=${title}
       >
-        <fusion-icon icon="copy"></fusion-icon>
+        <fwc-icon icon="copy"></fwc-icon>
       </button>
     `;
   }
@@ -366,8 +366,8 @@ export class FusionPersonCard extends PersonBaseElement {
       <div class="person-card-info__link copyable-text" title=${title}>
         ${
           icon === 'entraIcon'
-            ? html`<fusion-icon class="person-card-info__icon">${entraIcon}</fusion-icon>`
-            : html`<fusion-icon class="person-card-info__icon" icon=${icon}></fusion-icon>`
+            ? html`<fwc-icon class="person-card-info__icon">${entraIcon}</fwc-icon>`
+            : html`<fwc-icon class="person-card-info__icon" icon=${icon}></fwc-icon>`
         }
         ${
           href
@@ -432,7 +432,7 @@ export class FusionPersonCard extends PersonBaseElement {
 
     return html`
       <div class="person-card-info__link copyable-text" title=${title}>
-        <fusion-icon class="person-card-info__icon">${entraIcon}</fusion-icon>
+        <fwc-icon class="person-card-info__icon">${entraIcon}</fwc-icon>
         <p class="person-card-info__text">${details.azureId}</p>
         <div class="copyable-text__actions">
           ${this.renderCopyToClipboardIcon(details.azureId, 'Copy to clipboard')}
@@ -444,7 +444,7 @@ export class FusionPersonCard extends PersonBaseElement {
             }}
             title="Open in ${details.applicationId ? 'Azure Portal' : 'People Search'}"
           >
-            <fusion-icon icon="external_link"></fusion-icon>
+            <fwc-icon icon="external_link"></fwc-icon>
           </button>
         </div>
       </div>
@@ -462,7 +462,7 @@ export class FusionPersonCard extends PersonBaseElement {
 
     return html`
       <div class="person-card-info__link copyable-text" title="Application ID">
-        <fusion-icon class="person-card-info__icon" icon="apps"></fusion-icon>
+        <fwc-icon class="person-card-info__icon" icon="apps"></fwc-icon>
         <p class="person-card-info__text">${details.applicationId}</p>
         <div class="copyable-text__actions">
           ${this.renderCopyToClipboardIcon(details.applicationId, 'Copy to clipboard')}
@@ -474,7 +474,7 @@ export class FusionPersonCard extends PersonBaseElement {
             }}
             title="Open in Azure Portal"
           >
-            <fusion-icon icon="external_link"></fusion-icon>
+            <fwc-icon icon="external_link"></fwc-icon>
           </button>
         </div>
       </div>
@@ -576,22 +576,22 @@ export class FusionPersonCard extends PersonBaseElement {
   protected renderPending(): TemplateResult {
     return html`
       <div class="person-card__heading">
-        <fusion-skeleton-wrapper direction="horizontal">
-          <fusion-skeleton size=${this.size} variant="circle" icon="image"></fusion-skeleton>
-          <fusion-skeleton-wrapper direction="vertical">
-            <fusion-skeleton size="small" variant="text"></fusion-skeleton>
-            <fusion-skeleton size="small" variant="text"></fusion-skeleton>
-          </fusion-skeleton-wrapper>
-        </fusion-skeleton-wrapper>
+        <fwc-skeleton-wrapper direction="horizontal">
+          <fwc-skeleton size=${this.size} variant="circle" icon="image"></fwc-skeleton>
+          <fwc-skeleton-wrapper direction="vertical">
+            <fwc-skeleton size="small" variant="text"></fwc-skeleton>
+            <fwc-skeleton size="small" variant="text"></fwc-skeleton>
+          </fwc-skeleton-wrapper>
+        </fwc-skeleton-wrapper>
       </div>
       <div class="person-card__content">
         <div class="info-item_heading">
-          <fusion-skeleton-wrapper direction="vertical">
-            <fusion-skeleton size="small" variant="text"></fusion-skeleton>
-            <fusion-skeleton size="small" variant="text"></fusion-skeleton>
-            <fusion-skeleton size="small" variant="text"></fusion-skeleton>
-            <fusion-skeleton size="small" variant="text"></fusion-skeleton>
-          </fusion-skeleton-wrapper>
+          <fwc-skeleton-wrapper direction="vertical">
+            <fwc-skeleton size="small" variant="text"></fwc-skeleton>
+            <fwc-skeleton size="small" variant="text"></fwc-skeleton>
+            <fwc-skeleton size="small" variant="text"></fwc-skeleton>
+            <fwc-skeleton size="small" variant="text"></fwc-skeleton>
+          </fwc-skeleton-wrapper>
         </div>
       </div>
     `;
@@ -621,11 +621,11 @@ export class FusionPersonCard extends PersonBaseElement {
                 <div class="person-card__heading">
                   <div class="fwc-person-avatar">
                     <slot name="avatar">
-                      <fusion-person-avatar
+                      <fwc-person-avatar
                         size=${avatarSize}
                         .dataSource=${person}
                         trigger="none"
-                      ></fusion-person-avatar>
+                      ></fwc-person-avatar>
                     </slot>
                   </div>
                   <div class="person-card__header">
@@ -638,9 +638,9 @@ export class FusionPersonCard extends PersonBaseElement {
                   ${
                     !person.applicationId && person.azureId
                       ? html`
-                          <fusion-person-card-additional-info
+                          <fwc-person-card-additional-info
                             azureid=${person.azureId}
-                          ></fusion-person-card-additional-info>
+                          ></fwc-person-card-additional-info>
                         `
                       : null
                   }

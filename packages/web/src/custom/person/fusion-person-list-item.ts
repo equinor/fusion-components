@@ -9,7 +9,7 @@ import { personStyle } from './style.css.js';
 import type { PersonInfo, PersonItemSize } from './types.js';
 import { mapResolveToPersonInfo } from './utils.js';
 
-export const FUSION_PERSON_LIST_ITEM_TAG = 'fusion-person-list-item';
+export const FUSION_PERSON_LIST_ITEM_TAG = 'fwc-person-list-item';
 
 const listItemStyle: CSSResult = css`
   :host {
@@ -78,7 +78,7 @@ const listItemStyle: CSSResult = css`
  * Element for displaying a person list item row with avatar, name, department,
  * and optional trailing toolbar slot.
  *
- * @element fusion-person-list-item
+ * @element fwc-person-list-item
  */
 export class FusionPersonListItem extends PersonBaseElement {
   static override styles: CSSResult[] = [listItemStyle, personStyle];
@@ -120,7 +120,7 @@ export class FusionPersonListItem extends PersonBaseElement {
             return html`
               <div class="person-list__about">
                 <div class="person-list__avatar">
-                  <fusion-person-avatar .dataSource=${person} size="small"></fusion-person-avatar>
+                  <fwc-person-avatar .dataSource=${person} size="small"></fwc-person-avatar>
                 </div>
                 <div class="person-list__content">
                   ${this.renderTitle(person)} ${this.renderDepartment(person)}
@@ -130,8 +130,7 @@ export class FusionPersonListItem extends PersonBaseElement {
             `;
           },
           pending: () => this.renderPending(),
-          error: () =>
-            html`<fusion-skeleton size="medium" variant="text" inactive></fusion-skeleton>`,
+          error: () => html`<fwc-skeleton size="medium" variant="text" inactive></fwc-skeleton>`,
         })}
       </div>
     `;
@@ -142,22 +141,22 @@ export class FusionPersonListItem extends PersonBaseElement {
     return html`
       <div class="person-list__about">
         <div class="person-list__avatar">
-          <fusion-skeleton
+          <fwc-skeleton
             class="person-list__avatar"
             size=${iconSize}
             variant="circle"
             icon="image"
-          ></fusion-skeleton>
+          ></fwc-skeleton>
         </div>
         <div class="person-list__content">
-          <fusion-skeleton-wrapper direction="vertical">
-            <fusion-skeleton size="small" variant="text"></fusion-skeleton>
-            <fusion-skeleton size="small" variant="text"></fusion-skeleton>
-          </fusion-skeleton-wrapper>
+          <fwc-skeleton-wrapper direction="vertical">
+            <fwc-skeleton size="small" variant="text"></fwc-skeleton>
+            <fwc-skeleton size="small" variant="text"></fwc-skeleton>
+          </fwc-skeleton-wrapper>
         </div>
       </div>
       <div class="person-list__toolbar">
-        <fusion-skeleton size="small" variant="circle"></fusion-skeleton>
+        <fwc-skeleton size="small" variant="circle"></fwc-skeleton>
       </div>
     `;
   }

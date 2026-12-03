@@ -29,7 +29,7 @@ import { defineFusionPersonListItem } from './fusion-person-list-item.js';
 import { PersonInfoTask, type PersonSearchControllerHost, PersonSearchTask } from './tasks.js';
 import type { PersonInfo, PersonSearchResult } from './types.js';
 
-export const FUSION_PERSON_SELECT_TAG = 'fusion-person-select';
+export const FUSION_PERSON_SELECT_TAG = 'fwc-person-select';
 
 export interface PersonSelectEventDetail {
   selected: PersonInfo | null;
@@ -310,16 +310,16 @@ export class PersonSelectController implements ReactiveController {
 const personSelectStyles: CSSResult[] = [
   sddStyles,
   css`
-    fusion-list {
+    fwc-list {
       --fwc-list-side-padding: 0.5rem;
     }
-    fusion-list-item {
+    fwc-list-item {
       --fwc-list-item-vertical-padding: 0;
     }
-    fusion-person-list-item {
+    fwc-person-list-item {
       --fwc-person-list-item-background: var(--eds-color-bg-neutral-surface, #ffffff);
     }
-    .selected-persons fusion-textinput {
+    .selected-persons fwc-textinput {
       opacity: 0;
     }
     #selected-persons {
@@ -364,9 +364,9 @@ const personSelectStyles: CSSResult[] = [
 ];
 
 /**
- * Interactive single/multi person search dropdown backed by `<fusion-person-provider>`.
+ * Interactive single/multi person search dropdown backed by `<fwc-person-provider>`.
  *
- * @element fusion-person-select
+ * @element fwc-person-select
  * @fires select - Dispatched with `{ selected: PersonInfo | null }`.
  */
 export class FusionPersonSelect extends LitElement implements PersonSearchControllerHost {
@@ -475,13 +475,13 @@ export class FusionPersonSelect extends LitElement implements PersonSearchContro
   @property({ type: Boolean })
   override autofocus = false;
 
-  @query('fusion-textinput')
+  @query('fwc-textinput')
   textInputElement!: FusionTextInput;
 
-  @query('fusion-list')
+  @query('fwc-list')
   listElement!: FusionList;
 
-  @queryAll('fusion-list-item:not([disabled])')
+  @queryAll('fwc-list-item:not([disabled])')
   listItems!: NodeListOf<FusionListItem>;
 
   protected tasks = {
@@ -522,30 +522,30 @@ export class FusionPersonSelect extends LitElement implements PersonSearchContro
     }
 
     const pendingListItem = (): HTMLTemplateResult => html`
-      <fusion-list-item disabled>
-        <fusion-dots-progress size="small" color="primary"></fusion-dots-progress>
-      </fusion-list-item>
+      <fwc-list-item disabled>
+        <fwc-dots-progress size="small" color="primary"></fwc-dots-progress>
+      </fwc-list-item>
     `;
 
     const errorListItem = (e: unknown): HTMLTemplateResult => html`
-      <fusion-list-item disabled class="item-error">
+      <fwc-list-item disabled class="item-error">
         <span class="item-text"><span class="item-title">${String(e)}</span></span>
-      </fusion-list-item>
+      </fwc-list-item>
     `;
 
     const renderListItems = (result: PersonSearchResult): HTMLTemplateResult => {
       if (!result.length && this.search.length < 3) {
         return html`
-          <fusion-list-item disabled aria-disabled="true">
+          <fwc-list-item disabled aria-disabled="true">
             ${this.initialText || 'Start typing to search.'}
-          </fusion-list-item>
+          </fwc-list-item>
         `;
       }
       if (!result.length && this.search.length) {
         return html`
-          <fusion-list-item disabled aria-disabled="true">
+          <fwc-list-item disabled aria-disabled="true">
             No matching person found
-          </fusion-list-item>
+          </fwc-list-item>
         `;
       }
 
@@ -554,30 +554,30 @@ export class FusionPersonSelect extends LitElement implements PersonSearchContro
           result,
           (item) => item.azureId,
           (item) => html`
-            <fusion-list-item
+            <fwc-list-item
               graphic="avatar"
               ?activated=${this.controllers.element.selectedIds.has(item.azureId)}
               .dataSource=${item}
             >
-              <fusion-person-avatar
+              <fwc-person-avatar
                 .azureId=${item.azureId}
                 .dataSource=${item}
                 size="small"
                 slot="graphic"
                 trigger="none"
-              ></fusion-person-avatar>
+              ></fwc-person-avatar>
               <span class="item-text">
                 ${item.name ? html`<span class="item-title">${item.name}</span>` : null}
                 ${item.mail ? html`<span class="item-subtitle" slot="secondary">${item.mail}</span>` : null}
               </span>
-            </fusion-list-item>
+            </fwc-list-item>
           `,
         )}
       `;
     };
 
     return html`
-      <fusion-list
+      <fwc-list
         activatable
         ?multi=${this.multiple}
         @action=${this.controllers.element.handleSelect}
@@ -587,7 +587,7 @@ export class FusionPersonSelect extends LitElement implements PersonSearchContro
           pending: pendingListItem,
           error: errorListItem,
         })}
-      </fusion-list>
+      </fwc-list>
     `;
   }
 
@@ -607,14 +607,14 @@ export class FusionPersonSelect extends LitElement implements PersonSearchContro
           (item) => item.azureId,
           (item) => html`
             <li>
-              <fusion-person-list-item
+              <fwc-person-list-item
                 size="small"
                 azureid=${item.azureId}
                 .dataSource=${item.dataSource}
                 @click=${() => {
                   this.controllers.element.isOpen = true;
                 }}
-              ></fusion-person-list-item>
+              ></fwc-person-list-item>
             </li>
           `,
         )}
@@ -643,7 +643,7 @@ export class FusionPersonSelect extends LitElement implements PersonSearchContro
         <div class="input">
           <slot name="leading"></slot>
           ${this.selectedPersonsTemplate()}
-          <fusion-textinput
+          <fwc-textinput
             label=${ifDefined(this.label || undefined)}
             type="text"
             .value=${this.value}
@@ -662,7 +662,7 @@ export class FusionPersonSelect extends LitElement implements PersonSearchContro
               this.value = target.value;
             }}
           >
-          </fusion-textinput>
+          </fwc-textinput>
           ${
             this.controllers.element.selectedIds.size || this.controllers.element.isOpen
               ? html`
@@ -674,7 +674,7 @@ export class FusionPersonSelect extends LitElement implements PersonSearchContro
                     @click=${this.controllers.element.closeClick}
                     @keydown=${this.controllers.element.closeClick}
                   >
-                    <fusion-icon name=${this.trailingIcon}></fusion-icon>
+                    <fwc-icon name=${this.trailingIcon}></fwc-icon>
                   </button>
                 `
               : null

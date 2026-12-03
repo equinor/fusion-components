@@ -21,7 +21,7 @@ describe('@equinor/fusion-components-markdown', () => {
     expect(customElements.get(FUSION_MARKDOWN_EDITOR_TAG)).toBeDefined();
   });
 
-  it('renders markdown headings, lists, and code blocks safely in fusion-markdown-viewer', async () => {
+  it('renders markdown headings, lists, and code blocks safely in fwc-markdown-viewer', async () => {
     const viewer = document.createElement(FUSION_MARKDOWN_VIEWER_TAG) as FusionMarkdownViewer;
     viewer.value =
       '# Fusion Markdown\n\n- Item A\n- Item B\n\n```js\nconst x = 42;\n```\n\n<script>alert(1)</script>';
@@ -110,9 +110,9 @@ describe('@equinor/fusion-components-markdown', () => {
     viewer.remove();
   });
 
-  it('supports camelCase menusize and minheight HTML attributes on fusion-markdown-editor', async () => {
+  it('supports camelCase menusize and minheight HTML attributes on fwc-markdown-editor', async () => {
     document.body.innerHTML =
-      '<fusion-markdown-editor menuSize="large" minHeight="200px">## Title</fusion-markdown-editor>';
+      '<fwc-markdown-editor menuSize="large" minHeight="200px">## Title</fwc-markdown-editor>';
     const editor = document.querySelector(FUSION_MARKDOWN_EDITOR_TAG) as FusionMarkdownEditor;
     await editor.updateComplete;
 

@@ -22,7 +22,7 @@ describe('FusionButton', () => {
 
   it('supports dense, outlined, ghost, expandContent, and trailingIcon attributes', async () => {
     document.body.innerHTML = `
-      <fusion-button variant="outlined" color="danger" dense expandContent trailingIcon icon="notifications" label="Alert"></fusion-button>
+      <fwc-button variant="outlined" color="danger" dense expandContent trailingIcon icon="notifications" label="Alert"></fwc-button>
     `;
     const el = document.querySelector(FUSION_BUTTON_TAG) as FusionButton;
     await el.updateComplete;
@@ -33,7 +33,7 @@ describe('FusionButton', () => {
     expect(el.dense).toBe(true);
     expect(el.expandContent).toBe(true);
     expect(el.trailingIcon).toBe(true);
-    expect(nativeButton?.querySelector('fusion-icon')?.getAttribute('name')).toBe('notifications');
+    expect(nativeButton?.querySelector('fwc-icon')?.getAttribute('name')).toBe('notifications');
   });
 
   it('dispatches fusion-click with variant detail when clicked', async () => {

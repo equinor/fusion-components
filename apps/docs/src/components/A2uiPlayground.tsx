@@ -437,7 +437,7 @@ export function A2uiPlayground() {
           <div className="doc-studio-pane">
             <div className="doc-studio-pane__head">
               <span>
-                Live Surface — <code>&lt;fusion-a2ui-surface&gt;</code>
+                Live Surface — <code>&lt;fwc-a2ui-surface&gt;</code>
               </span>
               <fieldset
                 className="doc-segmented"
@@ -494,9 +494,9 @@ export function A2uiPlayground() {
           },
           {
             id: 'web',
-            label: 'Web Component (<fusion-a2ui-surface>)',
+            label: 'Web Component (<fwc-a2ui-surface>)',
             language: 'html',
-            code: `import '@equinor/fusion-components-a2ui';\n\nconst surface = document.createElement('fusion-a2ui-surface');\nsurface.messages = messages;\nsurface.addEventListener('fusion-a2ui-action', (e) => console.log(e.detail));\ndocument.body.append(surface);`,
+            code: `import '@equinor/fusion-components-a2ui';\n\nconst surface = document.createElement('fwc-a2ui-surface');\nsurface.messages = messages;\nsurface.addEventListener('fusion-a2ui-action', (e) => console.log(e.detail));\ndocument.body.append(surface);`,
           },
         ]}
       />

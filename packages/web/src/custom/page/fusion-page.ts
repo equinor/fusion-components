@@ -1,12 +1,12 @@
 import { css, html, LitElement } from 'lit';
 
-export const FUSION_PAGE_TAG = 'fusion-page';
+export const FUSION_PAGE_TAG = 'fwc-page';
 
 /**
  * Application page shell composing header, scrollable main content, and footer regions.
  *
- * @element fusion-page
- * @slot header - Optional sticky page header (`fusion-page-header`).
+ * @element fwc-page
+ * @slot header - Optional sticky page header (`fwc-page-header`).
  * @slot main - Primary page content.
  * @slot footer - Optional page footer.
  */

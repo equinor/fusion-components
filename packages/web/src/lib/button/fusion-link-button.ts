@@ -3,16 +3,16 @@ import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { defineFusionIcon, type FusionIconName } from '../icon/fusion-icon.js';
 
-export const FUSION_LINK_BUTTON_TAG = 'fusion-link-button';
+export const FUSION_LINK_BUTTON_TAG = 'fwc-link-button';
 
 export type FusionLinkButtonTarget = '_blank' | '_parent' | '_self' | '_top';
 export type FusionLinkButtonVariant = 'contained' | 'outlined' | 'ghost';
 export type FusionLinkButtonColor = 'primary' | 'secondary' | 'danger';
 
 /**
- * Anchor link styled identically to `fusion-button` with EDS v2 tokens.
+ * Anchor link styled identically to `fwc-button` with EDS v2 tokens.
  *
- * @element fusion-link-button
+ * @element fwc-link-button
  */
 export class FusionLinkButton extends LitElement {
   static override styles = css`
@@ -153,7 +153,7 @@ export class FusionLinkButton extends LitElement {
       border-color: transparent;
     }
 
-    fusion-icon {
+    fwc-icon {
       width: 1.125rem;
       height: 1.125rem;
       flex-shrink: 0;
@@ -214,7 +214,7 @@ export class FusionLinkButton extends LitElement {
   trailingIcon = false;
 
   override render() {
-    const iconEl = this.icon ? html`<fusion-icon name=${this.icon}></fusion-icon>` : nothing;
+    const iconEl = this.icon ? html`<fwc-icon name=${this.icon}></fwc-icon>` : nothing;
     const relValue = this.rel ?? (this.target === '_blank' ? 'noopener noreferrer' : undefined);
     return html`
       <a

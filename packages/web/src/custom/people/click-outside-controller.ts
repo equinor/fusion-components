@@ -45,10 +45,7 @@ export class ClickOutsideController implements ReactiveController {
         event.composedPath().includes(this.#host) ||
         event.composedPath().some((el) => {
           const element = el as HTMLElement;
-          return (
-            element.tagName === 'FUSION-PEOPLE-PICKER-LIST-ITEM' ||
-            element.tagName === 'FWC-PEOPLE-PICKER-LIST-ITEM'
-          );
+          return element.tagName === 'FWC-PEOPLE-PICKER-LIST-ITEM';
         })
       ) {
         return;

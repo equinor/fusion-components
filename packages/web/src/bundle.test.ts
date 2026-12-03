@@ -71,63 +71,63 @@ describe('direct-DOM browser ESM bundles', () => {
 
   it('registers and renders custom elements directly from dist/bundle/index.js', async () => {
     const mod = await import(pathToFileURL(resolve(bundleDir, 'index.js')).href);
-    expect(mod.FUSION_BUTTON_TAG).toBe('fusion-button');
-    expect(mod.FUSION_BADGE_TAG).toBe('fusion-badge');
-    expect(mod.FUSION_CHECKBOX_TAG).toBe('fusion-checkbox');
-    expect(mod.FUSION_TEXTINPUT_TAG).toBe('fusion-textinput');
-    expect(mod.FUSION_STAR_PROGRESS_TAG).toBe('fusion-star-progress');
+    expect(mod.FUSION_BUTTON_TAG).toBe('fwc-button');
+    expect(mod.FUSION_BADGE_TAG).toBe('fwc-badge');
+    expect(mod.FUSION_CHECKBOX_TAG).toBe('fwc-checkbox');
+    expect(mod.FUSION_TEXTINPUT_TAG).toBe('fwc-textinput');
+    expect(mod.FUSION_STAR_PROGRESS_TAG).toBe('fwc-star-progress');
 
     const expectedTags = [
-      'fusion-avatar',
-      'fusion-badge',
-      'fusion-button',
-      'fusion-check-list-item',
-      'fusion-checkbox',
-      'fusion-chip',
-      'fusion-circular-progress',
-      'fusion-daterange',
-      'fusion-datetime',
-      'fusion-divider',
-      'fusion-dots-progress',
-      'fusion-formfield',
-      'fusion-icon',
-      'fusion-icon-button',
-      'fusion-icon-button-toggle',
-      'fusion-intersection',
-      'fusion-layout',
-      'fusion-link-button',
-      'fusion-list',
-      'fusion-list-item',
-      'fusion-menu',
-      'fusion-page',
-      'fusion-page-header',
-      'fusion-people-picker',
-      'fusion-people-viewer',
-      'fusion-person-avatar',
-      'fusion-person-card',
-      'fusion-person-list-item',
-      'fusion-person-provider',
-      'fusion-person-select',
-      'fusion-person-table-cell',
-      'fusion-picture',
-      'fusion-popover',
-      'fusion-radio',
-      'fusion-radio-list-item',
-      'fusion-ripple',
-      'fusion-searchable-dropdown',
-      'fusion-searchable-dropdown-provider',
-      'fusion-select',
-      'fusion-skeleton',
-      'fusion-star-progress',
-      'fusion-switch',
-      'fusion-textarea',
-      'fusion-textinput',
+      'fwc-avatar',
+      'fwc-badge',
+      'fwc-button',
+      'fwc-check-list-item',
+      'fwc-checkbox',
+      'fwc-chip',
+      'fwc-circular-progress',
+      'fwc-daterange',
+      'fwc-datetime',
+      'fwc-divider',
+      'fwc-dots-progress',
+      'fwc-formfield',
+      'fwc-icon',
+      'fwc-icon-button',
+      'fwc-icon-button-toggle',
+      'fwc-intersection',
+      'fwc-layout',
+      'fwc-link-button',
+      'fwc-list',
+      'fwc-list-item',
+      'fwc-menu',
+      'fwc-page',
+      'fwc-page-header',
+      'fwc-people-picker',
+      'fwc-people-viewer',
+      'fwc-person-avatar',
+      'fwc-person-card',
+      'fwc-person-list-item',
+      'fwc-person-provider',
+      'fwc-person-select',
+      'fwc-person-table-cell',
+      'fwc-picture',
+      'fwc-popover',
+      'fwc-radio',
+      'fwc-radio-list-item',
+      'fwc-ripple',
+      'fwc-searchable-dropdown',
+      'fwc-searchable-dropdown-provider',
+      'fwc-select',
+      'fwc-skeleton',
+      'fwc-star-progress',
+      'fwc-switch',
+      'fwc-textarea',
+      'fwc-textinput',
     ];
     for (const tag of expectedTags) {
       expect(customElements.get(tag), `${tag} should be registered`).toBeDefined();
     }
 
-    const button = document.createElement('fusion-button');
+    const button = document.createElement('fwc-button');
     button.textContent = 'Direct DOM';
     document.body.append(button);
     // Bundle test dynamically imports the element at runtime without importing LitElement types
@@ -136,7 +136,7 @@ describe('direct-DOM browser ESM bundles', () => {
     expect(button.shadowRoot?.querySelector('button')).not.toBeNull();
     button.remove();
 
-    const checkbox = document.createElement('fusion-checkbox');
+    const checkbox = document.createElement('fwc-checkbox');
     document.body.append(checkbox);
     // Bundle test dynamically imports the element at runtime without importing LitElement types
     const checkboxLit = checkbox as unknown as { updateComplete: Promise<boolean> };
@@ -146,7 +146,7 @@ describe('direct-DOM browser ESM bundles', () => {
 
     const buttonBundle = await import(pathToFileURL(resolve(bundleDir, 'button.js')).href);
     const checkboxBundle = await import(pathToFileURL(resolve(bundleDir, 'checkbox.js')).href);
-    expect(buttonBundle.FUSION_BUTTON_TAG).toBe('fusion-button');
-    expect(checkboxBundle.FUSION_CHECKBOX_TAG).toBe('fusion-checkbox');
+    expect(buttonBundle.FUSION_BUTTON_TAG).toBe('fwc-button');
+    expect(checkboxBundle.FUSION_CHECKBOX_TAG).toBe('fwc-checkbox');
   });
 });

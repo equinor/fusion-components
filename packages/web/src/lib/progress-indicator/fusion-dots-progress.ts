@@ -2,12 +2,12 @@ import { css, html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import type { FusionProgressColor, FusionProgressSize } from './fusion-circular-progress.js';
 
-export const FUSION_DOTS_PROGRESS_TAG = 'fusion-dots-progress';
+export const FUSION_DOTS_PROGRESS_TAG = 'fwc-dots-progress';
 
 /**
  * Fusion three-dot pulsing progress indicator styled with EDS v2 tokens.
  *
- * @element fusion-dots-progress
+ * @element fwc-dots-progress
  */
 export class FusionDotsProgress extends LitElement {
   static override styles = css`

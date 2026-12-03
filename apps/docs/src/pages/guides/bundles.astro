@@ -7,19 +7,19 @@ const bundleTabs = [
     id: 'single',
     label: 'Per-Component Bundle (HTML)',
     language: 'html' as const,
-    code: `<!doctype html>\n<html lang="en" data-color-scheme="light">\n<head>\n  <link rel="stylesheet" href="https://cdn.example/fusion-components-web/dist/tokens.css" />\n  <script type="module" src="https://cdn.example/fusion-components-web/dist/bundle/button.js"></script>\n  <script type="module" src="https://cdn.example/fusion-components-web/dist/bundle/badge.js"></script>\n</head>\n<body>\n  <fusion-button variant="primary">Zero-compile action</fusion-button>\n  <fusion-badge tone="success">Ready</fusion-badge>\n</body>\n</html>`,
+    code: `<!doctype html>\n<html lang="en" data-color-scheme="light">\n<head>\n  <link rel="stylesheet" href="https://cdn.example/fusion-components-web/dist/tokens.css" />\n  <script type="module" src="https://cdn.example/fusion-components-web/dist/bundle/button.js"></script>\n  <script type="module" src="https://cdn.example/fusion-components-web/dist/bundle/badge.js"></script>\n</head>\n<body>\n  <fwc-button variant="primary">Zero-compile action</fwc-button>\n  <fwc-badge tone="success">Ready</fwc-badge>\n</body>\n</html>`,
   },
   {
     id: 'full',
     label: 'Full Library + People Mock',
     language: 'html' as const,
-    code: `<script type="module">\n  import '@equinor/fusion-components-web/bundle';\n  import { createMockPersonResolver } from '@equinor/fusion-components-web/bundle/person-mock';\n\n  const provider = document.querySelector('fusion-person-provider');\n  provider.resolver = createMockPersonResolver({ delayMs: 0 });\n</script>`,
+    code: `<script type="module">\n  import '@equinor/fusion-components-web/bundle';\n  import { createMockPersonResolver } from '@equinor/fusion-components-web/bundle/person-mock';\n\n  const provider = document.querySelector('fwc-person-provider');\n  provider.resolver = createMockPersonResolver({ delayMs: 0 });\n</script>`,
   },
   {
     id: 'markdown',
     label: 'Standalone Markdown Bundle',
     language: 'html' as const,
-    code: `<script type="module" src="/packages/markdown/dist/bundle/viewer.js"></script>\n<fusion-markdown-viewer>\n  # Rendered with zero bundler\n</fusion-markdown-viewer>`,
+    code: `<script type="module" src="/packages/markdown/dist/bundle/viewer.js"></script>\n<fwc-markdown-viewer>\n  # Rendered with zero bundler\n</fwc-markdown-viewer>`,
   },
 ];
 ---

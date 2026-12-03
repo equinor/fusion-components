@@ -15,7 +15,7 @@ export type FusionBadgeColor =
 export type FusionBadgePosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 export type FusionBadgeSize = 'x-small' | 'small' | 'medium' | 'large' | 'sm' | 'md';
 
-export const FUSION_BADGE_TAG = 'fusion-badge';
+export const FUSION_BADGE_TAG = 'fwc-badge';
 
 const CIRCULAR_SIZES = new Set<string>(['x-small', 'small', 'medium', 'large']);
 
@@ -24,8 +24,8 @@ const CIRCULAR_SIZES = new Set<string>(['x-small', 'small', 'medium', 'large']);
  * `color`, `size`, `position`, `circular`, `value`, `icon`, `disabled`, slotted icon/text)
  * and semantic status pills (`tone`, `emphasis`, `size="sm"|"md"`).
  *
- * @element fusion-badge
- * @slot - Badge content (text or `<fusion-icon>`).
+ * @element fwc-badge
+ * @slot - Badge content (text or `<fwc-icon>`).
  * @slot value - Explicit text value slot.
  * @slot icon - Explicit icon slot.
  */
@@ -238,7 +238,7 @@ export class FusionBadge extends LitElement {
       color: inherit;
     }
 
-    :host([data-mode='circular']) ::slotted(fusion-icon),
+    :host([data-mode='circular']) ::slotted(fwc-icon),
     :host([data-mode='circular']) ::slotted(svg) {
       font-size: 0.45em;
       --fusion-icon-size: 1.5em;
@@ -251,7 +251,7 @@ export class FusionBadge extends LitElement {
       justify-content: center;
     }
 
-    :host([data-mode='circular']) slot[name='icon'] fusion-icon {
+    :host([data-mode='circular']) slot[name='icon'] fwc-icon {
       --fusion-icon-size: 1.35em;
     }
 
@@ -331,7 +331,7 @@ export class FusionBadge extends LitElement {
       return html`<slot name="value">${this.value}</slot>`;
     }
     if (this.icon) {
-      return html`<slot name="icon"><fusion-icon name=${ifDefined(this.icon)}></fusion-icon></slot>`;
+      return html`<slot name="icon"><fwc-icon name=${ifDefined(this.icon)}></fwc-icon></slot>`;
     }
     return html`<slot></slot>`;
   }

@@ -26,7 +26,7 @@ import { defineFusionPeoplePill } from './fusion-people-pill.js';
 import type { PickerElementProps } from './types.js';
 import { booleanishConverter, mapToPersonInfo } from './utils.js';
 
-export const FUSION_PEOPLE_PICKER_TAG = 'fusion-people-picker';
+export const FUSION_PEOPLE_PICKER_TAG = 'fwc-people-picker';
 
 class PickerNavigateController implements ReactiveController {
   #host: FusionPeoplePicker;
@@ -151,7 +151,7 @@ export const pickerStyle: CSSResult = css`
  * Interactive single- or multi-person picker backed by `PersonSuggestTask` &
  * `PersonResolveTask`, with pill/list/table display modes and keyboard navigation.
  *
- * @element fusion-people-picker
+ * @element fwc-people-picker
  * @fires selection-changed - Dispatched with `PersonInfo[]` when selection updates.
  * @fires person-added - Dispatched with `PersonInfo` when a person is added.
  * @fires person-removed - Dispatched with `PersonInfo` when a person is removed.
@@ -210,10 +210,10 @@ export class FusionPeoplePicker extends PeopleBaseElement implements PickerEleme
   @state()
   search = '';
 
-  @query('fusion-people-picker-search')
+  @query('fwc-people-picker-search')
   searchElement?: FusionPeoplePickerSearch;
 
-  @query('fusion-people-picker-list')
+  @query('fwc-people-picker-list')
   listElement?: FusionPeoplePickerList;
 
   override connectedCallback(): void {
@@ -265,7 +265,7 @@ export class FusionPeoplePicker extends PeopleBaseElement implements PickerEleme
     return repeat(
       [...this.controllers.selected.selectedPeople.values()],
       (person) => person.azureId,
-      (person) => html`<fusion-people-pill .dataSource=${person}></fusion-people-pill>`,
+      (person) => html`<fwc-people-pill .dataSource=${person}></fwc-people-pill>`,
     );
   }
 
@@ -284,17 +284,17 @@ export class FusionPeoplePicker extends PeopleBaseElement implements PickerEleme
         });
 
         return html`
-          <fusion-people-picker-list
+          <fwc-people-picker-list
             .dataSources=${items.map((person) => mapToPersonInfo(person))}
             totalCount=${`${people.count}/${people.totalCount}`}
             @toggle-system-accounts=${(e: CustomEvent<{ systemAccounts: boolean }>) => {
               this.systemAccounts = e.detail.systemAccounts;
             }}
-          ></fusion-people-picker-list>
+          ></fwc-people-picker-list>
         `;
       },
       pending: () =>
-        html`<p><fusion-dots-progress size="small" color="primary"></fusion-dots-progress></p>`,
+        html`<p><fwc-dots-progress size="small" color="primary"></fwc-dots-progress></p>`,
       error: () => {
         const msg = 'Failed to suggest people from people api';
         if (!this.errors.includes(msg)) {
@@ -310,14 +310,14 @@ export class FusionPeoplePicker extends PeopleBaseElement implements PickerEleme
       <div id="person-picker" tabindex="0" class=${this.display}>
         <div id="picker">
           ${pills ? this.renderPills() : ''}
-          <fusion-people-picker-search
+          <fwc-people-picker-search
             placeholder=${this.placeholder}
             @focusin=${() => this.controllers.clickOutside?.addClickOutsideListener()}
             @input=${this.handleInput}
             @clearinput=${this.handleClearInput}
             @keydown=${this.controllers.navigate?.handleKeyDownSearchInput}
           >
-          </fusion-people-picker-search>
+          </fwc-people-picker-search>
         </div>
         <div id="search-results">${this.renderPickerList()}</div>
       </div>

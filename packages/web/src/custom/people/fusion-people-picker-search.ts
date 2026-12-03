@@ -4,7 +4,7 @@ import { defineFusionIcon } from '../../lib/icon/fusion-icon.js';
 import { theme } from '../../styles/theme.js';
 import type { SearchElementProps } from './types.js';
 
-export const FUSION_PEOPLE_PICKER_SEARCH_TAG = 'fusion-people-picker-search';
+export const FUSION_PEOPLE_PICKER_SEARCH_TAG = 'fwc-people-picker-search';
 
 export class ClearInputEvent extends CustomEvent<void> {
   static readonly eventName = 'clearinput';
@@ -162,7 +162,7 @@ export class FusionPeoplePickerSearch extends LitElement implements SearchElemen
                   aria-label="Clear search"
                   @click=${this.clearInput}
                 >
-                  <fusion-icon name="close"></fusion-icon>
+                  <fwc-icon name="close"></fwc-icon>
                 </button>`
               : html``
           }

@@ -4,7 +4,7 @@ import { html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
-export const FUSION_DATETIME_TAG = 'fusion-datetime';
+export const FUSION_DATETIME_TAG = 'fwc-datetime';
 
 export const FUSION_DATETIME_FORMATS = {
   date: 'PP',
@@ -65,7 +65,7 @@ const formatAttrConverter = {
 /**
  * Formats a `Date` or ISO date string inside a semantic `<time>` element using `date-fns`.
  *
- * @element fusion-datetime
+ * @element fwc-datetime
  */
 export class FusionDateTime extends LitElement {
   @property({ reflect: true, converter: dateAttrConverter })

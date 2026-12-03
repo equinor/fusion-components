@@ -58,7 +58,7 @@ describe('Fusion React wrappers', () => {
       );
     });
 
-    const el = container.querySelector('fusion-button');
+    const el = container.querySelector('fwc-button');
     expect(el).not.toBeNull();
     await el?.updateComplete;
     expect(el?.getAttribute('variant')).toBe('primary');
@@ -85,7 +85,7 @@ describe('Fusion React wrappers', () => {
       );
     });
 
-    const el = container.querySelector('fusion-badge');
+    const el = container.querySelector('fwc-badge');
     expect(el).not.toBeNull();
     await el?.updateComplete;
     expect(el?.getAttribute('tone')).toBe('info');
@@ -131,12 +131,12 @@ describe('Fusion React wrappers', () => {
       root.render(<A2uiSurface messages={messages} onAction={onAction} />);
     });
 
-    const surfaceEl = container.querySelector('fusion-a2ui-surface');
+    const surfaceEl = container.querySelector('fwc-a2ui-surface');
     expect(surfaceEl).not.toBeNull();
     await surfaceEl?.updateComplete;
     await flushMicrotasks();
 
-    const button = surfaceEl?.shadowRoot?.querySelector('fusion-button');
+    const button = surfaceEl?.shadowRoot?.querySelector('fwc-button');
     expect(button).not.toBeNull();
     await button?.updateComplete;
     button?.shadowRoot?.querySelector('button')?.click();
@@ -185,9 +185,9 @@ describe('Fusion React wrappers', () => {
       );
     });
 
-    const checkbox = container.querySelector('fusion-checkbox');
-    const toggle = container.querySelector('fusion-switch');
-    const chip = container.querySelector('fusion-chip');
+    const checkbox = container.querySelector('fwc-checkbox');
+    const toggle = container.querySelector('fwc-switch');
+    const chip = container.querySelector('fwc-chip');
 
     await Promise.all([checkbox?.updateComplete, toggle?.updateComplete, chip?.updateComplete]);
 
@@ -198,13 +198,13 @@ describe('Fusion React wrappers', () => {
     expect(onCheckboxChange).toHaveBeenCalledTimes(1);
     expect(onSwitchChange).toHaveBeenCalledTimes(1);
     expect(onChipRemove).toHaveBeenCalledTimes(1);
-    expect(container.querySelector('fusion-textinput')).not.toBeNull();
-    expect(container.querySelector('fusion-icon-button')).not.toBeNull();
-    expect(container.querySelector('fusion-avatar')).not.toBeNull();
-    expect(container.querySelector('fusion-divider')).not.toBeNull();
-    expect(container.querySelector('fusion-icon')).not.toBeNull();
-    expect(container.querySelector('fusion-skeleton')).not.toBeNull();
-    expect(container.querySelector('fusion-circular-progress')).not.toBeNull();
-    expect(container.querySelector('fusion-star-progress')).not.toBeNull();
+    expect(container.querySelector('fwc-textinput')).not.toBeNull();
+    expect(container.querySelector('fwc-icon-button')).not.toBeNull();
+    expect(container.querySelector('fwc-avatar')).not.toBeNull();
+    expect(container.querySelector('fwc-divider')).not.toBeNull();
+    expect(container.querySelector('fwc-icon')).not.toBeNull();
+    expect(container.querySelector('fwc-skeleton')).not.toBeNull();
+    expect(container.querySelector('fwc-circular-progress')).not.toBeNull();
+    expect(container.querySelector('fwc-star-progress')).not.toBeNull();
   });
 });

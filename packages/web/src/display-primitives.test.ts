@@ -18,7 +18,7 @@ describe('Wave 1 display primitives', () => {
     document.body.innerHTML = '';
   });
 
-  it('renders pre-registered and custom icons in fusion-icon', async () => {
+  it('renders pre-registered and custom icons in fwc-icon', async () => {
     const el = document.createElement(FUSION_ICON_TAG) as FusionIcon;
     el.name = 'check';
     document.body.append(el);
@@ -38,7 +38,7 @@ describe('Wave 1 display primitives', () => {
     expect(el.shadowRoot?.querySelector('svg path')?.getAttribute('d')).toContain('M12 2L15 9');
   });
 
-  it('renders fusion-avatar initials, image fallback, and clickable event', async () => {
+  it('renders fwc-avatar initials, image fallback, and clickable event', async () => {
     const el = document.createElement(FUSION_AVATAR_TAG) as FusionAvatar;
     el.value = 'OR';
     el.clickable = true;
@@ -56,7 +56,7 @@ describe('Wave 1 display primitives', () => {
     expect(clicked).toBe(true);
   });
 
-  it('dispatches remove event from removable fusion-chip', async () => {
+  it('dispatches remove event from removable fwc-chip', async () => {
     const el = document.createElement(FUSION_CHIP_TAG) as FusionChip;
     el.value = 'offshore';
     el.removable = true;
@@ -73,7 +73,7 @@ describe('Wave 1 display primitives', () => {
     expect(removedValue).toBe('offshore');
   });
 
-  it('renders fusion-divider with orientation semantics', async () => {
+  it('renders fwc-divider with orientation semantics', async () => {
     const el = document.createElement(FUSION_DIVIDER_TAG) as FusionDivider;
     el.orientation = 'vertical';
     document.body.append(el);
@@ -83,7 +83,7 @@ describe('Wave 1 display primitives', () => {
     expect(line?.getAttribute('aria-orientation')).toBe('vertical');
   });
 
-  it('renders fusion-skeleton with busy status and inactive mode', async () => {
+  it('renders fwc-skeleton with busy status and inactive mode', async () => {
     const el = document.createElement(FUSION_SKELETON_TAG) as FusionSkeleton;
     el.variant = 'rectangle';
     el.fluid = true;

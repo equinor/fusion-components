@@ -9,7 +9,7 @@ import { liftListItem, splitListItem, wrapInList } from 'prosemirror-schema-list
 import { type Command, EditorState, TextSelection, type Transaction } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 
-export const FUSION_MARKDOWN_EDITOR_TAG = 'fusion-markdown-editor' as const;
+export const FUSION_MARKDOWN_EDITOR_TAG = 'fwc-markdown-editor' as const;
 
 export type FusionMarkdownMenuItem =
   | 'strong'
@@ -238,7 +238,7 @@ export class FusionMarkdownEditor extends LitElement {
       overflow-x: auto;
     }
 
-    .toolbar-btn fusion-icon {
+    .toolbar-btn fwc-icon {
       width: calc(18px * var(--content-resize, 1));
       height: calc(18px * var(--content-resize, 1));
     }
@@ -459,7 +459,7 @@ export class FusionMarkdownEditor extends LitElement {
               >
                 ${
                   meta.icon
-                    ? html`<fusion-icon name=${meta.icon}></fusion-icon>`
+                    ? html`<fwc-icon name=${meta.icon}></fwc-icon>`
                     : html`<span>${meta.text}</span>`
                 }
               </button>

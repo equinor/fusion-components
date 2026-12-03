@@ -22,7 +22,7 @@ const usageTabs = [
     id: 'web',
     label: 'Web Components (Subpath)',
     language: 'html' as const,
-    code: `// Import EDS v2 CSS custom properties once at app startup\nimport '@equinor/fusion-components-web/tokens.css';\n\n// Tree-shakeable per-component registration\nimport '@equinor/fusion-components-web/button';\nimport '@equinor/fusion-components-web/badge';\n\n// Use in any framework or plain HTML\n<fusion-button variant="primary">Deploy</fusion-button>\n<fusion-badge tone="success" emphasis="subtle">Operational</fusion-badge>`,
+    code: `// Import EDS v2 CSS custom properties once at app startup\nimport '@equinor/fusion-components-web/tokens.css';\n\n// Tree-shakeable per-component registration\nimport '@equinor/fusion-components-web/button';\nimport '@equinor/fusion-components-web/badge';\n\n// Use in any framework or plain HTML\n<fwc-button variant="primary">Deploy</fwc-button>\n<fwc-badge tone="success" emphasis="subtle">Operational</fwc-badge>`,
   },
   {
     id: 'react',

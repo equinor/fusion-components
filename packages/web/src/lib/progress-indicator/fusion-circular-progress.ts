@@ -1,7 +1,7 @@
 import { css, html, LitElement, nothing, svg } from 'lit';
 import { property } from 'lit/decorators.js';
 
-export const FUSION_CIRCULAR_PROGRESS_TAG = 'fusion-circular-progress';
+export const FUSION_CIRCULAR_PROGRESS_TAG = 'fwc-circular-progress';
 
 export type FusionProgressSize = 'x-small' | 'small' | 'medium' | 'large' | 'x-large';
 export type FusionProgressColor = 'primary' | 'neutral' | 'success' | 'warning' | 'danger';
@@ -12,7 +12,7 @@ const CIRCUMFERENCE = 2 * Math.PI * 18;
  * Fusion circular progress indicator supporting both indeterminate spinning
  * and determinate `value` (0..100) modes, styled with EDS v2 tokens.
  *
- * @element fusion-circular-progress
+ * @element fwc-circular-progress
  */
 export class FusionCircularProgress extends LitElement {
   static override styles = css`

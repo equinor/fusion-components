@@ -11,14 +11,14 @@ import { property, query } from 'lit/decorators.js';
 import { defineFusionList, type FusionList, type FusionListIndex } from '../list/fusion-list.js';
 import { FusionListItem } from '../list/fusion-list-item.js';
 
-export const FUSION_MENU_TAG = 'fusion-menu';
+export const FUSION_MENU_TAG = 'fwc-menu';
 
 /**
- * Floating menu overlay built on `@floating-ui/dom` and `<fusion-list>` with
+ * Floating menu overlay built on `@floating-ui/dom` and `<fwc-list>` with
  * EDS v2 elevation and surface tokens (replaces `@material/mwc-menu`).
  *
- * @element fusion-menu
- * @slot - `<fusion-list-item>`, `<fusion-check-list-item>`, or `<fusion-divider>` elements.
+ * @element fwc-menu
+ * @slot - `<fwc-list-item>`, `<fwc-check-list-item>`, or `<fwc-divider>` elements.
  * @fires opened - Dispatched when the menu opens.
  * @fires closed - Dispatched when the menu closes.
  * @fires action - Dispatched when an item is chosen.
@@ -105,7 +105,7 @@ export class FusionMenu extends LitElement {
   @query('.surface')
   private surfaceEl?: HTMLElement;
 
-  @query('fusion-list')
+  @query('fwc-list')
   private listEl?: FusionList;
 
   private cleanupAutoUpdate?: () => void;
@@ -243,7 +243,7 @@ export class FusionMenu extends LitElement {
     const inlineClass = this.anchor ? '' : 'inline';
     return html`
       <div class="surface ${this.open ? 'open' : ''} ${inlineClass}" part="surface">
-        <fusion-list
+        <fwc-list
           .multi=${this.multi}
           .activatable=${this.activatable}
           .innerRole=${this.innerRole}
@@ -252,7 +252,7 @@ export class FusionMenu extends LitElement {
           @action=${this.handleAction}
         >
           <slot></slot>
-        </fusion-list>
+        </fwc-list>
       </div>
     `;
   }

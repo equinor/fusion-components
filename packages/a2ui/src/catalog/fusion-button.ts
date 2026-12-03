@@ -49,45 +49,45 @@ function mapA2uiButtonVariant(
 }
 
 export class FusionA2uiButtonElement extends A2uiLitElement<typeof FusionA2uiButtonApi> {
-  static readonly tagName = 'fusion-a2ui-button';
+  static readonly tagName = 'fwc-a2ui-button';
 
   static override styles = css`
     :host {
       display: inline-flex;
     }
 
-    fusion-button {
+    fwc-button {
       --_a2ui-text-color: currentColor;
       --a2ui-text-color-text: currentColor;
       --a2ui-color-on-background: currentColor;
     }
 
-    fusion-button[variant='primary'],
-    fusion-button[variant='contained'] {
+    fwc-button[variant='primary'],
+    fwc-button[variant='contained'] {
       color: var(--eds-color-text-accent-strong-on-emphasis, #ffffff);
       --_a2ui-text-color: var(--eds-color-text-accent-strong-on-emphasis, #ffffff);
       --a2ui-text-color-text: var(--eds-color-text-accent-strong-on-emphasis, #ffffff);
     }
 
-    fusion-button[variant='secondary'] {
+    fwc-button[variant='secondary'] {
       color: var(--eds-color-text-neutral-strong-on-emphasis, #ffffff);
       --_a2ui-text-color: var(--eds-color-text-neutral-strong-on-emphasis, #ffffff);
       --a2ui-text-color-text: var(--eds-color-text-neutral-strong-on-emphasis, #ffffff);
     }
 
-    fusion-button[variant='danger'] {
+    fwc-button[variant='danger'] {
       color: var(--eds-color-text-danger-strong-on-emphasis, #ffffff);
       --_a2ui-text-color: var(--eds-color-text-danger-strong-on-emphasis, #ffffff);
       --a2ui-text-color-text: var(--eds-color-text-danger-strong-on-emphasis, #ffffff);
     }
 
-    fusion-button[variant='ghost'] {
+    fwc-button[variant='ghost'] {
       color: var(--eds-color-bg-accent-fill-emphasis-default, #206f77);
       --_a2ui-text-color: var(--eds-color-bg-accent-fill-emphasis-default, #206f77);
       --a2ui-text-color-text: var(--eds-color-bg-accent-fill-emphasis-default, #206f77);
     }
 
-    fusion-button[disabled] {
+    fwc-button[disabled] {
       color: var(--eds-color-text-disabled, #6f6f6f);
       --_a2ui-text-color: var(--eds-color-text-disabled, #6f6f6f);
       --a2ui-text-color-text: var(--eds-color-text-disabled, #6f6f6f);
@@ -107,7 +107,7 @@ export class FusionA2uiButtonElement extends A2uiLitElement<typeof FusionA2uiBut
     const size: FusionButtonSize = props.size ?? 'md';
 
     return html`
-      <fusion-button
+      <fwc-button
         variant=${variant}
         size=${size}
         ?disabled=${isDisabled}
@@ -119,7 +119,7 @@ export class FusionA2uiButtonElement extends A2uiLitElement<typeof FusionA2uiBut
         }}
       >
         ${props.child ? this.renderNode(props.child) : nothing}
-      </fusion-button>
+      </fwc-button>
     `;
   }
 }

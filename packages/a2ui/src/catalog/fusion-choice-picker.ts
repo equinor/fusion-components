@@ -11,7 +11,7 @@ export const FusionA2uiChoicePickerApi = ChoicePickerApi;
 export class FusionA2uiChoicePickerElement extends A2uiLitElement<
   typeof FusionA2uiChoicePickerApi
 > {
-  static readonly tagName = 'fusion-a2ui-choice-picker';
+  static readonly tagName = 'fwc-a2ui-choice-picker';
 
   static override styles = css`
     :host {
@@ -62,7 +62,7 @@ export class FusionA2uiChoicePickerElement extends A2uiLitElement<
             const checked = selectedValues.includes(opt.value);
             return html`
               <label class="option-row">
-                <fusion-checkbox
+                <fwc-checkbox
                   .checked=${checked}
                   @fusion-change=${(event: CustomEvent<{ checked: boolean }>) => {
                     const next = event.detail.checked
@@ -70,7 +70,7 @@ export class FusionA2uiChoicePickerElement extends A2uiLitElement<
                       : selectedValues.filter((v) => v !== opt.value);
                     props.setValue?.(next);
                   }}
-                ></fusion-checkbox>
+                ></fwc-checkbox>
                 <span>${opt.label}</span>
               </label>
             `;
@@ -81,7 +81,7 @@ export class FusionA2uiChoicePickerElement extends A2uiLitElement<
 
     const current = selectedValues[0] ?? '';
     return html`
-      <fusion-select
+      <fwc-select
         label=${props.label ?? nothing}
         .value=${current}
         @change=${(event: CustomEvent<{ value: string }>) => {
@@ -90,12 +90,12 @@ export class FusionA2uiChoicePickerElement extends A2uiLitElement<
       >
         ${options.map(
           (opt) => html`
-            <fusion-list-item value=${opt.value} ?selected=${opt.value === current}>
+            <fwc-list-item value=${opt.value} ?selected=${opt.value === current}>
               ${opt.label}
-            </fusion-list-item>
+            </fwc-list-item>
           `,
         )}
-      </fusion-select>
+      </fwc-select>
     `;
   }
 }

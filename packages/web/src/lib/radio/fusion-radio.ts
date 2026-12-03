@@ -1,7 +1,7 @@
 import { css, html, LitElement, nothing } from 'lit';
 import { property, query } from 'lit/decorators.js';
 
-export const FUSION_RADIO_TAG = 'fusion-radio';
+export const FUSION_RADIO_TAG = 'fwc-radio';
 
 export interface FusionRadioChangeDetail {
   checked: boolean;
@@ -12,10 +12,10 @@ export interface FusionRadioChangeDetail {
 /**
  * Fusion radio button control styled with EDS v2 CSS tokens.
  *
- * Automatically coordinates mutual exclusion with sibling `<fusion-radio>`
+ * Automatically coordinates mutual exclusion with sibling `<fwc-radio>`
  * elements sharing the same `name` within the same root node.
  *
- * @element fusion-radio
+ * @element fwc-radio
  * @fires change - Standard change event when selected.
  * @fires fusion-change - Typed change event with `{ checked, value, name }`.
  */

@@ -1,6 +1,8 @@
 # Fusion Components
 
-Consolidated visual component monorepo for Equinor Fusion — Web Components (Lit 3 + EDS v2 tokens), React wrappers (`@lit/react`), an A2UI v1.0 catalog + `<fusion-a2ui-surface>`, and an Astro documentation & interactive playground site.
+Consolidated visual component monorepo for Equinor Fusion — Web Components (Lit 3 + EDS v2 tokens), React wrappers (`@lit/react`), an A2UI v1.0 catalog + `<fwc-a2ui-surface>`, and an Astro documentation & interactive playground site.
+
+All custom elements retain canonical **`fwc-*`** HTML tag names (with `<fwc-a2ui-surface>` for A2UI) for seamless portal-wide continuity: registering `@equinor/fusion-components-web` once at Fusion Portal boot upgrades every existing `<fwc-*>` app to Lit 3 + EDS v2 with zero MWC dependencies and no template rewrites.
 
 ## Repository layout
 
@@ -10,7 +12,7 @@ equinor/fusion-components/
 │   ├── src/lib/       # Styled UI library primitives (20 modules: button, badge, checkbox, list, menu, select, ...)
 │   └── src/custom/    # Fusion-specific / custom Lit components (8 modules: person, people, layout, page, date, ...)
 ├── packages/react/    # @equinor/fusion-components-react    — Core @lit/react wrappers + /a2ui namespace
-├── packages/a2ui/     # @equinor/fusion-components-a2ui     — @a2ui/web_core + @a2ui/lit catalog + <fusion-a2ui-surface>
+├── packages/a2ui/     # @equinor/fusion-components-a2ui     — @a2ui/web_core + @a2ui/lit catalog + <fwc-a2ui-surface>
 ├── packages/markdown/ # @equinor/fusion-components-markdown — Dedicated ProseMirror editor & Marked/Prism viewer
 └── apps/docs/         # @equinor/fusion-components-docs     — Astro site + interactive playground
 ```
@@ -21,11 +23,11 @@ React A2UI components (`A2uiSurface` and catalog exports) are intentionally isol
 
 ## Included components (full `fusion-web-components` parity)
 
-- **Form controls**: `button` (`fusion-button`, `fusion-link-button`), `icon-button` (`fusion-icon-button`, `fusion-icon-button-toggle`), `checkbox`, `radio`, `switch`, `textinput`, `textarea`, `formfield`, `select`, `searchable-dropdown`
-- **Display & utility**: `avatar`, `badge`, `chip`, `divider`, `icon`, `skeleton`, `progress-indicator` (`fusion-circular-progress`, `fusion-dots-progress`, `fusion-star-progress`), `ripple`, `intersection`, `picture`, `date` (`fusion-datetime`, `fusion-daterange`)
-- **Overlays, lists & layout**: `popover` (`@floating-ui/dom`), `list` (`fusion-list`, `fusion-list-item`, `fusion-check-list-item`, `fusion-radio-list-item`), `menu` (`@floating-ui/dom`), `layout`, `page` (`fusion-page`, `fusion-page-header`)
-- **Domain (Person & People)**: `person` (`fusion-person-provider`, `fusion-person-avatar`, `fusion-person-card`, `fusion-person-list-item`, `fusion-person-table-cell`, `fusion-person-select`), `people` (`fusion-people-viewer`, `fusion-people-picker`)
-- **Dedicated heavy package (`@equinor/fusion-components-markdown`)**: `fusion-markdown-viewer` (Marked + Prism) and `fusion-markdown-editor` (ProseMirror), with `./viewer`, `./editor`, `./react`, and zero-bare-specifier `./bundle/*` entrypoints
+- **Form controls**: `button` (`fwc-button`, `fwc-link-button`), `icon-button` (`fwc-icon-button`, `fwc-icon-button-toggle`), `checkbox`, `radio`, `switch`, `textinput`, `textarea`, `formfield`, `select`, `searchable-dropdown`
+- **Display & utility**: `avatar`, `badge`, `chip`, `divider`, `icon`, `skeleton`, `progress-indicator` (`fwc-circular-progress`, `fwc-dots-progress`, `fwc-star-progress`), `ripple`, `intersection`, `picture`, `date` (`fwc-datetime`, `fwc-daterange`)
+- **Overlays, lists & layout**: `popover` (`@floating-ui/dom`), `list` (`fwc-list`, `fwc-list-item`, `fwc-check-list-item`, `fwc-radio-list-item`), `menu` (`@floating-ui/dom`), `layout`, `page` (`fwc-page`, `fwc-page-header`)
+- **Domain (Person & People)**: `person` (`fwc-person-provider`, `fwc-person-avatar`, `fwc-person-card`, `fwc-person-list-item`, `fwc-person-table-cell`, `fwc-person-select`), `people` (`fwc-people-viewer`, `fwc-people-picker`)
+- **Dedicated heavy package (`@equinor/fusion-components-markdown`)**: `fwc-markdown-viewer` (Marked + Prism) and `fwc-markdown-editor` (ProseMirror), with `./viewer`, `./editor`, `./react`, and zero-bare-specifier `./bundle/*` entrypoints
 - **A2UI v1.0 Fusion catalog overrides**: `Button`, `Badge`, `CheckBox`, `ChoicePicker`, `TextField` (`shortText` / `longText` / `number` / `obscured`), `Divider`, `Icon`
 
 ## Direct-DOM (zero-compile) browser bundles
@@ -42,7 +44,7 @@ Plain HTML pages can load them directly with no build step or import map:
 ```html
 <link rel="stylesheet" href="./dist/bundle/tokens.css" />
 <script type="module" src="./dist/bundle/button.js"></script>
-<fusion-button variant="primary">Save</fusion-button>
+<fwc-button variant="primary">Save</fwc-button>
 ```
 
 ## Package boundary for heavy engines

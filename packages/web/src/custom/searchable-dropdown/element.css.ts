@@ -16,14 +16,14 @@ export const sddStyles: CSSResult = css`
   .input {
     position: relative;
   }
-  fusion-textinput {
+  fwc-textinput {
     width: 100%;
     display: flex;
   }
-  .input:not(.variant-page-dense):not(.variant-header):not(.variant-header-filled) fusion-textinput::part(field) {
+  .input:not(.variant-page-dense):not(.variant-header):not(.variant-header-filled) fwc-textinput::part(field) {
     min-height: 52px;
   }
-  fusion-textinput[disabled] {
+  fwc-textinput[disabled] {
     opacity: 0.5;
   }
   .interactive {
@@ -62,24 +62,24 @@ export const sddStyles: CSSResult = css`
     scrollbar-width: thin;
     scrollbar-color: ${unsafeCSS(theme.colors.ui.background__medium.getVariable('color'))} transparent;
   }
-  fusion-list {
+  fwc-list {
     background-color: ${unsafeCSS(theme.colors.ui.background__light.getVariable('color'))};
   }
-  .variant-outlined fusion-list {
+  .variant-outlined fwc-list {
     background-color: ${unsafeCSS(theme.colors.ui.background__default.getVariable('color'))};
   }
-  fusion-list-item {
+  fwc-list-item {
     --fwc-list-item-vertical-padding: 0.5rem;
   }
-  fusion-list-item[disabled] {
+  fwc-list-item[disabled] {
     background-color: ${unsafeCSS(theme.colors.ui.background__light.getVariable('color'))};
   }
-  fusion-list-item[disabled] [slot='graphic'],
-  fusion-list-item[disabled] [slot='meta'],
-  fusion-list-item[disabled] .item-text {
+  fwc-list-item[disabled] [slot='graphic'],
+  fwc-list-item[disabled] [slot='meta'],
+  fwc-list-item[disabled] .item-text {
     opacity: 0.6;
   }
-  fusion-list-item[twoline] [slot='graphic'] svg {
+  fwc-list-item[twoline] [slot='graphic'] svg {
     font-size: 1.5rem;
   }
   .item-text {
@@ -112,7 +112,7 @@ export const sddStyles: CSSResult = css`
   [slot='meta'] {
     display: flex;
   }
-  fusion-divider {
+  fwc-divider {
     display: flex;
     align-items: center;
     height: 1em;

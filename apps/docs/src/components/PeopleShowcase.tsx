@@ -21,14 +21,14 @@ const PEOPLE_API: ApiSpec = {
     {
       prop: 'resolver',
       type: 'PersonResolver',
-      description: 'Supplied by <fusion-person-provider> or directly on people components.',
+      description: 'Supplied by <fwc-person-provider> or directly on people components.',
     },
     {
       prop: 'multiple',
       attr: 'multiple',
       type: 'boolean',
       defaultValue: 'true',
-      description: 'Allow selecting multiple people in <fusion-people-picker>.',
+      description: 'Allow selecting multiple people in <fwc-people-picker>.',
     },
     {
       prop: 'display',
@@ -80,7 +80,7 @@ const PEOPLE_API: ApiSpec = {
       event: 'select',
       reactProp: 'onSelect',
       payload: '{ selected: PersonInfo | null }',
-      description: 'Fired by <fusion-person-select> on selection or clear.',
+      description: 'Fired by <fwc-person-select> on selection or clear.',
     },
   ],
 };
@@ -181,7 +181,7 @@ export function PeopleShowcase() {
           <div className="doc-card" style={{ overflow: 'visible' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <h3>People Picker</h3>
-              <code>&lt;fusion-people-picker&gt;</code>
+              <code>&lt;fwc-people-picker&gt;</code>
             </div>
             <p>
               Search by name, department, or email (try <code>ada</code>, <code>ingrid</code>, or{' '}
@@ -210,7 +210,7 @@ export function PeopleShowcase() {
           <div className="doc-card">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <h3>People Viewer (Connected)</h3>
-              <code>&lt;fusion-people-viewer&gt;</code>
+              <code>&lt;fwc-people-viewer&gt;</code>
             </div>
             <p>
               Displays the {selectedPeople.length} people selected in the picker with list/table
@@ -233,7 +233,7 @@ export function PeopleShowcase() {
           <div className="doc-card">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <h3>Person Avatar &amp; List Item</h3>
-              <code>&lt;fusion-person-avatar&gt;</code>
+              <code>&lt;fwc-person-avatar&gt;</code>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px' }}>
               <PersonAvatar
@@ -277,7 +277,7 @@ export function PeopleShowcase() {
           <div className="doc-card" style={{ overflow: 'visible' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <h3>Person Card &amp; Person Select</h3>
-              <code>&lt;fusion-person-card&gt;</code>
+              <code>&lt;fwc-person-card&gt;</code>
             </div>
             <PersonCard
               key={`card-${activePerson.azureId}-${delayMs}`}
@@ -332,13 +332,13 @@ export function PeopleShowcase() {
               id: 'html',
               label: 'HTML / Lit',
               language: 'html',
-              code: `import '@equinor/fusion-components-web/person';\nimport '@equinor/fusion-components-web/people';\nimport { createMockPersonResolver } from '@equinor/fusion-components-web/person/mock';\n\n<fusion-person-provider>\n  <fusion-people-picker multiple></fusion-people-picker>\n</fusion-person-provider>\n\n<script type="module">\n  document.querySelector('fusion-person-provider').resolver = createMockPersonResolver();\n</script>`,
+              code: `import '@equinor/fusion-components-web/person';\nimport '@equinor/fusion-components-web/people';\nimport { createMockPersonResolver } from '@equinor/fusion-components-web/person/mock';\n\n<fwc-person-provider>\n  <fwc-people-picker multiple></fwc-people-picker>\n</fwc-person-provider>\n\n<script type="module">\n  document.querySelector('fwc-person-provider').resolver = createMockPersonResolver();\n</script>`,
             },
             {
               id: 'bundle',
               label: 'Zero-Compile HTML',
               language: 'html',
-              code: `<script type="module">\n  import '/bundle/people.js';\n  import { createMockPersonResolver } from '/bundle/person-mock.js';\n  document.querySelector('fusion-person-provider').resolver = createMockPersonResolver();\n</script>`,
+              code: `<script type="module">\n  import '/bundle/people.js';\n  import { createMockPersonResolver } from '/bundle/person-mock.js';\n  document.querySelector('fwc-person-provider').resolver = createMockPersonResolver();\n</script>`,
             },
           ]}
         />

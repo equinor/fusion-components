@@ -22,7 +22,7 @@ export function IconBrowser() {
 
   const handleSelect = async (name: string) => {
     setSelected(name);
-    const snippet = `<fusion-icon name="${name}"></fusion-icon>`;
+    const snippet = `<fwc-icon name="${name}"></fwc-icon>`;
     try {
       await navigator.clipboard.writeText(snippet);
       setCopiedName(name);
@@ -75,7 +75,7 @@ export function IconBrowser() {
                 />
               </div>
               <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--doc-text-muted)' }}>
-                Click any tile below to preview sizes and copy its <code>&lt;fusion-icon&gt;</code>{' '}
+                Click any tile below to preview sizes and copy its <code>&lt;fwc-icon&gt;</code>{' '}
                 tag.
               </p>
             </div>
@@ -87,7 +87,7 @@ export function IconBrowser() {
               id: 'html',
               label: 'HTML / Lit',
               language: 'html',
-              code: `import '@equinor/fusion-components-web/icon';\n\n<fusion-icon name="${selected}" size="md"></fusion-icon>`,
+              code: `import '@equinor/fusion-components-web/icon';\n\n<fwc-icon name="${selected}" size="md"></fwc-icon>`,
             },
             {
               id: 'react',
@@ -99,7 +99,7 @@ export function IconBrowser() {
               id: 'bundle',
               label: 'Zero-Compile HTML',
               language: 'html',
-              code: `<script type="module" src="/bundle/icon.js"></script>\n<fusion-icon name="${selected}"></fusion-icon>`,
+              code: `<script type="module" src="/bundle/icon.js"></script>\n<fwc-icon name="${selected}"></fwc-icon>`,
             },
           ]}
         />

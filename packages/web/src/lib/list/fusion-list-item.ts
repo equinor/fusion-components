@@ -1,14 +1,14 @@
 import { css, html, LitElement, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 
-export const FUSION_LIST_ITEM_TAG = 'fusion-list-item';
+export const FUSION_LIST_ITEM_TAG = 'fwc-list-item';
 
 export type FusionListItemGraphic = 'icon' | 'avatar' | 'medium' | 'large' | 'control' | null;
 
 /**
  * Interactive list row styled with EDS v2 tokens (replaces `@material/mwc-list-item`).
  *
- * @element fusion-list-item
+ * @element fwc-list-item
  * @slot - Primary item text.
  * @slot secondary - Optional second line when `twoline` is enabled.
  * @slot graphic - Optional leading icon or avatar when `graphic` is set.

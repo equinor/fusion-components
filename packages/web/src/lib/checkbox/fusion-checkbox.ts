@@ -1,7 +1,7 @@
 import { css, html, LitElement, nothing } from 'lit';
 import { property, query } from 'lit/decorators.js';
 
-export const FUSION_CHECKBOX_TAG = 'fusion-checkbox';
+export const FUSION_CHECKBOX_TAG = 'fwc-checkbox';
 
 export interface FusionCheckboxChangeDetail {
   checked: boolean;
@@ -12,7 +12,7 @@ export interface FusionCheckboxChangeDetail {
 /**
  * Fusion checkbox control styled with EDS v2 CSS tokens.
  *
- * @element fusion-checkbox
+ * @element fwc-checkbox
  * @fires change - Standard change event when toggled.
  * @fires fusion-change - Typed change event with `{ checked, indeterminate, value }`.
  */

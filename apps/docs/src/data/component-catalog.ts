@@ -36,7 +36,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
     category: 'Form Controls',
     description:
       'Primary, secondary, and danger action triggers plus semantic anchor links styled with EDS v2 step-9 emphasis and outline tokens.',
-    tags: ['fusion-button', 'fusion-link-button'],
+    tags: ['fwc-button', 'fwc-link-button'],
     webSubpath: '@equinor/fusion-components-web/button',
     reactSubpath: '@equinor/fusion-components-react/button',
     a2uiComponent: 'Button',
@@ -112,7 +112,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
     category: 'Form Controls',
     description:
       'Compact icon-only actions and stateful two-icon toggles with full EDS v2 palette colors, 5 sizes, and optional rounded frames.',
-    tags: ['fusion-icon-button', 'fusion-icon-button-toggle'],
+    tags: ['fwc-icon-button', 'fwc-icon-button-toggle'],
     webSubpath: '@equinor/fusion-components-web/icon-button',
     reactSubpath: '@equinor/fusion-components-react/icon-button',
     api: {
@@ -121,13 +121,13 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           prop: 'icon',
           attr: 'icon',
           type: 'string',
-          description: 'EDS icon name for <fusion-icon-button>.',
+          description: 'EDS icon name for <fwc-icon-button>.',
         },
         {
           prop: 'onIcon / offIcon',
           attr: 'on-icon / off-icon',
           type: 'string',
-          description: 'Active and inactive icon names on <fusion-icon-button-toggle>.',
+          description: 'Active and inactive icon names on <fwc-icon-button-toggle>.',
         },
         {
           prop: 'color',
@@ -155,7 +155,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           attr: 'on',
           type: 'boolean',
           defaultValue: 'false',
-          description: 'Toggle state on <fusion-icon-button-toggle>.',
+          description: 'Toggle state on <fwc-icon-button-toggle>.',
         },
       ],
       events: [
@@ -163,13 +163,13 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           event: 'fusion-click',
           reactProp: 'onFusionClick',
           payload: '{ icon }',
-          description: 'Fired by <fusion-icon-button> on click.',
+          description: 'Fired by <fwc-icon-button> on click.',
         },
         {
           event: 'change',
           reactProp: 'onChange',
           payload: '{ isOn: boolean }',
-          description: 'Fired by <fusion-icon-button-toggle> when toggled.',
+          description: 'Fired by <fwc-icon-button-toggle> when toggled.',
         },
       ],
     },
@@ -180,7 +180,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
     category: 'Form Controls',
     description:
       'Accessible EDS v2 binary and mutually exclusive selection primitives with keyboard navigation and indeterminate support.',
-    tags: ['fusion-checkbox', 'fusion-radio', 'fusion-switch'],
+    tags: ['fwc-checkbox', 'fwc-radio', 'fwc-switch'],
     webSubpath: '@equinor/fusion-components-web/checkbox',
     reactSubpath: '@equinor/fusion-components-react/checkbox',
     a2uiComponent: 'CheckBox',
@@ -237,7 +237,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
     category: 'Form Controls',
     description:
       'Single-line text fields, multiline text areas, and accessible formfield wrappers with filled/outlined variants, validation errors, and character counters.',
-    tags: ['fusion-textinput', 'fusion-textarea', 'fusion-formfield'],
+    tags: ['fwc-textinput', 'fwc-textarea', 'fwc-formfield'],
     webSubpath: '@equinor/fusion-components-web/textinput',
     reactSubpath: '@equinor/fusion-components-react/textinput',
     a2uiComponent: 'TextField',
@@ -287,7 +287,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           attr: 'rows',
           type: 'number',
           defaultValue: '3',
-          description: 'Visible row height on <fusion-textarea>.',
+          description: 'Visible row height on <fwc-textarea>.',
         },
       ],
       events: [
@@ -312,7 +312,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
     category: 'Form Controls',
     description:
       'Accessible combobox selection and provider-driven async searchable dropdowns built on @floating-ui/dom.',
-    tags: ['fusion-select', 'fusion-searchable-dropdown', 'fusion-searchable-dropdown-provider'],
+    tags: ['fwc-select', 'fwc-searchable-dropdown', 'fwc-searchable-dropdown-provider'],
     webSubpath: '@equinor/fusion-components-web/select',
     reactSubpath: '@equinor/fusion-components-react/select',
     a2uiComponent: 'ChoicePicker',
@@ -343,7 +343,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           attr: 'leading-icon',
           type: 'string',
           defaultValue: "'search'",
-          description: 'Leading EDS icon on <fusion-searchable-dropdown>.',
+          description: 'Leading EDS icon on <fwc-searchable-dropdown>.',
         },
         {
           prop: 'multiple',
@@ -358,13 +358,13 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           event: 'change',
           reactProp: 'onChange',
           payload: '{ value, index }',
-          description: 'Fired when a <fusion-select> option is chosen.',
+          description: 'Fired when a <fwc-select> option is chosen.',
         },
         {
           event: 'select',
           reactProp: 'onSelect',
           payload: '{ selected: SearchableDropdownResult }',
-          description: 'Fired when a <fusion-searchable-dropdown> item is chosen.',
+          description: 'Fired when a <fwc-searchable-dropdown> item is chosen.',
         },
       ],
     },
@@ -375,7 +375,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
     category: 'Display & Feedback',
     description:
       'Semantic status pills, circular corner overlay badges, and removable filter chips using EDS v2 palette tokens.',
-    tags: ['fusion-badge', 'fusion-chip'],
+    tags: ['fwc-badge', 'fwc-chip'],
     webSubpath: '@equinor/fusion-components-web/badge',
     reactSubpath: '@equinor/fusion-components-react/badge',
     a2uiComponent: 'Badge',
@@ -386,7 +386,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           attr: 'tone',
           type: "'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger'",
           defaultValue: "'neutral'",
-          description: 'Semantic tone for pill-mode <fusion-badge>.',
+          description: 'Semantic tone for pill-mode <fwc-badge>.',
         },
         {
           prop: 'emphasis',
@@ -407,7 +407,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           attr: 'variant',
           type: "'filled' | 'outlined'",
           defaultValue: "'filled'",
-          description: 'Surface variant on <fusion-chip>.',
+          description: 'Surface variant on <fwc-chip>.',
         },
         {
           prop: 'color',
@@ -421,7 +421,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           attr: 'removable',
           type: 'boolean',
           defaultValue: 'false',
-          description: 'Show close button on <fusion-chip>.',
+          description: 'Show close button on <fwc-chip>.',
         },
       ],
       events: [
@@ -440,7 +440,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
     category: 'Display & Feedback',
     description:
       'Identity avatars with initials, photos, borders, and corner badge slots alongside responsive picture frames.',
-    tags: ['fusion-avatar', 'fusion-picture'],
+    tags: ['fwc-avatar', 'fwc-picture'],
     webSubpath: '@equinor/fusion-components-web/avatar',
     reactSubpath: '@equinor/fusion-components-react/avatar',
     api: {
@@ -482,7 +482,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
       slots: [
         {
           slot: 'badge',
-          description: 'Anchor a circular <fusion-badge slot="badge"> around the avatar perimeter.',
+          description: 'Anchor a circular <fwc-badge slot="badge"> around the avatar perimeter.',
         },
       ],
     },
@@ -493,12 +493,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
     category: 'Display & Feedback',
     description:
       'Circular, pulsing dots, and Equinor star progress indicators plus animated skeleton loading placeholders.',
-    tags: [
-      'fusion-circular-progress',
-      'fusion-dots-progress',
-      'fusion-star-progress',
-      'fusion-skeleton',
-    ],
+    tags: ['fwc-circular-progress', 'fwc-dots-progress', 'fwc-star-progress', 'fwc-skeleton'],
     webSubpath: '@equinor/fusion-components-web/progress-indicator',
     reactSubpath: '@equinor/fusion-components-react/progress-indicator',
     api: {
@@ -521,14 +516,14 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           prop: 'variant',
           attr: 'variant',
           type: "'text' | 'circle' | 'rectangle' | 'square'",
-          description: 'Geometry shape on <fusion-skeleton>.',
+          description: 'Geometry shape on <fwc-skeleton>.',
         },
         {
           prop: 'inactive',
           attr: 'inactive',
           type: 'boolean',
           defaultValue: 'false',
-          description: 'Pause shimmer animation on <fusion-skeleton>.',
+          description: 'Pause shimmer animation on <fwc-skeleton>.',
         },
       ],
       tokens: [
@@ -551,7 +546,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
     category: 'Display & Feedback',
     description:
       'Horizontal and vertical dividers, lightweight CSS interaction ripples, and viewport intersection observers.',
-    tags: ['fusion-divider', 'fusion-ripple', 'fusion-intersection'],
+    tags: ['fwc-divider', 'fwc-ripple', 'fwc-intersection'],
     webSubpath: '@equinor/fusion-components-web/divider',
     reactSubpath: '@equinor/fusion-components-react/divider',
     a2uiComponent: 'Divider',
@@ -583,7 +578,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           attr: 'primary',
           type: 'boolean',
           defaultValue: 'false',
-          description: 'Accent tint on <fusion-ripple>.',
+          description: 'Accent tint on <fwc-ripple>.',
         },
       ],
     },
@@ -594,7 +589,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
     category: 'Overlays & Lists',
     description:
       'Keyboard-navigable lists supporting standard, two-line, graphic/meta, checkable, and radio rows.',
-    tags: ['fusion-list', 'fusion-list-item', 'fusion-check-list-item', 'fusion-radio-list-item'],
+    tags: ['fwc-list', 'fwc-list-item', 'fwc-check-list-item', 'fwc-radio-list-item'],
     webSubpath: '@equinor/fusion-components-web/list',
     reactSubpath: '@equinor/fusion-components-react/list',
     stretchStage: true,
@@ -650,7 +645,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
     category: 'Overlays & Lists',
     description:
       'Floating UI anchored popovers and dropdown menus with automatic flip/shift collision handling and zero Popper.js.',
-    tags: ['fusion-popover', 'fusion-menu'],
+    tags: ['fwc-popover', 'fwc-menu'],
     webSubpath: '@equinor/fusion-components-web/popover',
     reactSubpath: '@equinor/fusion-components-react/popover',
     tallStage: true,
@@ -668,14 +663,14 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           attr: 'show',
           type: 'boolean',
           defaultValue: 'false',
-          description: 'Controlled visibility of <fusion-popover>.',
+          description: 'Controlled visibility of <fwc-popover>.',
         },
         {
           prop: 'open',
           attr: 'open',
           type: 'boolean',
           defaultValue: 'false',
-          description: 'Controlled visibility of <fusion-menu>.',
+          description: 'Controlled visibility of <fwc-menu>.',
         },
         {
           prop: 'fullwidth',
@@ -688,7 +683,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
       slots: [
         {
           slot: 'default',
-          description: 'Trigger element on <fusion-popover>; list items on <fusion-menu>.',
+          description: 'Trigger element on <fwc-popover>; list items on <fwc-menu>.',
         },
         { slot: 'popover', description: 'Floating popover content (hidden cleanly until opened).' },
       ],
@@ -700,7 +695,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
     category: 'Fusion Domain',
     description:
       'Application layout shell pairing an optional collapsible sidebar with structured header, scrollable main, and footer regions.',
-    tags: ['fusion-layout', 'fusion-page', 'fusion-page-header'],
+    tags: ['fwc-layout', 'fwc-page', 'fwc-page-header'],
     webSubpath: '@equinor/fusion-components-web/layout',
     reactSubpath: '@equinor/fusion-components-react/layout',
     stretchStage: true,
@@ -711,24 +706,24 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           attr: 'sidebar',
           type: 'boolean',
           defaultValue: 'false',
-          description: 'Show the left sidebar column on <fusion-layout>.',
+          description: 'Show the left sidebar column on <fwc-layout>.',
         },
         {
           prop: 'title',
           attr: 'title',
           type: 'string',
-          description: 'Primary page title on <fusion-page-header>.',
+          description: 'Primary page title on <fwc-page-header>.',
         },
         {
           prop: 'subtitle',
           attr: 'subtitle',
           type: 'string',
-          description: 'Secondary description on <fusion-page-header>.',
+          description: 'Secondary description on <fwc-page-header>.',
         },
       ],
       slots: [
-        { slot: 'sidebar / content', description: 'Named layout regions on <fusion-layout>.' },
-        { slot: 'header / main / footer', description: 'Named page regions on <fusion-page>.' },
+        { slot: 'sidebar / content', description: 'Named layout regions on <fwc-layout>.' },
+        { slot: 'header / main / footer', description: 'Named page regions on <fwc-page>.' },
       ],
     },
   },
@@ -738,7 +733,7 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
     category: 'Fusion Domain',
     description:
       'Consistent date, timestamp, relative distance, and date range formatting without heavy date library bloat.',
-    tags: ['fusion-datetime', 'fusion-daterange'],
+    tags: ['fwc-datetime', 'fwc-daterange'],
     webSubpath: '@equinor/fusion-components-web/date',
     reactSubpath: '@equinor/fusion-components-react/date',
     api: {
@@ -747,13 +742,13 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           prop: 'date',
           attr: 'date',
           type: 'string | Date',
-          description: 'ISO timestamp or Date rendered by <fusion-datetime>.',
+          description: 'ISO timestamp or Date rendered by <fwc-datetime>.',
         },
         {
           prop: 'from / to',
           attr: 'from / to',
           type: 'string | Date',
-          description: 'Start and end timestamps for <fusion-daterange>.',
+          description: 'Start and end timestamps for <fwc-daterange>.',
         },
         {
           prop: 'variant',

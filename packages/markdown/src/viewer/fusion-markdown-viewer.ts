@@ -11,7 +11,7 @@ import 'prismjs/components/prism-json.js';
 import 'prismjs/components/prism-typescript.js';
 import 'prismjs/components/prism-yaml.js';
 
-export const FUSION_MARKDOWN_VIEWER_TAG = 'fusion-markdown-viewer' as const;
+export const FUSION_MARKDOWN_VIEWER_TAG = 'fwc-markdown-viewer' as const;
 
 const DISALLOWED_TAGS = new Set(['script', 'iframe', 'object', 'embed']);
 

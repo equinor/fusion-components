@@ -2,7 +2,7 @@ import { css, html, LitElement, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { defineFusionIcon } from '../icon/fusion-icon.js';
 
-export const FUSION_ICON_BUTTON_TAG = 'fusion-icon-button';
+export const FUSION_ICON_BUTTON_TAG = 'fwc-icon-button';
 
 export type FusionIconButtonColor =
   | 'primary'
@@ -24,7 +24,7 @@ export interface FusionIconButtonClickDetail {
  *
  * Renders an accessible `<button>` by default, or an `<a>` when `href` is set.
  *
- * @element fusion-icon-button
+ * @element fwc-icon-button
  * @slot - Optional custom icon content when `icon` is not specified.
  * @fires fusion-click - Fired when an enabled icon button is activated.
  */
@@ -191,7 +191,7 @@ export class FusionIconButton extends LitElement {
   }
 
   private renderInner() {
-    return this.icon ? html`<fusion-icon name=${this.icon}></fusion-icon>` : html`<slot></slot>`;
+    return this.icon ? html`<fwc-icon name=${this.icon}></fwc-icon>` : html`<slot></slot>`;
   }
 
   override render() {

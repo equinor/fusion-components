@@ -28,7 +28,7 @@ function ensureDefaultMarkdownRenderer(): void {
   }
 }
 
-export const FUSION_A2UI_SURFACE_TAG = 'fusion-a2ui-surface';
+export const FUSION_A2UI_SURFACE_TAG = 'fwc-a2ui-surface';
 
 export interface FusionA2uiErrorDetail {
   errors: readonly RendererErrorMessage[];
@@ -40,7 +40,7 @@ export interface FusionA2uiErrorDetail {
  * Accepts either a pre-managed `surface` (`SurfaceModel`) or declarative A2UI
  * `messages` processed with the Fusion A2UI catalog.
  *
- * @element fusion-a2ui-surface
+ * @element fwc-a2ui-surface
  * @fires fusion-a2ui-action - Fired when a component inside the surface dispatches an A2UI action.
  * @fires fusion-a2ui-error - Fired when message processing returns validation or runtime errors.
  */

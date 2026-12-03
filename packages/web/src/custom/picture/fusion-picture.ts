@@ -1,7 +1,7 @@
 import { css, html, LitElement, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 
-export const FUSION_PICTURE_TAG = 'fusion-picture';
+export const FUSION_PICTURE_TAG = 'fwc-picture';
 
 export type FusionPicturePosition = 'center' | 'top' | 'bottom' | 'left' | 'right';
 
@@ -15,7 +15,7 @@ export interface FusionPictureEventDetail {
  * Responsive picture container with optional native lazy loading, object-fit
  * cover/contain modes, and load/error events.
  *
- * @element fusion-picture
+ * @element fwc-picture
  * @slot - Fallback content displayed while loading or when an image fails.
  * @fires loaded - Fired when the image finishes loading.
  * @fires error - Fired when the image fails to load.

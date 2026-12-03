@@ -17,8 +17,8 @@ export function SearchCommand() {
       const title = entry.title.toLowerCase();
       const bareTitle = title.replace(/^<|>$/g, '');
       const isPage = !title.startsWith('<');
-      if (bareTitle === q || bareTitle === `fusion-${q}`) return isPage ? 0 : 1;
-      if (bareTitle.startsWith(q) || bareTitle.startsWith(`fusion-${q}`)) return isPage ? 2 : 3;
+      if (bareTitle === q || bareTitle === `fwc-${q}`) return isPage ? 0 : 1;
+      if (bareTitle.startsWith(q) || bareTitle.startsWith(`fwc-${q}`)) return isPage ? 2 : 3;
       if (title.includes(q)) return isPage ? 4 : 5;
       return isPage ? 6 : 7;
     };
@@ -119,7 +119,7 @@ export function SearchCommand() {
               ref={inputRef}
               type="search"
               className="doc-modal__input"
-              placeholder="Search components, <fusion-*> tags, or guides…"
+              placeholder="Search components, <fwc-*> tags, or guides…"
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);

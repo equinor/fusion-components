@@ -19,14 +19,14 @@ export interface FusionButtonClickDetail {
   originalEvent: MouseEvent;
 }
 
-export const FUSION_BUTTON_TAG = 'fusion-button';
+export const FUSION_BUTTON_TAG = 'fwc-button';
 
 /**
  * Fusion action button styled with Equinor Design System (EDS) v2 CSS tokens.
  * Supports both upstream `variant="contained|outlined|ghost"` + `color="primary|secondary|danger"`
  * and legacy shorthand `variant="primary|secondary|danger"`.
  *
- * @element fusion-button
+ * @element fwc-button
  * @slot - Default button label content (falls back to `label` property).
  * @fires fusion-click - Fired when an enabled button is activated.
  */
@@ -196,7 +196,7 @@ export class FusionButton extends LitElement {
       border-color: transparent;
     }
 
-    fusion-icon {
+    fwc-icon {
       width: var(--_btn-icon-size);
       height: var(--_btn-icon-size);
       flex-shrink: 0;
@@ -298,7 +298,7 @@ export class FusionButton extends LitElement {
   override render() {
     const effectiveVariant = this.getEffectiveVariant();
     const effectiveColor = this.getEffectiveColor();
-    const iconEl = this.icon ? html`<fusion-icon name=${this.icon}></fusion-icon>` : nothing;
+    const iconEl = this.icon ? html`<fwc-icon name=${this.icon}></fwc-icon>` : nothing;
 
     return html`
       <button

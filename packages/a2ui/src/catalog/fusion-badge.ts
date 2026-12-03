@@ -30,7 +30,7 @@ export const FusionA2uiBadgeApi = {
 };
 
 export class FusionA2uiBadgeElement extends A2uiLitElement<typeof FusionA2uiBadgeApi> {
-  static readonly tagName = 'fusion-a2ui-badge';
+  static readonly tagName = 'fwc-a2ui-badge';
 
   protected override readonly api = FusionA2uiBadgeApi;
 
@@ -45,9 +45,9 @@ export class FusionA2uiBadgeElement extends A2uiLitElement<typeof FusionA2uiBadg
     const size: FusionBadgeSize = props.size ?? 'md';
 
     return html`
-      <fusion-badge tone=${tone} emphasis=${emphasis} size=${size}>
+      <fwc-badge tone=${tone} emphasis=${emphasis} size=${size}>
         ${props.text ?? ''}
-      </fusion-badge>
+      </fwc-badge>
     `;
   }
 }

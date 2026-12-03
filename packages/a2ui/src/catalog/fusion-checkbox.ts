@@ -9,7 +9,7 @@ import { html, nothing } from 'lit';
 export const FusionA2uiCheckBoxApi = CheckBoxApi;
 
 export class FusionA2uiCheckBoxElement extends A2uiLitElement<typeof FusionA2uiCheckBoxApi> {
-  static readonly tagName = 'fusion-a2ui-checkbox';
+  static readonly tagName = 'fwc-a2ui-checkbox';
 
   protected override readonly api = FusionA2uiCheckBoxApi;
 
@@ -22,15 +22,15 @@ export class FusionA2uiCheckBoxElement extends A2uiLitElement<typeof FusionA2uiC
     const errors = props.validationErrors ?? [];
 
     return html`
-      <div class="fusion-a2ui-checkbox">
-        <fusion-formfield label=${props.label ?? ''}>
-          <fusion-checkbox
+      <div class="fwc-a2ui-checkbox">
+        <fwc-formfield label=${props.label ?? ''}>
+          <fwc-checkbox
             ?checked=${Boolean(props.value)}
             @fusion-change=${(event: CustomEvent<FusionCheckboxChangeDetail>) => {
               props.setValue?.(event.detail.checked);
             }}
-          ></fusion-checkbox>
-        </fusion-formfield>
+          ></fwc-checkbox>
+        </fwc-formfield>
         ${
           errors.length > 0
             ? html`<div role="alert" style="color: var(--eds-color-text-danger-strong); font-size: 0.75rem;">${errors[0]}</div>`

@@ -1,12 +1,12 @@
 import { css, html, LitElement, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 
-export const FUSION_LAYOUT_TAG = 'fusion-layout';
+export const FUSION_LAYOUT_TAG = 'fwc-layout';
 
 /**
  * Fusion two-column layout container with optional sidebar slot, styled with EDS v2 tokens.
  *
- * @element fusion-layout
+ * @element fwc-layout
  * @slot sidebar - Optional navigation/filter sidebar content.
  * @slot content - Primary application content.
  */

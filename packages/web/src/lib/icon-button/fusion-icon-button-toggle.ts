@@ -4,13 +4,13 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { defineFusionIcon, type FusionIconName } from '../icon/fusion-icon.js';
 import type { FusionIconButtonColor, FusionIconButtonSize } from './fusion-icon-button.js';
 
-export const FUSION_ICON_BUTTON_TOGGLE_TAG = 'fusion-icon-button-toggle';
+export const FUSION_ICON_BUTTON_TOGGLE_TAG = 'fwc-icon-button-toggle';
 
 /**
  * Toggleable EDS v2 icon button switching between `on` and `off` states
  * (replaces `@material/mwc-icon-button-toggle`).
  *
- * @element fusion-icon-button-toggle
+ * @element fwc-icon-button-toggle
  * @slot onIcon - Custom content shown when `on` is true.
  * @slot offIcon - Custom content shown when `on` is false.
  * @fires change - Dispatched when toggled, with `{ isOn: boolean }`.
@@ -123,7 +123,7 @@ export class FusionIconButtonToggle extends LitElement {
       color: var(--eds-color-text-disabled, #bebebe);
     }
 
-    fusion-icon {
+    fwc-icon {
       --fusion-icon-size: var(--_icon-size);
       width: var(--_icon-size);
       height: var(--_icon-size);
@@ -233,8 +233,8 @@ export class FusionIconButtonToggle extends LitElement {
       >
         ${
           this.on
-            ? html`<slot name="onIcon">${iconName ? html`<fusion-icon name=${iconName}></fusion-icon>` : nothing}</slot>`
-            : html`<slot name="offIcon">${iconName ? html`<fusion-icon name=${iconName}></fusion-icon>` : nothing}</slot>`
+            ? html`<slot name="onIcon">${iconName ? html`<fwc-icon name=${iconName}></fwc-icon>` : nothing}</slot>`
+            : html`<slot name="offIcon">${iconName ? html`<fwc-icon name=${iconName}></fwc-icon>` : nothing}</slot>`
         }
       </button>
     `;

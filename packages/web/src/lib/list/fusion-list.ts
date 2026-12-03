@@ -5,7 +5,7 @@ import { defineFusionCheckListItem } from './fusion-check-list-item.js';
 import { defineFusionListItem, FusionListItem } from './fusion-list-item.js';
 import { defineFusionRadioListItem } from './fusion-radio-list-item.js';
 
-export const FUSION_LIST_TAG = 'fusion-list';
+export const FUSION_LIST_TAG = 'fwc-list';
 
 export type FusionListIndex = number | Set<number>;
 
@@ -14,8 +14,8 @@ export type FusionListIndex = number | Set<number>;
  * highlight, keyboard arrow navigation, and check/radio items (replaces
  * `@material/mwc-list`).
  *
- * @element fusion-list
- * @slot - `<fusion-list-item>`, `<fusion-check-list-item>`, `<fusion-radio-list-item>`, or `<fusion-divider>`.
+ * @element fwc-list
+ * @slot - `<fwc-list-item>`, `<fwc-check-list-item>`, `<fwc-radio-list-item>`, or `<fwc-divider>`.
  * @fires action - Dispatched with `{ index }` when an item is activated.
  * @fires selected - Dispatched with `{ index, diff }` when selection changes.
  */

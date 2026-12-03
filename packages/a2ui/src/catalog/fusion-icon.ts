@@ -45,7 +45,7 @@ function mapA2uiIconName(name: string): string {
 }
 
 export class FusionA2uiIconElement extends A2uiLitElement<typeof FusionA2uiIconApi> {
-  static readonly tagName = 'fusion-a2ui-icon';
+  static readonly tagName = 'fwc-a2ui-icon';
 
   protected override readonly api = FusionA2uiIconApi;
 
@@ -57,11 +57,11 @@ export class FusionA2uiIconElement extends A2uiLitElement<typeof FusionA2uiIconA
 
     const name = props.name;
     if (typeof name === 'object' && name !== null && 'svgPath' in name) {
-      return html`<fusion-icon svg-path-data=${name.svgPath}></fusion-icon>`;
+      return html`<fwc-icon svg-path-data=${name.svgPath}></fwc-icon>`;
     }
 
     const iconName = typeof name === 'string' ? mapA2uiIconName(name) : '';
-    return html`<fusion-icon name=${iconName}></fusion-icon>`;
+    return html`<fwc-icon name=${iconName}></fwc-icon>`;
   }
 }
 

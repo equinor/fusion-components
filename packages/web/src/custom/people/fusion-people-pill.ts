@@ -8,7 +8,7 @@ import type { PersonInfo } from '../person/types.js';
 import { pickerContext } from './context.js';
 import type { PillElementProps } from './types.js';
 
-export const FUSION_PEOPLE_PILL_TAG = 'fusion-people-pill';
+export const FUSION_PEOPLE_PILL_TAG = 'fwc-people-pill';
 
 export const pillStyle: CSSResult = css`
   :host {
@@ -126,7 +126,7 @@ export class FusionPeoplePill extends LitElement implements PillElementProps {
         aria-label=${`Remove ${this.dataSource.name || 'person'}`}
         @click=${() => this._context.value?.selected?.removePerson(azureId)}
       >
-        <fusion-icon name="close"></fusion-icon>
+        <fwc-icon name="close"></fwc-icon>
       </button>
     `;
   }
@@ -135,7 +135,7 @@ export class FusionPeoplePill extends LitElement implements PillElementProps {
     return html`
       <div id="people-pill">
         <div id="people-pill-avatar">
-          <fusion-person-avatar .dataSource=${this.dataSource} size="small"></fusion-person-avatar>
+          <fwc-person-avatar .dataSource=${this.dataSource} size="small"></fwc-person-avatar>
         </div>
         <div id="people-pill-name">
           <p>${this.dataSource.name || this.dataSource.applicationName || 'No name available'}</p>

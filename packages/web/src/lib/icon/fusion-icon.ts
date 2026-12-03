@@ -82,7 +82,7 @@ import {
 import { css, html, LitElement, nothing, svg } from 'lit';
 import { property } from 'lit/decorators.js';
 
-export const FUSION_ICON_TAG = 'fusion-icon';
+export const FUSION_ICON_TAG = 'fwc-icon';
 
 export type FusionIconName = string;
 export type FusionIconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number;
@@ -182,12 +182,12 @@ for (const [iconName, iconData] of Object.entries(CORE_EDS_ICONS)) {
   iconRegistry.set(iconName, iconData);
 }
 
-/** Registers a single icon definition in the `<fusion-icon>` registry. */
+/** Registers a single icon definition in the `<fwc-icon>` registry. */
 export function registerIcon(name: string, data: FusionIconData): void {
   iconRegistry.set(name, data);
 }
 
-/** Registers multiple EDS or custom icon definitions in the `<fusion-icon>` registry. */
+/** Registers multiple EDS or custom icon definitions in the `<fwc-icon>` registry. */
 export function registerIcons(icons: Record<string, FusionIconData>): void {
   for (const [iconName, data] of Object.entries(icons)) {
     iconRegistry.set(iconName, data);
@@ -218,7 +218,7 @@ const SIZE_MAP: Record<Exclude<FusionIconSize, number>, string> = {
  * Accepts either a registered icon `name` (or `icon` alias), direct EDS `data`,
  * raw `svgPathData`, or slotted SVG content.
  *
- * @element fusion-icon
+ * @element fwc-icon
  * @slot - Fallback custom SVG content when no icon name or data is provided.
  */
 export class FusionIcon extends LitElement {

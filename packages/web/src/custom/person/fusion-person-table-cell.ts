@@ -9,7 +9,7 @@ import { personStyle } from './style.css.js';
 import type { PersonInfo, PersonItemSize } from './types.js';
 import { mapResolveToPersonInfo } from './utils.js';
 
-export const FUSION_PERSON_TABLE_CELL_TAG = 'fusion-person-table-cell';
+export const FUSION_PERSON_TABLE_CELL_TAG = 'fwc-person-table-cell';
 
 const tableCellStyle: CSSResult = css`
   :host([size='small']) {
@@ -65,7 +65,7 @@ const tableCellStyle: CSSResult = css`
  * Compact table-cell person presentation with optional avatar and configurable
  * `heading` / `subHeading` renderers.
  *
- * @element fusion-person-table-cell
+ * @element fwc-person-table-cell
  */
 export class FusionPersonTableCell extends PersonBaseElement {
   static override styles: CSSResult[] = [tableCellStyle, personStyle];
@@ -143,11 +143,11 @@ export class FusionPersonTableCell extends PersonBaseElement {
               <div class="person-cell__about">
                 ${
                   this.showAvatar
-                    ? html`<fusion-person-avatar
+                    ? html`<fwc-person-avatar
                         .dataSource=${person}
                         size=${avatarSize}
                         trigger="disabled"
-                      ></fusion-person-avatar>`
+                      ></fwc-person-avatar>`
                     : null
                 }
                 <div class="person-cell__content">
@@ -170,19 +170,19 @@ export class FusionPersonTableCell extends PersonBaseElement {
       <div class="person-cell__about">
         ${
           this.showAvatar
-            ? html`<fusion-skeleton
+            ? html`<fwc-skeleton
                 size=${avatarSize}
                 variant="circle"
                 icon="image"
                 ?inactive=${error}
-              ></fusion-skeleton>`
+              ></fwc-skeleton>`
             : null
         }
         <div class="person-cell__content person-cell__content-gap">
-          <fusion-skeleton size="x-small" variant="text" ?inactive=${error}></fusion-skeleton>
+          <fwc-skeleton size="x-small" variant="text" ?inactive=${error}></fwc-skeleton>
           ${
             this.subHeading
-              ? html`<fusion-skeleton size="x-small" variant="text" ?inactive=${error}></fusion-skeleton>`
+              ? html`<fwc-skeleton size="x-small" variant="text" ?inactive=${error}></fwc-skeleton>`
               : null
           }
         </div>

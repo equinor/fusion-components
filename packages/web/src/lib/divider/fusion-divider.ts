@@ -1,7 +1,7 @@
 import { css, html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 
-export const FUSION_DIVIDER_TAG = 'fusion-divider';
+export const FUSION_DIVIDER_TAG = 'fwc-divider';
 
 export type FusionDividerOrientation = 'horizontal' | 'vertical';
 export type FusionDividerVariant = 'full' | 'medium' | 'list';
@@ -11,7 +11,7 @@ export type FusionDividerColor = 'subtle' | 'medium' | 'strong';
 /**
  * Fusion horizontal or vertical separator styled with EDS v2 tokens.
  *
- * @element fusion-divider
+ * @element fwc-divider
  */
 export class FusionDivider extends LitElement {
   static override styles = css`

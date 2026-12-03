@@ -6,15 +6,15 @@ import {
   type SearchableDropdownResolver,
 } from './types.js';
 
-export const FUSION_SEARCHABLE_DROPDOWN_PROVIDER_TAG = 'fusion-searchable-dropdown-provider';
+export const FUSION_SEARCHABLE_DROPDOWN_PROVIDER_TAG = 'fwc-searchable-dropdown-provider';
 
 export { SEARCHABLE_DROPDOWN_CONNECT_EVENT, type SearchableDropdownConnectDetail };
 
 /**
  * Context provider element supplying a `SearchableDropdownResolver` to descendant
- * `<fusion-searchable-dropdown>` elements.
+ * `<fwc-searchable-dropdown>` elements.
  *
- * @element fusion-searchable-dropdown-provider
+ * @element fwc-searchable-dropdown-provider
  */
 export class FusionSearchableDropdownProvider extends LitElement {
   #resolver?: SearchableDropdownResolver;

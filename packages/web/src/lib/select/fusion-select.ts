@@ -4,13 +4,13 @@ import { defineFusionIcon, type FusionIconName } from '../icon/fusion-icon.js';
 import { FusionListItem } from '../list/fusion-list-item.js';
 import { defineFusionMenu } from '../menu/fusion-menu.js';
 
-export const FUSION_SELECT_TAG = 'fusion-select';
+export const FUSION_SELECT_TAG = 'fwc-select';
 
 /**
  * Accessible select combobox styled with EDS v2 tokens (replaces `@material/mwc-select`).
  *
- * @element fusion-select
- * @slot - `<fusion-list-item>` options.
+ * @element fwc-select
+ * @slot - `<fwc-list-item>` options.
  * @fires change - Dispatched when selection changes with `{ value, index }`.
  * @fires selected - Dispatched with `{ value, index }`.
  */
@@ -295,16 +295,16 @@ export class FusionSelect extends LitElement {
         @click=${this.handleTriggerClick}
         @keydown=${this.handleTriggerKeydown}
       >
-        ${this.icon ? html`<fusion-icon name=${this.icon}></fusion-icon>` : nothing}
+        ${this.icon ? html`<fwc-icon name=${this.icon}></fwc-icon>` : nothing}
         <span class="value ${this.selectedText ? '' : 'placeholder'}">
           ${this.selectedText || this.placeholder || '\u00A0'}
         </span>
-        <fusion-icon
+        <fwc-icon
           class="caret ${this.menuOpen ? 'open' : ''}"
           name="chevron_down"
-        ></fusion-icon>
+        ></fwc-icon>
       </button>
-      <fusion-menu
+      <fwc-menu
         .open=${this.menuOpen}
         .anchor=${this.triggerEl ?? null}
         fullwidth
@@ -313,7 +313,7 @@ export class FusionSelect extends LitElement {
         @closed=${this.handleMenuClosed}
       >
         <slot @slotchange=${this.syncSelectionFromValue}></slot>
-      </fusion-menu>
+      </fwc-menu>
       ${displayHelper ? html`<span class="helper" part="helper">${displayHelper}</span>` : nothing}
     `;
   }

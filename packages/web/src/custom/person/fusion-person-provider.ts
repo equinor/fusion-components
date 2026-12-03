@@ -17,7 +17,7 @@ import type {
 } from './types.js';
 import { createInitialsAvatarUrl } from './utils.js';
 
-export const FUSION_PERSON_PROVIDER_TAG = 'fusion-person-provider';
+export const FUSION_PERSON_PROVIDER_TAG = 'fwc-person-provider';
 export const PERSON_RESOLVER_CONNECT_EVENT = 'fusion-person-resolver-connect';
 
 export interface PersonResolverConnectDetail {
@@ -176,7 +176,7 @@ export class PersonResolverController implements ReactiveController {
  * Context provider element supplying a `PersonResolver` to all descendant
  * `fusion-person-*` and `fusion-people-*` components via bubbling resolve events.
  *
- * @element fusion-person-provider
+ * @element fwc-person-provider
  */
 export class FusionPersonProvider extends LitElement implements PersonResolverHost {
   @property({ attribute: false })

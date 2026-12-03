@@ -3,12 +3,12 @@ import { property } from 'lit/decorators.js';
 import { defineFusionRadio, type FusionRadio } from '../radio/fusion-radio.js';
 import { FusionListItem, type FusionListItemGraphic } from './fusion-list-item.js';
 
-export const FUSION_RADIO_LIST_ITEM_TAG = 'fusion-radio-list-item';
+export const FUSION_RADIO_LIST_ITEM_TAG = 'fwc-radio-list-item';
 
 /**
- * List item with an integrated EDS v2 `<fusion-radio>` control.
+ * List item with an integrated EDS v2 `<fwc-radio>` control.
  *
- * @element fusion-radio-list-item
+ * @element fwc-radio-list-item
  */
 export class FusionRadioListItem extends FusionListItem {
   @property({ type: Boolean, reflect: true })
@@ -34,14 +34,14 @@ export class FusionRadioListItem extends FusionListItem {
 
   override render() {
     const control = html`
-      <fusion-radio
+      <fwc-radio
         .checked=${this.selected}
         .name=${this.group ?? 'fusion-radio-list'}
         .value=${this.value}
         ?disabled=${this.disabled}
         @click=${(event: Event) => event.stopPropagation()}
         @change=${this.handleRadioChange}
-      ></fusion-radio>
+      ></fwc-radio>
     `;
 
     return html`

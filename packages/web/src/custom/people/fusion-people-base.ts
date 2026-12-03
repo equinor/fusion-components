@@ -89,7 +89,7 @@ export const peopleBaseStyle: CSSResult = css`
     top: 14px;
   }
 
-  .column-actions fusion-icon {
+  .column-actions fwc-icon {
     cursor: pointer;
   }
 
@@ -166,7 +166,7 @@ export interface PickerNavigateController {
 }
 
 /**
- * Base element class for public people components (`fusion-people-picker`, `fusion-people-viewer`).
+ * Base element class for public people components (`fwc-people-picker`, `fwc-people-viewer`).
  */
 export abstract class PeopleBaseElement extends LitElement implements PeopleProps {
   tasks: {
@@ -193,7 +193,7 @@ export abstract class PeopleBaseElement extends LitElement implements PeopleProp
   #localResolverController?: PersonResolverController;
 
   /**
-   * Optional direct PersonResolver when not wrapped in `<fusion-person-provider>`.
+   * Optional direct PersonResolver when not wrapped in `<fwc-person-provider>`.
    */
   @property({ attribute: false })
   set resolver(value: PersonResolver | undefined) {
@@ -406,28 +406,28 @@ export abstract class PeopleBaseElement extends LitElement implements PeopleProp
                 ? html``
                 : html`
                   <div class="table-column-sort">
-                    <fusion-icon
+                    <fwc-icon
                       title="Sort Asc"
                       name="arrow_drop_up"
                       style="--fusion-icon-size: 14px;"
                       @click=${() => this.controllers.selected.sortColumn(column, 'asc')}
-                    ></fusion-icon>
-                    <fusion-icon
+                    ></fwc-icon>
+                    <fwc-icon
                       title="Sort Desc"
                       name="arrow_drop_down"
                       style="--fusion-icon-size: 14px;"
                       @click=${() => this.controllers.selected.sortColumn(column, 'desc')}
-                    ></fusion-icon>
+                    ></fwc-icon>
                   </div>
                 `
             }
             <div class="table-column-delete">
-              <fusion-icon
+              <fwc-icon
                 title=${`Hide ${column} column from view`}
                 name="blocked"
                 style="--fusion-icon-size: 14px;"
                 @click=${() => this.hideColumn(column)}
-              ></fusion-icon>
+              ></fwc-icon>
             </div>
           </div>
         </th>
@@ -445,11 +445,11 @@ export abstract class PeopleBaseElement extends LitElement implements PeopleProp
             switch (column) {
               case 'avatar':
                 return html`<td class="avatar">
-                  <fusion-person-avatar
+                  <fwc-person-avatar
                     .dataSource=${person}
                     size="small"
                     trigger="none"
-                  ></fusion-person-avatar>
+                  ></fwc-person-avatar>
                 </td>`;
               case 'name':
                 return html`
@@ -471,24 +471,24 @@ export abstract class PeopleBaseElement extends LitElement implements PeopleProp
                   ${
                     person.managerAzureUniqueId
                       ? html`
-                          <fusion-person-table-cell
+                          <fwc-person-table-cell
                             size="small"
                             .azureId=${person.managerAzureUniqueId}
                             .subHeading=${(p: PersonInfo) => p.mail ?? ''}
-                          ></fusion-person-table-cell>
+                          ></fwc-person-table-cell>
                         `
                       : null
                   }
                 </td>`;
               case 'remove':
                 return html`<td class="remove">
-                  <fusion-icon-button
+                  <fwc-icon-button
                     @click=${() => this.controllers.selected.removePerson(person.azureId)}
                     icon="close"
                     size="x-small"
                     rounded
                     title="Remove person"
-                  ></fusion-icon-button>
+                  ></fwc-icon-button>
                 </td>`;
               default:
                 return html`<td class=${column}>${person[column]}</td>`;
@@ -517,7 +517,7 @@ export abstract class PeopleBaseElement extends LitElement implements PeopleProp
       }
     };
 
-    return html`<fusion-people-view-mode @view-mode-change=${handler}></fusion-people-view-mode>`;
+    return html`<fwc-people-view-mode @view-mode-change=${handler}></fwc-people-view-mode>`;
   }
 
   renderErrors(): TemplateResult {
@@ -534,14 +534,14 @@ export abstract class PeopleBaseElement extends LitElement implements PeopleProp
         this.errors,
         (error: string) => error,
         (error: string) => html`
-          <fusion-chip
+          <fwc-chip
             value=${error}
             size="small"
             variant="outlined"
             color="danger"
             removable
             @remove=${() => removeError(error)}
-          ></fusion-chip>
+          ></fwc-chip>
         `,
       )}
     </div>`;

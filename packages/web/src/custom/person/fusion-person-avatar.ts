@@ -10,7 +10,7 @@ import { defineFusionPersonCard } from './fusion-person-card.js';
 import type { PersonAvatarSize, PersonCardTrigger, PersonInfo } from './types.js';
 import { createInitialsAvatarUrl, mapResolveToPersonInfo } from './utils.js';
 
-export const FUSION_PERSON_AVATAR_TAG = 'fusion-person-avatar';
+export const FUSION_PERSON_AVATAR_TAG = 'fwc-person-avatar';
 
 const clickOutside = (e: MouseEvent): void => {
   for (const el of FusionPersonAvatar.openedPersonAvatars) {
@@ -80,9 +80,9 @@ const avatarStyle: CSSResult = css`
 
 /**
  * Element for displaying a person's avatar with optional admin/app badge and
- * floating `<fusion-person-card>` preview on hover or click.
+ * floating `<fwc-person-card>` preview on hover or click.
  *
- * @element fusion-person-avatar
+ * @element fwc-person-avatar
  */
 export class FusionPersonAvatar extends PersonBaseElement {
   static override styles: CSSResult[] = [avatarStyle];
@@ -174,7 +174,7 @@ export class FusionPersonAvatar extends PersonBaseElement {
           id="avatar-badge"
           style="background-color: ${person.avatarColor ?? '#007079'};"
         >
-          <fusion-icon icon=${badgeIcon}></fusion-icon>
+          <fwc-icon icon=${badgeIcon}></fwc-icon>
         </div>
       `;
     }
@@ -237,12 +237,12 @@ export class FusionPersonAvatar extends PersonBaseElement {
                   ${when(
                     this.isFloatingOpen,
                     () => html`
-                      <fusion-person-card
+                      <fwc-person-card
                         @click=${(e: MouseEvent) => e.stopPropagation()}
                         .dataSource=${person}
                       >
                         <div slot="avatar">${this.renderAvatarElement(person, false)}</div>
-                      </fusion-person-card>
+                      </fwc-person-card>
                     `,
                   )}
                 </slot>
@@ -258,12 +258,12 @@ export class FusionPersonAvatar extends PersonBaseElement {
 
   public renderImagePlaceholder(inactive?: boolean): TemplateResult {
     return html`
-      <fusion-skeleton
+      <fwc-skeleton
         size=${this.size ?? 'medium'}
         variant="circle"
         icon="image"
         ?inactive=${inactive}
-      ></fusion-skeleton>
+      ></fwc-skeleton>
     `;
   }
 

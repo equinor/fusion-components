@@ -2,7 +2,7 @@ import { css, html, LitElement, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { defineFusionIcon } from '../icon/fusion-icon.js';
 
-export const FUSION_CHIP_TAG = 'fusion-chip';
+export const FUSION_CHIP_TAG = 'fwc-chip';
 
 export type FusionChipVariant = 'filled' | 'outlined';
 export type FusionChipSize = 'small' | 'medium' | 'large';
@@ -25,7 +25,7 @@ export interface FusionChipRemoveDetail {
  * Fusion chip primitive for compact tags, filters, and removable selections.
  * Uses `@equinor/eds-tokens` v2 step-9 emphasis and surface tokens matching `fwc-chip`.
  *
- * @element fusion-chip
+ * @element fwc-chip
  * @slot - Chip label text.
  * @slot graphic - Optional leading icon or avatar.
  * @fires remove - Fired when the removable close button is activated.
@@ -262,7 +262,7 @@ export class FusionChip extends LitElement {
         data-color=${this.color}
       >
         <slot name="graphic">
-          ${this.icon ? html`<fusion-icon name=${this.icon}></fusion-icon>` : nothing}
+          ${this.icon ? html`<fwc-icon name=${this.icon}></fwc-icon>` : nothing}
         </slot>
         <span class="label" part="label"><slot>${this.value}</slot></span>
         ${
@@ -276,7 +276,7 @@ export class FusionChip extends LitElement {
                   aria-label=${this.removeLabel}
                   @click=${this.handleRemove}
                 >
-                  <fusion-icon name="close"></fusion-icon>
+                  <fwc-icon name="close"></fwc-icon>
                 </button>
               `
             : nothing

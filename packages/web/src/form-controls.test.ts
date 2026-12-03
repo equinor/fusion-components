@@ -12,7 +12,7 @@ describe('Wave 1 form controls', () => {
     document.body.innerHTML = '';
   });
 
-  it('toggles fusion-checkbox and dispatches fusion-change', async () => {
+  it('toggles fwc-checkbox and dispatches fusion-change', async () => {
     const el = document.createElement(FUSION_CHECKBOX_TAG) as FusionCheckbox;
     document.body.append(el);
     await el.updateComplete;
@@ -30,7 +30,7 @@ describe('Wave 1 form controls', () => {
     expect(detail).toEqual({ checked: true, indeterminate: false, value: 'on' });
   });
 
-  it('coordinates mutually exclusive fusion-radio buttons by name', async () => {
+  it('coordinates mutually exclusive fwc-radio buttons by name', async () => {
     const a = document.createElement(FUSION_RADIO_TAG) as FusionRadio;
     a.name = 'tier';
     a.value = 'a';
@@ -50,7 +50,7 @@ describe('Wave 1 form controls', () => {
     expect(a.checked).toBe(false);
   });
 
-  it('toggles fusion-switch with selected and checked alias', async () => {
+  it('toggles fwc-switch with selected and checked alias', async () => {
     const el = document.createElement(FUSION_SWITCH_TAG) as FusionSwitch;
     document.body.append(el);
     await el.updateComplete;
@@ -68,7 +68,7 @@ describe('Wave 1 form controls', () => {
     expect(selected).toBe(true);
   });
 
-  it('updates value and validates fusion-textinput', async () => {
+  it('updates value and validates fwc-textinput', async () => {
     const el = document.createElement(FUSION_TEXTINPUT_TAG) as FusionTextInput;
     el.label = 'Email';
     el.required = true;
@@ -92,7 +92,7 @@ describe('Wave 1 form controls', () => {
     expect(el.checkValidity()).toBe(true);
   });
 
-  it('updates value and shows char counter on fusion-textarea', async () => {
+  it('updates value and shows char counter on fwc-textarea', async () => {
     const el = document.createElement(FUSION_TEXTAREA_TAG) as FusionTextArea;
     el.label = 'Notes';
     el.maxLength = 100;
@@ -109,7 +109,7 @@ describe('Wave 1 form controls', () => {
     expect(el.shadowRoot?.textContent).toContain('12 / 100');
   });
 
-  it('forwards label clicks from fusion-formfield to slotted control', async () => {
+  it('forwards label clicks from fwc-formfield to slotted control', async () => {
     const field = document.createElement(FUSION_FORMFIELD_TAG) as FusionFormField;
     field.label = 'Enable notifications';
     const checkbox = document.createElement(FUSION_CHECKBOX_TAG) as FusionCheckbox;
@@ -123,7 +123,7 @@ describe('Wave 1 form controls', () => {
     expect(checkbox.checked).toBe(true);
   });
 
-  it('renders fusion-icon-button as button or anchor when href is set', async () => {
+  it('renders fwc-icon-button as button or anchor when href is set', async () => {
     const el = document.createElement(FUSION_ICON_BUTTON_TAG) as FusionIconButton;
     el.icon = 'settings';
     el.label = 'Settings';

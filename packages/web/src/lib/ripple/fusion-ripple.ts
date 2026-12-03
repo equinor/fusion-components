@@ -1,13 +1,13 @@
 import { css, html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 
-export const FUSION_RIPPLE_TAG = 'fusion-ripple';
+export const FUSION_RIPPLE_TAG = 'fwc-ripple';
 
 /**
  * Lightweight CSS-driven interaction ripple surface styled with EDS v2 tokens
  * (replaces `@material/mwc-ripple`).
  *
- * @element fusion-ripple
+ * @element fwc-ripple
  */
 export class FusionRipple extends LitElement {
   static override styles = css`

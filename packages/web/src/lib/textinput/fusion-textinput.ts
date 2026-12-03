@@ -2,7 +2,7 @@ import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { defineFusionIcon } from '../icon/fusion-icon.js';
 
-export const FUSION_TEXTINPUT_TAG = 'fusion-textinput';
+export const FUSION_TEXTINPUT_TAG = 'fwc-textinput';
 
 export type FusionTextInputVariant = 'filled' | 'outlined';
 export type FusionTextInputType =
@@ -26,7 +26,7 @@ export interface FusionTextInputDetail {
 /**
  * Fusion single-line text input styled with EDS v2 CSS tokens.
  *
- * @element fusion-textinput
+ * @element fwc-textinput
  * @fires input - Fired when the input value changes.
  * @fires change - Fired when the input commits a change.
  * @fires invalid - Fired when constraint validation fails.
@@ -132,7 +132,7 @@ export class FusionTextInput extends LitElement {
       user-select: none;
     }
 
-    fusion-icon {
+    fwc-icon {
       --fusion-icon-size: 18px;
       color: var(--eds-color-text-neutral-subtle);
     }
@@ -375,7 +375,7 @@ export class FusionTextInput extends LitElement {
       }
       <div class="field" part="field" data-invalid=${String(isInvalid)}>
         <slot name="leading"></slot>
-        ${this.icon ? html`<fusion-icon name=${this.icon}></fusion-icon>` : nothing}
+        ${this.icon ? html`<fwc-icon name=${this.icon}></fwc-icon>` : nothing}
         ${this.prefixText ? html`<span class="affix">${this.prefixText}</span>` : nothing}
         <input
           id=${this.inputId}
@@ -402,7 +402,7 @@ export class FusionTextInput extends LitElement {
           @change=${this.handleChange}
         />
         ${this.suffixText ? html`<span class="affix">${this.suffixText}</span>` : nothing}
-        ${this.iconTrailing ? html`<fusion-icon name=${this.iconTrailing}></fusion-icon>` : nothing}
+        ${this.iconTrailing ? html`<fwc-icon name=${this.iconTrailing}></fwc-icon>` : nothing}
         <slot name="trailing"></slot>
       </div>
       ${

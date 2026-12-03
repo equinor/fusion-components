@@ -8,7 +8,7 @@ import { html, nothing } from 'lit';
 export const FusionA2uiDividerApi = DividerApi;
 
 export class FusionA2uiDividerElement extends A2uiLitElement<typeof FusionA2uiDividerApi> {
-  static readonly tagName = 'fusion-a2ui-divider';
+  static readonly tagName = 'fwc-a2ui-divider';
 
   protected override readonly api = FusionA2uiDividerApi;
 
@@ -21,7 +21,7 @@ export class FusionA2uiDividerElement extends A2uiLitElement<typeof FusionA2uiDi
     const orientation: FusionDividerOrientation =
       props.axis === 'vertical' ? 'vertical' : 'horizontal';
 
-    return html`<fusion-divider orientation=${orientation}></fusion-divider>`;
+    return html`<fwc-divider orientation=${orientation}></fwc-divider>`;
   }
 }
 

@@ -1,13 +1,13 @@
 import { css, html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 
-export const FUSION_PAGE_HEADER_TAG = 'fusion-page-header';
+export const FUSION_PAGE_HEADER_TAG = 'fwc-page-header';
 
 /**
  * Sticky page header with breadcrumbs, title, actions, and toolbar slots that
  * can collapse compactly on scroll.
  *
- * @element fusion-page-header
+ * @element fwc-page-header
  * @slot breadcrumbs - Optional breadcrumb trail.
  * @slot title - Page heading.
  * @slot actions - Right-aligned action buttons.

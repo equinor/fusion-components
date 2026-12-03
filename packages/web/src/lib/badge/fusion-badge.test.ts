@@ -55,7 +55,7 @@ describe('FusionBadge', () => {
     el.value = undefined;
     el.setAttribute('icon', 'car');
     await el.updateComplete;
-    expect(el.shadowRoot?.querySelector('fusion-icon')?.getAttribute('name')).toBe('car');
+    expect(el.shadowRoot?.querySelector('fwc-icon')?.getAttribute('name')).toBe('car');
 
     el.disabled = true;
     await el.updateComplete;

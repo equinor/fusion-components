@@ -72,18 +72,18 @@ describe('FusionA2uiSurface', () => {
     const innerSurface = surfaceEl.shadowRoot?.querySelector('a2ui-surface');
     expect(innerSurface).not.toBeNull();
 
-    const badge = surfaceEl.shadowRoot?.querySelector('fusion-badge');
+    const badge = surfaceEl.shadowRoot?.querySelector('fwc-badge');
     expect(badge).not.toBeNull();
     expect(badge?.getAttribute('tone')).toBe('success');
     expect(badge?.getAttribute('emphasis')).toBe('strong');
     expect(badge?.textContent?.trim()).toBe('Operational');
 
-    const button = surfaceEl.shadowRoot?.querySelector('fusion-button');
+    const button = surfaceEl.shadowRoot?.querySelector('fwc-button');
     expect(button).not.toBeNull();
     expect(button?.getAttribute('variant')).toBe('primary');
 
     // Verify A2UI button styles force on-emphasis text color onto slotted a2ui-basic-text
-    const a2uiBtnHost = surfaceEl.shadowRoot?.querySelector('fusion-a2ui-button');
+    const a2uiBtnHost = surfaceEl.shadowRoot?.querySelector('fwc-a2ui-button');
     const a2uiBtnStyles = (
       a2uiBtnHost?.constructor as { styles?: { cssText?: string } } | undefined
     )?.styles?.cssText;
@@ -193,25 +193,25 @@ describe('FusionA2uiSurface', () => {
     await surfaceEl.updateComplete;
     await flushMicrotasks();
 
-    const icon = surfaceEl.shadowRoot?.querySelector('fusion-icon');
+    const icon = surfaceEl.shadowRoot?.querySelector('fwc-icon');
     expect(icon?.getAttribute('name')).toBe('check_circle_outlined');
 
-    const textInput = surfaceEl.shadowRoot?.querySelector('fusion-textinput');
+    const textInput = surfaceEl.shadowRoot?.querySelector('fwc-textinput');
     expect(textInput).not.toBeNull();
     // Narrow custom element instance queried from Shadow DOM to read its reactive value property
     const textInputEl = textInput as unknown as { value: string };
     expect(textInputEl.value).toBe('Deploy v2');
 
-    const textArea = surfaceEl.shadowRoot?.querySelector('fusion-textarea');
+    const textArea = surfaceEl.shadowRoot?.querySelector('fwc-textarea');
     expect(textArea).not.toBeNull();
     // Narrow custom element instance queried from Shadow DOM to read its reactive value property
     const textAreaEl = textArea as unknown as { value: string };
     expect(textAreaEl.value).toBe('Verify EDS tokens');
 
-    const divider = surfaceEl.shadowRoot?.querySelector('fusion-divider');
+    const divider = surfaceEl.shadowRoot?.querySelector('fwc-divider');
     expect(divider?.getAttribute('orientation')).toBe('horizontal');
 
-    const checkbox = surfaceEl.shadowRoot?.querySelector('fusion-checkbox');
+    const checkbox = surfaceEl.shadowRoot?.querySelector('fwc-checkbox');
     expect(checkbox).not.toBeNull();
     // Narrow custom element instance queried from Shadow DOM to await Lit updateComplete
     const checkboxEl = checkbox as unknown as { updateComplete: Promise<boolean> };

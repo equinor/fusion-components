@@ -1,14 +1,14 @@
 import { css, html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 
-export const FUSION_SKELETON_WRAPPER_TAG = 'fusion-skeleton-wrapper';
+export const FUSION_SKELETON_WRAPPER_TAG = 'fwc-skeleton-wrapper';
 
 export type FusionSkeletonWrapperDirection = 'horizontal' | 'vertical';
 
 /**
- * Flex container for grouping `<fusion-skeleton>` placeholders horizontally or vertically.
+ * Flex container for grouping `<fwc-skeleton>` placeholders horizontally or vertically.
  *
- * @element fusion-skeleton-wrapper
+ * @element fwc-skeleton-wrapper
  */
 export class FusionSkeletonWrapper extends LitElement {
   static override styles = css`

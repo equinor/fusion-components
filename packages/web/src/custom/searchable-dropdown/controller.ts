@@ -10,7 +10,7 @@ import {
 } from './types.js';
 
 /**
- * Reactive controller powering `<fusion-searchable-dropdown>`.
+ * Reactive controller powering `<fwc-searchable-dropdown>`.
  * Manages provider discovery, debounced search queries via `@lit/task`,
  * selection state, keyboard navigation, and click-outside dismissal.
  */

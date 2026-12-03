@@ -9,7 +9,7 @@ import {
   resolveFusionDateLocale,
 } from './fusion-datetime.js';
 
-export const FUSION_DATERANGE_TAG = 'fusion-daterange';
+export const FUSION_DATERANGE_TAG = 'fwc-daterange';
 
 export type FusionDateRangeVariant = 'datetime' | 'distance' | 'relative';
 export type FusionWeekDay = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -28,7 +28,7 @@ const dateAttrConverter = {
  * Formats a date range as formatted timestamps (`datetime`), human distance
  * (`distance`), or relative calendar expression (`relative`) using `date-fns`.
  *
- * @element fusion-daterange
+ * @element fwc-daterange
  */
 export class FusionDateRange extends LitElement {
   @property({ converter: dateAttrConverter })
@@ -110,20 +110,20 @@ export class FusionDateRange extends LitElement {
 
     const toDate = this.toDate;
     return html`
-      <fusion-datetime
+      <fwc-datetime
         .date=${this.fromDate}
         locale=${this.locale}
         format=${ifDefined(this.format)}
-      ></fusion-datetime>
+      ></fwc-datetime>
       ${
         toDate
           ? html`
               <span aria-hidden="true"> – </span>
-              <fusion-datetime
+              <fwc-datetime
                 .date=${toDate}
                 locale=${this.locale}
                 format=${ifDefined(this.format)}
-              ></fusion-datetime>
+              ></fwc-datetime>
             `
           : nothing
       }

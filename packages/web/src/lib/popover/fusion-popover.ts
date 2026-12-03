@@ -9,7 +9,7 @@ import {
 import { css, html, LitElement } from 'lit';
 import { property, query } from 'lit/decorators.js';
 
-export const FUSION_POPOVER_TAG = 'fusion-popover';
+export const FUSION_POPOVER_TAG = 'fwc-popover';
 
 export type FusionPopoverPlacement = Placement;
 export type FusionPopoverTrigger = 'hover' | 'click';
@@ -18,7 +18,7 @@ export type FusionPopoverTrigger = 'hover' | 'click';
  * Floating popover anchored to its default slot using `@floating-ui/dom`
  * (replaces deprecated `@popperjs/core`).
  *
- * @element fusion-popover
+ * @element fwc-popover
  * @slot - Trigger / anchor element.
  * @slot popover - Floating popover content.
  * @fires toggle - Dispatched with `{ show: boolean }` when visibility changes.

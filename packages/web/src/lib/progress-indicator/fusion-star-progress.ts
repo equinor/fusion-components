@@ -2,7 +2,7 @@ import { css, html, LitElement, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import type { FusionProgressColor, FusionProgressSize } from './fusion-circular-progress.js';
 
-export const FUSION_STAR_PROGRESS_TAG = 'fusion-star-progress';
+export const FUSION_STAR_PROGRESS_TAG = 'fwc-star-progress';
 
 const NAMED_STAR_SIZES: Record<FusionProgressSize, number> = {
   'x-small': 20,
@@ -16,7 +16,7 @@ const NAMED_STAR_SIZES: Record<FusionProgressSize, number> = {
  * Fusion Equinor-star animated progress indicator with optional status text,
  * styled with EDS v2 tokens and Equinor Energy Red by default.
  *
- * @element fusion-star-progress
+ * @element fwc-star-progress
  * @slot - Optional text displayed beneath the star indicator.
  */
 export class FusionStarProgress extends LitElement {

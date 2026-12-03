@@ -1,13 +1,13 @@
 import { css, html, LitElement, nothing } from 'lit';
 import { property, queryAssignedElements } from 'lit/decorators.js';
 
-export const FUSION_FORMFIELD_TAG = 'fusion-formfield';
+export const FUSION_FORMFIELD_TAG = 'fwc-formfield';
 
 /**
  * Fusion form field wrapper that pairs a clickable label with a slotted control
- * such as `<fusion-checkbox>`, `<fusion-radio>`, or `<fusion-switch>`.
+ * such as `<fwc-checkbox>`, `<fwc-radio>`, or `<fwc-switch>`.
  *
- * @element fusion-formfield
+ * @element fwc-formfield
  * @slot - The interactive control associated with the label.
  */
 export class FusionFormField extends LitElement {

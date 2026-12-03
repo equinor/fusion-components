@@ -18,7 +18,7 @@ import type { PersonInfo } from '../person/types.js';
 import { pickerContext } from './context.js';
 import type { ListItemElementProps } from './types.js';
 
-export const FUSION_PEOPLE_PICKER_LIST_ITEM_TAG = 'fusion-people-picker-list-item';
+export const FUSION_PEOPLE_PICKER_LIST_ITEM_TAG = 'fwc-people-picker-list-item';
 
 export class NavigateListItemEvent extends CustomEvent<{
   direction: number;
@@ -219,7 +219,7 @@ export class FusionPeoplePickerListItem extends LitElement implements ListItemEl
           ${when(
             this.dataSource.azureId !== 'no-results-found',
             () =>
-              html`<fusion-person-avatar .dataSource=${this.dataSource} size="small"></fusion-person-avatar>`,
+              html`<fwc-person-avatar .dataSource=${this.dataSource} size="small"></fwc-person-avatar>`,
           )}
         </div>
         <div id="item-name">

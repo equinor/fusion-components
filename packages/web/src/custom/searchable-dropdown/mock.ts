@@ -50,7 +50,7 @@ export const MOCK_SEARCHABLE_DROPDOWN_INITIAL_RESULT: SearchableDropdownResult =
         subTitle: 'foo bar baz',
         graphic: MOCK_APP_ICON_SVG,
         graphicType: 'inline-svg',
-        meta: '<fusion-chip disabled variant="outlined" value="Custom meta"></fusion-chip>',
+        meta: '<fwc-chip disabled variant="outlined" value="Custom meta"></fwc-chip>',
         metaType: 'inline-html',
       },
       {
@@ -59,7 +59,7 @@ export const MOCK_SEARCHABLE_DROPDOWN_INITIAL_RESULT: SearchableDropdownResult =
         subTitle: 'foo bar baz',
         graphic: `<div style="background: #eb0037; color: #fff; padding: .35rem; border-radius: 4px; display: inline-flex;">${MOCK_APP_ICON_SVG}</div>`,
         graphicType: 'inline-html',
-        meta: '<fusion-chip disabled variant="outlined" value="Custom meta"></fusion-chip>',
+        meta: '<fwc-chip disabled variant="outlined" value="Custom meta"></fwc-chip>',
         metaType: 'inline-html',
       },
       { id: 'context-1', title: 'Context 1', graphic: 'list', meta: 'alarm' },

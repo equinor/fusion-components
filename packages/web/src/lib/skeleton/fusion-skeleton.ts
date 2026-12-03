@@ -2,7 +2,7 @@ import { css, html, LitElement, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { defineFusionIcon } from '../icon/fusion-icon.js';
 
-export const FUSION_SKELETON_TAG = 'fusion-skeleton';
+export const FUSION_SKELETON_TAG = 'fwc-skeleton';
 
 export type FusionSkeletonSize = 'x-small' | 'small' | 'medium' | 'large';
 export type FusionSkeletonVariant = 'text' | 'circle' | 'rectangle' | 'square';
@@ -10,7 +10,7 @@ export type FusionSkeletonVariant = 'text' | 'circle' | 'rectangle' | 'square';
 /**
  * Fusion loading skeleton placeholder styled with EDS v2 tokens.
  *
- * @element fusion-skeleton
+ * @element fwc-skeleton
  */
 export class FusionSkeleton extends LitElement {
   static override styles = css`
@@ -269,7 +269,7 @@ export class FusionSkeleton extends LitElement {
         data-variant=${this.variant}
         data-inactive=${String(this.inactive)}
       >
-        <slot>${this.icon ? html`<fusion-icon icon=${this.icon}></fusion-icon>` : nothing}</slot>
+        <slot>${this.icon ? html`<fwc-icon icon=${this.icon}></fwc-icon>` : nothing}</slot>
       </span>
     `;
   }

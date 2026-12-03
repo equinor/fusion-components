@@ -1,7 +1,7 @@
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 
-export const FUSION_TEXTAREA_TAG = 'fusion-textarea';
+export const FUSION_TEXTAREA_TAG = 'fwc-textarea';
 
 export type FusionTextAreaVariant = 'filled' | 'outlined';
 export type FusionTextAreaResize = 'none' | 'vertical' | 'horizontal' | 'both';
@@ -13,7 +13,7 @@ export interface FusionTextAreaDetail {
 /**
  * Fusion multi-line textarea styled with EDS v2 CSS tokens.
  *
- * @element fusion-textarea
+ * @element fwc-textarea
  * @fires input - Fired when the textarea value changes.
  * @fires change - Fired when the textarea commits a change.
  * @fires invalid - Fired when constraint validation fails.

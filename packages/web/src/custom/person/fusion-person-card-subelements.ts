@@ -6,8 +6,8 @@ import { theme } from '../../styles/theme.js';
 import { PersonDetailTask } from './tasks.js';
 import type { PersonDetails } from './types.js';
 
-export const FUSION_PERSON_CARD_MANAGER_TAG = 'fusion-person-card-manager';
-export const FUSION_PERSON_CARD_ADDITIONAL_INFO_TAG = 'fusion-person-card-additional-info';
+export const FUSION_PERSON_CARD_MANAGER_TAG = 'fwc-person-card-manager';
+export const FUSION_PERSON_CARD_ADDITIONAL_INFO_TAG = 'fwc-person-card-additional-info';
 
 export class FusionPersonCardManager extends LitElement {
   static override styles: CSSResult[] = [
@@ -43,7 +43,7 @@ export class FusionPersonCardManager extends LitElement {
   override render(): HTMLTemplateResult {
     const { name, department, azureUniqueId } = this.dataSource ?? {};
     return html`<div class="root">
-      <fusion-person-avatar resolveid=${azureUniqueId ?? ''} trigger="none" size="small"></fusion-person-avatar>
+      <fwc-person-avatar resolveid=${azureUniqueId ?? ''} trigger="none" size="small"></fwc-person-avatar>
       <section>
         ${name ? html`<header title="${name}" class="name">${name}</header>` : null}
         ${department ? html`<span class="department">${department}</span>` : null}
@@ -73,7 +73,7 @@ export class FusionPersonCardAdditionalInfo extends LitElement {
     return html`
       <div class="info-item">
         <div class="info-item_heading">Reports to</div>
-        <fusion-person-card-manager .dataSource=${value.manager}></fusion-person-card-manager>
+        <fwc-person-card-manager .dataSource=${value.manager}></fwc-person-card-manager>
       </div>
     `;
   }
@@ -127,7 +127,7 @@ export class FusionPersonCardAdditionalInfo extends LitElement {
 
   override render(): HTMLTemplateResult {
     if (this.tasks.details.status === TaskStatus.PENDING) {
-      return html`<fusion-skeleton></fusion-skeleton>`;
+      return html`<fwc-skeleton></fwc-skeleton>`;
     }
 
     if (this.tasks.details.status === TaskStatus.ERROR) {

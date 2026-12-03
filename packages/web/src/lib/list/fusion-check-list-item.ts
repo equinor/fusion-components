@@ -3,12 +3,12 @@ import { property } from 'lit/decorators.js';
 import { defineFusionCheckbox, type FusionCheckbox } from '../checkbox/fusion-checkbox.js';
 import { FusionListItem, type FusionListItemGraphic } from './fusion-list-item.js';
 
-export const FUSION_CHECK_LIST_ITEM_TAG = 'fusion-check-list-item';
+export const FUSION_CHECK_LIST_ITEM_TAG = 'fwc-check-list-item';
 
 /**
- * List item with an integrated EDS v2 `<fusion-checkbox>` control.
+ * List item with an integrated EDS v2 `<fwc-checkbox>` control.
  *
- * @element fusion-check-list-item
+ * @element fwc-check-list-item
  */
 export class FusionCheckListItem extends FusionListItem {
   @property({ type: Boolean, reflect: true })
@@ -34,12 +34,12 @@ export class FusionCheckListItem extends FusionListItem {
 
   override render() {
     const control = html`
-      <fusion-checkbox
+      <fwc-checkbox
         .checked=${this.selected}
         ?disabled=${this.disabled}
         @click=${(event: Event) => event.stopPropagation()}
         @change=${this.handleCheckboxChange}
-      ></fusion-checkbox>
+      ></fwc-checkbox>
     `;
 
     return html`

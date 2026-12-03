@@ -39,8 +39,8 @@ const mockPersonResolver = createMockPersonResolver({ delayMs: 0 });
 const mockDropdownResolver = createMockSearchableDropdownResolver();
 
 describe('Wave 2 components', () => {
-  it('toggles fusion-icon-button-toggle and emits change event', async () => {
-    const el = document.createElement('fusion-icon-button-toggle') as FusionIconButtonToggle;
+  it('toggles fwc-icon-button-toggle and emits change event', async () => {
+    const el = document.createElement('fwc-icon-button-toggle') as FusionIconButtonToggle;
     el.onIcon = 'star_filled';
     el.offIcon = 'star_outlined';
     const listener = vi.fn();
@@ -55,8 +55,8 @@ describe('Wave 2 components', () => {
     el.remove();
   });
 
-  it('formats fusion-datetime and fusion-daterange', async () => {
-    const dt = document.createElement('fusion-datetime');
+  it('formats fwc-datetime and fwc-daterange', async () => {
+    const dt = document.createElement('fwc-datetime');
     dt.date = '2026-01-15T12:00:00Z';
     dt.format = 'yyyy-MM-dd';
     document.body.append(dt);
@@ -64,7 +64,7 @@ describe('Wave 2 components', () => {
     expect(dt.querySelector('time')?.textContent?.trim()).toBe('2026-01-15');
     dt.remove();
 
-    const range = document.createElement('fusion-daterange');
+    const range = document.createElement('fwc-daterange');
     range.from = '2026-01-01T00:00:00Z';
     range.to = '2026-01-04T00:00:00Z';
     range.variant = 'distance';
@@ -75,12 +75,12 @@ describe('Wave 2 components', () => {
     range.remove();
   });
 
-  it('handles single and multi selection in fusion-list', async () => {
-    const list = document.createElement('fusion-list') as FusionList;
+  it('handles single and multi selection in fwc-list', async () => {
+    const list = document.createElement('fwc-list') as FusionList;
     list.multi = true;
     list.innerHTML = `
-      <fusion-list-item value="a">Alpha</fusion-list-item>
-      <fusion-list-item value="b">Beta</fusion-list-item>
+      <fwc-list-item value="a">Alpha</fwc-list-item>
+      <fwc-list-item value="b">Beta</fwc-list-item>
     `;
     document.body.append(list);
     await list.updateComplete;
@@ -93,12 +93,12 @@ describe('Wave 2 components', () => {
     list.remove();
   });
 
-  it('selects an option in fusion-select and emits change', async () => {
-    const select = document.createElement('fusion-select') as FusionSelect;
+  it('selects an option in fwc-select and emits change', async () => {
+    const select = document.createElement('fwc-select') as FusionSelect;
     select.label = 'Environment';
     select.innerHTML = `
-      <fusion-list-item value="ci">CI</fusion-list-item>
-      <fusion-list-item value="prod">Production</fusion-list-item>
+      <fwc-list-item value="ci">CI</fwc-list-item>
+      <fwc-list-item value="prod">Production</fwc-list-item>
     `;
     const onChange = vi.fn();
     select.addEventListener('change', onChange);
@@ -115,42 +115,40 @@ describe('Wave 2 components', () => {
     select.remove();
   });
 
-  it('connects fusion-searchable-dropdown to an ancestor provider and filters items', async () => {
+  it('connects fwc-searchable-dropdown to an ancestor provider and filters items', async () => {
     const provider = document.createElement(
-      'fusion-searchable-dropdown-provider',
+      'fwc-searchable-dropdown-provider',
     ) as FusionSearchableDropdownProvider;
     provider.resolver = mockDropdownResolver;
-    const dropdown = document.createElement(
-      'fusion-searchable-dropdown',
-    ) as FusionSearchableDropdown;
+    const dropdown = document.createElement('fwc-searchable-dropdown') as FusionSearchableDropdown;
     provider.append(dropdown);
     document.body.append(provider);
     await dropdown.updateComplete;
 
-    const textInput = dropdown.shadowRoot?.querySelector('fusion-textinput');
+    const textInput = dropdown.shadowRoot?.querySelector('fwc-textinput');
     textInput?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await new Promise((r) => setTimeout(r, 20));
     await dropdown.updateComplete;
 
-    const listItems = dropdown.shadowRoot?.querySelectorAll('fusion-list-item');
+    const listItems = dropdown.shadowRoot?.querySelectorAll('fwc-list-item');
     expect(listItems?.length).toBeGreaterThan(0);
     provider.remove();
   });
 
-  it('resolves person details through fusion-person-provider and supports interactive people picker/viewer', async () => {
-    const provider = document.createElement('fusion-person-provider') as FusionPersonProvider;
+  it('resolves person details through fwc-person-provider and supports interactive people picker/viewer', async () => {
+    const provider = document.createElement('fwc-person-provider') as FusionPersonProvider;
     provider.resolver = mockPersonResolver;
 
-    const card = document.createElement('fusion-person-card') as FusionPersonCard;
+    const card = document.createElement('fwc-person-card') as FusionPersonCard;
     card.azureId = ADA.azureId;
     provider.append(card);
 
-    const viewer = document.createElement('fusion-people-viewer') as FusionPeopleViewer;
+    const viewer = document.createElement('fwc-people-viewer') as FusionPeopleViewer;
     viewer.resolveIds = [ADA.azureId, GRACE.azureId];
     viewer.display = 'table';
     provider.append(viewer);
 
-    const picker = document.createElement('fusion-people-picker') as FusionPeoplePicker;
+    const picker = document.createElement('fwc-people-picker') as FusionPeoplePicker;
     picker.people = [ADA];
     picker.noResultTitle = 'Custom empty title';
     picker.noResultSubtitle = 'Custom empty subtitle';
@@ -170,15 +168,15 @@ describe('Wave 2 components', () => {
 
     expect(card.shadowRoot?.textContent).toContain(ADA.name ?? '');
     expect(viewer.shadowRoot?.querySelectorAll('tbody tr').length).toBe(2);
-    expect(picker.shadowRoot?.querySelectorAll('fusion-people-pill').length).toBe(1);
+    expect(picker.shadowRoot?.querySelectorAll('fwc-people-pill').length).toBe(1);
 
     // Search for a deterministic empty query to verify custom empty state
     picker.search = 'noresult';
     await new Promise((r) => setTimeout(r, 30));
     await picker.updateComplete;
-    const listEl = picker.shadowRoot?.querySelector('fusion-people-picker-list');
+    const listEl = picker.shadowRoot?.querySelector('fwc-people-picker-list');
     await listEl?.updateComplete;
-    const listItems = listEl?.shadowRoot?.querySelectorAll('fusion-people-picker-list-item');
+    const listItems = listEl?.shadowRoot?.querySelectorAll('fwc-people-picker-list-item');
     expect(listItems?.length).toBe(1);
     const emptyItem = listItems?.[0];
     await emptyItem?.updateComplete;
@@ -189,10 +187,10 @@ describe('Wave 2 components', () => {
     picker.search = 'Odin';
     await new Promise((r) => setTimeout(r, 30));
     await picker.updateComplete;
-    const matchList = picker.shadowRoot?.querySelector('fusion-people-picker-list');
+    const matchList = picker.shadowRoot?.querySelector('fwc-people-picker-list');
     await matchList?.updateComplete;
     expect(
-      matchList?.shadowRoot?.querySelectorAll('fusion-people-picker-list-item').length,
+      matchList?.shadowRoot?.querySelectorAll('fwc-people-picker-list-item').length,
     ).toBeGreaterThan(0);
 
     // Add a second person via controller and verify events
@@ -213,27 +211,27 @@ describe('Wave 2 components', () => {
 
   it('supports upstream camelCase attributes across star-progress, formfield, icon-button-toggle, link-button, and person-avatar', async () => {
     document.body.innerHTML = `
-      <fusion-star-progress size="100"></fusion-star-progress>
-      <fusion-formfield label="Align end" alignEnd><fusion-checkbox></fusion-checkbox></fusion-formfield>
-      <fusion-icon-button-toggle onIcon="wifi" offIcon="wifi_off" onColor="success" offColor="danger" size="x-large" on></fusion-icon-button-toggle>
-      <fusion-link-button href="#demo" icon="notifications" trailingIcon variant="outlined" color="danger" disabled label="Alert"></fusion-link-button>
+      <fwc-star-progress size="100"></fwc-star-progress>
+      <fwc-formfield label="Align end" alignEnd><fwc-checkbox></fwc-checkbox></fwc-formfield>
+      <fwc-icon-button-toggle onIcon="wifi" offIcon="wifi_off" onColor="success" offColor="danger" size="x-large" on></fwc-icon-button-toggle>
+      <fwc-link-button href="#demo" icon="notifications" trailingIcon variant="outlined" color="danger" disabled label="Alert"></fwc-link-button>
     `;
 
-    const star = document.querySelector('fusion-star-progress') as HTMLElement & {
+    const star = document.querySelector('fwc-star-progress') as HTMLElement & {
       updateComplete: Promise<boolean>;
     };
-    const field = document.querySelector('fusion-formfield') as HTMLElement & {
+    const field = document.querySelector('fwc-formfield') as HTMLElement & {
       alignEnd: boolean;
       updateComplete: Promise<boolean>;
     };
-    const toggle = document.querySelector('fusion-icon-button-toggle') as HTMLElement & {
+    const toggle = document.querySelector('fwc-icon-button-toggle') as HTMLElement & {
       onIcon?: string;
       offIcon?: string;
       onColor?: string;
       offColor?: string;
       updateComplete: Promise<boolean>;
     };
-    const linkBtn = document.querySelector('fusion-link-button') as HTMLElement & {
+    const linkBtn = document.querySelector('fwc-link-button') as HTMLElement & {
       trailingIcon: boolean;
       updateComplete: Promise<boolean>;
     };
@@ -253,19 +251,19 @@ describe('Wave 2 components', () => {
     expect(toggle.offIcon).toBe('wifi_off');
     expect(toggle.onColor).toBe('success');
     expect(toggle.offColor).toBe('danger');
-    expect(toggle.shadowRoot?.querySelector('fusion-icon')?.getAttribute('name')).toBe('wifi');
+    expect(toggle.shadowRoot?.querySelector('fwc-icon')?.getAttribute('name')).toBe('wifi');
     expect(linkBtn.trailingIcon).toBe(true);
 
     document.body.innerHTML = '';
   });
 
-  it('resolves resolveIds and resolve-ids on fusion-people-picker into selected pills', async () => {
-    const provider = document.createElement('fusion-person-provider') as FusionPersonProvider;
+  it('resolves resolveIds and resolve-ids on fwc-people-picker into selected pills', async () => {
+    const provider = document.createElement('fwc-person-provider') as FusionPersonProvider;
     provider.resolver = mockPersonResolver;
     const ids = `${ADA.azureId},${GRACE.azureId}`;
     provider.innerHTML = `
-      <fusion-people-picker id="p1" resolveids="${ids}"></fusion-people-picker>
-      <fusion-people-picker id="p2" resolve-ids="${ids}"></fusion-people-picker>
+      <fwc-people-picker id="p1" resolveids="${ids}"></fwc-people-picker>
+      <fwc-people-picker id="p2" resolve-ids="${ids}"></fwc-people-picker>
     `;
     document.body.append(provider);
 
@@ -279,18 +277,18 @@ describe('Wave 2 components', () => {
 
     expect(p1.controllers.selected.selectedPeople.size).toBe(2);
     expect(p2.controllers.selected.selectedPeople.size).toBe(2);
-    expect(p1.shadowRoot?.querySelectorAll('fusion-people-pill').length).toBe(2);
-    expect(p2.shadowRoot?.querySelectorAll('fusion-people-pill').length).toBe(2);
+    expect(p1.shadowRoot?.querySelectorAll('fwc-people-pill').length).toBe(2);
+    expect(p2.shadowRoot?.querySelectorAll('fwc-people-pill').length).toBe(2);
 
     provider.remove();
   });
 
-  it('resolves selectedPerson UPN and Azure ID attributes on fusion-person-select', async () => {
-    const provider = document.createElement('fusion-person-provider') as FusionPersonProvider;
+  it('resolves selectedPerson UPN and Azure ID attributes on fwc-person-select', async () => {
+    const provider = document.createElement('fwc-person-provider') as FusionPersonProvider;
     provider.resolver = mockPersonResolver;
     provider.innerHTML = `
-      <fusion-person-select id="ps-upn" selectedPerson="${ADA.upn}"></fusion-person-select>
-      <fusion-person-select id="ps-id" selectedPerson="${GRACE.azureId}"></fusion-person-select>
+      <fwc-person-select id="ps-upn" selectedPerson="${ADA.upn}"></fwc-person-select>
+      <fwc-person-select id="ps-id" selectedPerson="${GRACE.azureId}"></fwc-person-select>
     `;
     document.body.append(provider);
 
@@ -314,14 +312,14 @@ describe('Wave 2 components', () => {
     provider.remove();
   });
 
-  it('syncs initial selected option and updates value/text/change on option click in fusion-select', async () => {
+  it('syncs initial selected option and updates value/text/change on option click in fwc-select', async () => {
     document.body.innerHTML = `
-      <fusion-select label="Fruit">
-        <fusion-list-item value="apple" selected>Apple</fusion-list-item>
-        <fusion-list-item value="banana">Banana</fusion-list-item>
-      </fusion-select>
+      <fwc-select label="Fruit">
+        <fwc-list-item value="apple" selected>Apple</fwc-list-item>
+        <fwc-list-item value="banana">Banana</fwc-list-item>
+      </fwc-select>
     `;
-    const select = document.querySelector('fusion-select') as FusionSelect;
+    const select = document.querySelector('fwc-select') as FusionSelect;
     const changeSpy = vi.fn();
     select.addEventListener('change', changeSpy);
     await select.updateComplete;
@@ -335,7 +333,7 @@ describe('Wave 2 components', () => {
     trigger.click();
     await select.updateComplete;
 
-    const banana = select.querySelectorAll('fusion-list-item')[1] as HTMLElement;
+    const banana = select.querySelectorAll('fwc-list-item')[1] as HTMLElement;
     banana.click();
     await select.updateComplete;
 
@@ -345,15 +343,15 @@ describe('Wave 2 components', () => {
     document.body.innerHTML = '';
   });
 
-  it('supports upstream camelCase/lowercase attributes on fusion-textinput, fusion-textarea, and fusion-person-table-cell', async () => {
+  it('supports upstream camelCase/lowercase attributes on fwc-textinput, fwc-textarea, and fwc-person-table-cell', async () => {
     document.body.innerHTML = `
-      <fusion-textinput outlined errorMessage="Boom" charCounter maxLength="20" iconTrailing="wifi_off" value="hi"></fusion-textinput>
-      <fusion-textarea outlined errorMessage="Bad" charCounter maxLength="50" value="hello"></fusion-textarea>
-      <fusion-person-table-cell id="tc-default"></fusion-person-table-cell>
-      <fusion-person-table-cell id="tc-false" show-avatar="false"></fusion-person-table-cell>
-      <fusion-person-table-cell id="tc-true" show-avatar></fusion-person-table-cell>
+      <fwc-textinput outlined errorMessage="Boom" charCounter maxLength="20" iconTrailing="wifi_off" value="hi"></fwc-textinput>
+      <fwc-textarea outlined errorMessage="Bad" charCounter maxLength="50" value="hello"></fwc-textarea>
+      <fwc-person-table-cell id="tc-default"></fwc-person-table-cell>
+      <fwc-person-table-cell id="tc-false" show-avatar="false"></fwc-person-table-cell>
+      <fwc-person-table-cell id="tc-true" show-avatar></fwc-person-table-cell>
     `;
-    const input = document.querySelector('fusion-textinput') as HTMLElement & {
+    const input = document.querySelector('fwc-textinput') as HTMLElement & {
       outlined: boolean;
       errorMessage: string;
       charCounter: boolean;
@@ -361,7 +359,7 @@ describe('Wave 2 components', () => {
       iconTrailing?: string;
       updateComplete: Promise<boolean>;
     };
-    const area = document.querySelector('fusion-textarea') as HTMLElement & {
+    const area = document.querySelector('fwc-textarea') as HTMLElement & {
       outlined: boolean;
       errorMessage: string;
       charCounter: boolean;
@@ -409,7 +407,7 @@ describe('Wave 2 components', () => {
     document.body.innerHTML = '';
   });
 
-  it('sizes fullwidth fusion-menu to its anchor width instead of viewport 100%', async () => {
+  it('sizes fullwidth fwc-menu to its anchor width instead of viewport 100%', async () => {
     const anchor = document.createElement('button');
     anchor.getBoundingClientRect = () =>
       ({
@@ -423,13 +421,13 @@ describe('Wave 2 components', () => {
         y: 10,
         toJSON: () => ({}),
       }) as DOMRect;
-    const menu = document.createElement('fusion-menu') as HTMLElement & {
+    const menu = document.createElement('fwc-menu') as HTMLElement & {
       anchor: HTMLElement | null;
       fullwidth: boolean;
       open: boolean;
       updateComplete: Promise<boolean>;
     };
-    menu.innerHTML = '<fusion-list-item value="a">Alpha</fusion-list-item>';
+    menu.innerHTML = '<fwc-list-item value="a">Alpha</fwc-list-item>';
     document.body.append(anchor, menu);
 
     menu.anchor = anchor;

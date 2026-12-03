@@ -1,7 +1,7 @@
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 
-export const FUSION_INTERSECTION_TAG = 'fusion-intersection';
+export const FUSION_INTERSECTION_TAG = 'fwc-intersection';
 
 export interface FusionIntersectionDetail {
   entry: IntersectionObserverEntry;
@@ -26,7 +26,7 @@ const thresholdConverter = (value: string | null): number | number[] | undefined
  * Light-DOM wrapper element that observes viewport intersection via `IntersectionObserver`
  * and reflects the `intersected` boolean attribute.
  *
- * @element fusion-intersection
+ * @element fwc-intersection
  * @fires intersect - Dispatched whenever intersection state updates.
  * @fires fusion-intersect - Typed intersection event with `{ entry, intersected }`.
  */

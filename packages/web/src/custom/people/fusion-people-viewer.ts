@@ -7,7 +7,7 @@ import { defineFusionPeoplePill } from './fusion-people-pill.js';
 import type { PeopleViewerElementProps } from './types.js';
 import { booleanishConverter } from './utils.js';
 
-export const FUSION_PEOPLE_VIEWER_TAG = 'fusion-people-viewer';
+export const FUSION_PEOPLE_VIEWER_TAG = 'fwc-people-viewer';
 
 export const peopleViewerStyle: CSSResult = css`
   #pills {
@@ -21,7 +21,7 @@ export const peopleViewerStyle: CSSResult = css`
  * Displays a collection of people as interactive pills (`list` mode) or a
  * sortable table (`table` mode), with optional view-mode toggle and editing.
  *
- * @element fusion-people-viewer
+ * @element fwc-people-viewer
  * @fires selection-changed - Dispatched with `PersonInfo[]` when a person is removed.
  * @fires person-removed - Dispatched with `PersonInfo` when a person is removed.
  */
@@ -45,7 +45,7 @@ export class FusionPeopleViewer extends PeopleBaseElement implements PeopleViewe
       return repeat(
         this.controllers.selected.selectedPeople.values(),
         (person) => person.azureId,
-        (person) => html`<fusion-people-pill .dataSource=${person}></fusion-people-pill>`,
+        (person) => html`<fwc-people-pill .dataSource=${person}></fwc-people-pill>`,
       );
     }
 

@@ -30,14 +30,14 @@ import type {
   SearchableDropdownResultItem,
 } from './types.js';
 
-export const FUSION_SEARCHABLE_DROPDOWN_TAG = 'fusion-searchable-dropdown';
+export const FUSION_SEARCHABLE_DROPDOWN_TAG = 'fwc-searchable-dropdown';
 
 /**
  * Searchable dropdown supporting single and multiple selection, async resolvers,
  * section groups, dividers, inline SVG/HTML graphics, and ancestor
- * `<fusion-searchable-dropdown-provider>` discovery.
+ * `<fwc-searchable-dropdown-provider>` discovery.
  *
- * @element fusion-searchable-dropdown
+ * @element fwc-searchable-dropdown
  * @fires select - Dispatched with `{ selected: SearchableDropdownResult }`.
  * @fires dropdownClosed - Dispatched when the user clicks the trailing close button.
  */
@@ -136,13 +136,13 @@ export class FusionSearchableDropdown
   @property({ attribute: false })
   resolver?: SearchableDropdownResolver;
 
-  @query('fusion-textinput')
+  @query('fwc-textinput')
   public textInputElement!: FusionTextInput;
 
-  @query('fusion-list')
+  @query('fwc-list')
   public listElement!: FusionList;
 
-  @query('fusion-icon[slot="trailing"]')
+  @query('fwc-icon[slot="trailing"]')
   public trailingIconElement!: FusionIcon;
 
   public selectedItems = new Set<SearchableDropdownResultItem['id']>();
@@ -168,12 +168,12 @@ export class FusionSearchableDropdown
     const graphic = item.graphic || this.graphic;
 
     if (item.type === 'divider') {
-      return html`<fusion-divider color="medium"></fusion-divider>`;
+      return html`<fwc-divider color="medium"></fwc-divider>`;
     }
 
     if (meta === 'check') {
       return html`
-        <fusion-check-list-item
+        <fwc-check-list-item
           ?disabled=${Boolean(item.isDisabled)}
           ?selected=${this.selectedItems.has(item.id) || Boolean(item.isSelected)}
           ?twoline=${isTwoLine}
@@ -185,12 +185,12 @@ export class FusionSearchableDropdown
             <span class="item-title">${item.title}</span>
             ${isTwoLine ? html`<span class="item-subtitle">${item.subTitle}</span>` : nothing}
           </div>
-        </fusion-check-list-item>
+        </fwc-check-list-item>
       `;
     }
 
     return html`
-      <fusion-list-item
+      <fwc-list-item
         ?disabled=${Boolean(item.isDisabled)}
         ?selected=${this.selectedItems.has(item.id) || Boolean(item.isSelected)}
         ?twoline=${isTwoLine}
@@ -204,7 +204,7 @@ export class FusionSearchableDropdown
           ${isTwoLine ? html`<span class="item-subtitle">${item.subTitle}</span>` : nothing}
         </div>
         ${this.renderItemMeta(meta, item.metaType)}
-      </fusion-list-item>
+      </fwc-list-item>
     `;
   }
 
@@ -221,7 +221,7 @@ export class FusionSearchableDropdown
     if (graphicType === 'inline-html') {
       return html`<span slot="graphic">${unsafeHTML(graphic)}</span>`;
     }
-    return html`<fusion-icon slot="graphic" icon=${graphic}></fusion-icon>`;
+    return html`<fwc-icon slot="graphic" icon=${graphic}></fwc-icon>`;
   }
 
   protected renderItemMeta(
@@ -237,14 +237,14 @@ export class FusionSearchableDropdown
     if (metaType === 'inline-html') {
       return html`<span slot="meta">${unsafeHTML(meta)}</span>`;
     }
-    return html`<fusion-icon slot="meta" icon=${meta}></fusion-icon>`;
+    return html`<fwc-icon slot="meta" icon=${meta}></fwc-icon>`;
   }
 
   protected renderResult(result: SearchableDropdownResult): TemplateResult {
     return html`
       <div class="list">
         <div class="list-scroll" style="max-height: ${this.dropdownHeight};">
-          <fusion-list
+          <fwc-list
             ?activatable=${!this.multiple}
             ?multi=${this.multiple}
             @action=${this.controller.handleSelect}
@@ -258,7 +258,7 @@ export class FusionSearchableDropdown
               }
               return this.renderResultItem(item);
             })}
-          </fusion-list>
+          </fwc-list>
         </div>
       </div>
     `;
@@ -269,7 +269,7 @@ export class FusionSearchableDropdown
       return nothing;
     }
     return html`
-      <fusion-icon
+      <fwc-icon
         aria-label="close"
         class="interactive"
         icon=${this.trailingIcon}
@@ -277,7 +277,7 @@ export class FusionSearchableDropdown
         tabindex="0"
         @click=${this.controller.closeClick}
         @keydown=${this.controller.closeClick}
-      ></fusion-icon>
+      ></fwc-icon>
     `;
   }
 
@@ -285,11 +285,11 @@ export class FusionSearchableDropdown
     return html`
       <div class="list">
         <div class="list-scroll" style="max-height: ${this.dropdownHeight};">
-          <fusion-list>
-            <fusion-list-item disabled>
-              <fusion-dots-progress color="primary"></fusion-dots-progress>
-            </fusion-list-item>
-          </fusion-list>
+          <fwc-list>
+            <fwc-list-item disabled>
+              <fwc-dots-progress color="primary"></fwc-dots-progress>
+            </fwc-list-item>
+          </fwc-list>
         </div>
       </div>
     `;
@@ -307,11 +307,11 @@ export class FusionSearchableDropdown
         error: (err: unknown) => html`
           <div class="list">
             <div class="list-scroll">
-              <fusion-list>
-                <fusion-list-item disabled>
+              <fwc-list>
+                <fwc-list-item disabled>
                   <span class="item-error">${String(err)}</span>
-                </fusion-list-item>
-              </fusion-list>
+                </fwc-list-item>
+              </fwc-list>
             </div>
           </div>
         `,
@@ -328,7 +328,7 @@ export class FusionSearchableDropdown
 
     return html`
       <div class="input variant-${this.variant}">
-        <fusion-textinput
+        <fwc-textinput
           .value=${this.value}
           ?dense=${isDense}
           ?disabled=${this.disabled}
@@ -362,7 +362,7 @@ export class FusionSearchableDropdown
         >
           <slot name="leading" slot="leading"></slot>
           <slot name="trailing" slot="trailing">${this.renderCloseIcon()}</slot>
-        </fusion-textinput>
+        </fwc-textinput>
         ${this.renderDropdown()}
       </div>
     `;

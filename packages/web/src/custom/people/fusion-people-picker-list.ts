@@ -14,7 +14,7 @@ import {
 } from './fusion-people-picker-list-item.js';
 import type { ListElementProps } from './types.js';
 
-export const FUSION_PEOPLE_PICKER_LIST_TAG = 'fusion-people-picker-list';
+export const FUSION_PEOPLE_PICKER_LIST_TAG = 'fwc-people-picker-list';
 
 class ListNavigateController implements ReactiveController {
   #host: FusionPeoplePickerList;
@@ -49,7 +49,7 @@ class ListNavigateController implements ReactiveController {
     const sourceElement = event.detail.sourceElement;
     if (
       !sourceElement ||
-      (sourceElement.tagName !== 'FUSION-PEOPLE-PICKER-LIST-ITEM' &&
+      (sourceElement.tagName !== 'FWC-PEOPLE-PICKER-LIST-ITEM' &&
         sourceElement.tagName !== 'FWC-PEOPLE-PICKER-LIST-ITEM')
     ) {
       return;
@@ -156,15 +156,15 @@ export class FusionPeoplePickerList extends LitElement implements ListElementPro
   @property({ type: String })
   totalCount = '0/0';
 
-  @queryAll('fusion-people-picker-list-item')
+  @queryAll('fwc-people-picker-list-item')
   listItems!: NodeListOf<FusionPeoplePickerListItem>;
 
   renderListItems() {
     return this.dataSources.map(
       (dataSource) => html`
         <li>
-          <fusion-people-picker-list-item .dataSource=${dataSource} tabindex="0">
-          </fusion-people-picker-list-item>
+          <fwc-people-picker-list-item .dataSource=${dataSource} tabindex="0">
+          </fwc-people-picker-list-item>
         </li>
       `,
     );
@@ -180,7 +180,7 @@ export class FusionPeoplePickerList extends LitElement implements ListElementPro
         <p>Displaying ${this.totalCount} results</p>
         |
         <label title="Include system accounts in search results">
-          <fusion-checkbox
+          <fwc-checkbox
             style="--fusion-checkbox-size: 12px; --fusion-checkbox-spacing: 2px;"
             .checked=${this._context.value?.systemAccounts ?? false}
             @change=${(e: Event) => {
@@ -194,7 +194,7 @@ export class FusionPeoplePickerList extends LitElement implements ListElementPro
                 }),
               );
             }}
-          ></fusion-checkbox>
+          ></fwc-checkbox>
           System accounts
         </label>
       </div>

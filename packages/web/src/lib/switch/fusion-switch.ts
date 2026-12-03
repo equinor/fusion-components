@@ -1,7 +1,7 @@
 import { css, html, LitElement, nothing } from 'lit';
 import { property, query } from 'lit/decorators.js';
 
-export const FUSION_SWITCH_TAG = 'fusion-switch';
+export const FUSION_SWITCH_TAG = 'fwc-switch';
 
 export interface FusionSwitchChangeDetail {
   selected: boolean;
@@ -11,7 +11,7 @@ export interface FusionSwitchChangeDetail {
 /**
  * Fusion toggle switch styled with EDS v2 CSS tokens.
  *
- * @element fusion-switch
+ * @element fwc-switch
  * @fires change - Standard change event when toggled.
  * @fires fusion-change - Typed change event with `{ selected, value }`.
  */

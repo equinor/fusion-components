@@ -15,7 +15,7 @@ import { ClickOutsideController } from './click-outside-controller.js';
 import { pickerContext } from './context.js';
 import type { PeopleProps } from './types.js';
 
-export const FUSION_PEOPLE_VIEW_MODE_TAG = 'fusion-people-view-mode';
+export const FUSION_PEOPLE_VIEW_MODE_TAG = 'fwc-people-view-mode';
 
 type ColumnSet = 'default' | 'full';
 
@@ -229,23 +229,23 @@ export class FusionPeopleViewMode extends LitElement {
     return html`
       <div id="view-mode">
         <p>Viewing ${count} ${viewingSinglePlural}</p>
-        <fusion-icon-button
+        <fwc-icon-button
           color=${this._context.value?.display === 'list' ? 'success' : 'primary'}
           icon="list"
           size="x-small"
           title="List view"
           label="List view"
           @click=${() => this.dispatchViewModeChange({ display: 'list' })}
-        ></fusion-icon-button>
-        <fusion-icon-button
+        ></fwc-icon-button>
+        <fwc-icon-button
           @click=${() => this.dispatchViewModeChange({ display: 'table' })}
           color=${this._context.value?.display === 'table' ? 'success' : 'primary'}
           icon="view_week"
           size="x-small"
           title="Table view"
           label="Table view"
-        ></fusion-icon-button>
-        <fusion-icon-button
+        ></fwc-icon-button>
+        <fwc-icon-button
           @click=${() => {
             this.viewSettingsOpen = !this.viewSettingsOpen;
           }}
@@ -254,7 +254,7 @@ export class FusionPeopleViewMode extends LitElement {
           size="x-small"
           title="Setting view options"
           label="Setting view options"
-        ></fusion-icon-button>
+        ></fwc-icon-button>
         <div id="view-settings" class=${this.viewSettingsOpen ? 'open' : 'closed'}>
           ${this.renderSettings()}
         </div>

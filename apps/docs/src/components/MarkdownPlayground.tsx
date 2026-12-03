@@ -9,7 +9,7 @@ import { CodeTabs } from './CodeTabs.tsx';
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      'fusion-markdown-editor': DetailedHTMLProps<
+      'fwc-markdown-editor': DetailedHTMLProps<
         HTMLAttributes<FusionMarkdownEditor> & {
           'menu-size'?: 'small' | 'medium' | 'large';
           'min-height'?: string;
@@ -17,7 +17,7 @@ declare module 'react' {
         },
         FusionMarkdownEditor
       >;
-      'fusion-markdown-viewer': DetailedHTMLProps<
+      'fwc-markdown-viewer': DetailedHTMLProps<
         HTMLAttributes<FusionMarkdownViewer>,
         FusionMarkdownViewer
       >;
@@ -57,14 +57,14 @@ const MARKDOWN_API: ApiSpec = {
       attr: 'menu-items',
       type: 'FusionMarkdownMenuItem[] | string',
       defaultValue: 'strong,em,bullet_list,ordered_list',
-      description: 'Toolbar commands enabled on <fusion-markdown-editor>.',
+      description: 'Toolbar commands enabled on <fwc-markdown-editor>.',
     },
     {
       prop: 'menuSize',
       attr: 'menu-size',
       type: "'small' | 'medium' | 'large'",
       defaultValue: "'medium'",
-      description: 'Toolbar button scale on <fusion-markdown-editor>.',
+      description: 'Toolbar button scale on <fwc-markdown-editor>.',
     },
     {
       prop: 'minHeight',
@@ -78,7 +78,7 @@ const MARKDOWN_API: ApiSpec = {
     {
       event: 'change',
       payload: '{ value: string }',
-      description: 'Dispatched by <fusion-markdown-editor> when document content changes.',
+      description: 'Dispatched by <fwc-markdown-editor> when document content changes.',
     },
   ],
 };
@@ -120,7 +120,7 @@ export function MarkdownPlayground() {
         <div className="doc-studio-pane">
           <div className="doc-studio-pane__head">
             <span>
-              Editor — <code>&lt;fusion-markdown-editor&gt;</code>
+              Editor — <code>&lt;fwc-markdown-editor&gt;</code>
             </span>
             <fieldset className="doc-segmented" style={{ margin: 0 }} aria-label="Toolbar size">
               {(['small', 'medium', 'large'] as const).map((sz) => (
@@ -137,7 +137,7 @@ export function MarkdownPlayground() {
             </fieldset>
           </div>
           <div className="doc-studio-pane__body">
-            <fusion-markdown-editor
+            <fwc-markdown-editor
               ref={(node: FusionMarkdownEditor | null) => {
                 editorRef.current = node;
                 if (node && !node.value) {
@@ -154,12 +154,12 @@ export function MarkdownPlayground() {
         <div className="doc-studio-pane">
           <div className="doc-studio-pane__head">
             <span>
-              Viewer — <code>&lt;fusion-markdown-viewer&gt;</code>
+              Viewer — <code>&lt;fwc-markdown-viewer&gt;</code>
             </span>
             <span className="doc-pill doc-pill--accent">Marked + Prism</span>
           </div>
           <div className="doc-studio-pane__body">
-            <fusion-markdown-viewer
+            <fwc-markdown-viewer
               ref={(node: FusionMarkdownViewer | null) => {
                 viewerRef.current = node;
                 if (node) {
@@ -178,7 +178,7 @@ export function MarkdownPlayground() {
             id: 'html',
             label: 'HTML / Lit',
             language: 'html',
-            code: `import '@equinor/fusion-components-markdown/editor';\nimport '@equinor/fusion-components-markdown/viewer';\n\n<fusion-markdown-editor\n  menu-size="${menuSize}"\n  min-height="320px"\n  menu-items="strong,em,bullet_list,ordered_list,blockquote,h1,h2,tx"\n></fusion-markdown-editor>\n\n<fusion-markdown-viewer></fusion-markdown-viewer>`,
+            code: `import '@equinor/fusion-components-markdown/editor';\nimport '@equinor/fusion-components-markdown/viewer';\n\n<fwc-markdown-editor\n  menu-size="${menuSize}"\n  min-height="320px"\n  menu-items="strong,em,bullet_list,ordered_list,blockquote,h1,h2,tx"\n></fwc-markdown-editor>\n\n<fwc-markdown-viewer></fwc-markdown-viewer>`,
           },
           {
             id: 'react',
@@ -190,7 +190,7 @@ export function MarkdownPlayground() {
             id: 'bundle',
             label: 'Zero-Compile HTML',
             language: 'html',
-            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/packages/markdown/dist/bundle/editor.js"></script>\n<script type="module" src="/packages/markdown/dist/bundle/viewer.js"></script>\n\n<fusion-markdown-editor menu-size="${menuSize}" min-height="320px"></fusion-markdown-editor>\n<fusion-markdown-viewer></fusion-markdown-viewer>`,
+            code: `<link rel="stylesheet" href="/bundle/tokens.css" />\n<script type="module" src="/packages/markdown/dist/bundle/editor.js"></script>\n<script type="module" src="/packages/markdown/dist/bundle/viewer.js"></script>\n\n<fwc-markdown-editor menu-size="${menuSize}" min-height="320px"></fwc-markdown-editor>\n<fwc-markdown-viewer></fwc-markdown-viewer>`,
           },
         ]}
       />
