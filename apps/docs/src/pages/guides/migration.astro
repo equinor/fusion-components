@@ -1,0 +1,72 @@
+---
+import { CodeTabs } from '../../components/CodeTabs.tsx';
+import { MigrationLookup } from '../../components/MigrationLookup.tsx';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { withBase } from '../../utils/url.ts';
+
+const migrationTabs = [
+  {
+    id: 'before-after',
+    label: 'Element & Import Mapping',
+    language: 'tsx' as const,
+    code: `// Before (fusion-web-components — multiple packages + MWC)\nimport '@equinor/fusion-wc-button';\nimport '@equinor/fusion-wc-people';\n// <fwc-button variant="outlined" color="primary" label="Save"></fwc-button>\n// <fwc-people-picker multiple resolveids="..."></fwc-people-picker>\n\n// After (fusion-components — consolidated Lit 3 + EDS v2)\nimport '@equinor/fusion-components-web/tokens.css';\nimport '@equinor/fusion-components-web/button';\nimport '@equinor/fusion-components-web/people';\n// <fwc-button variant="outlined" color="primary" label="Save"></fwc-button>\n// <fwc-people-picker multiple resolve-ids="..."></fwc-people-picker>`,
+  },
+  {
+    id: 'popover',
+    label: 'Popover Slotting',
+    language: 'html' as const,
+    code: `<!-- Trigger goes in default slot; floating content goes in slot="popover" -->\n<fwc-popover placement="bottom-start">\n  <fwc-button variant="outlined">Open details</fwc-button>\n  <div slot="popover">\n    Floating UI anchored panel (zero Popper.js)\n  </div>\n</fwc-popover>`,
+  },
+];
+---
+
+<DocsLayout title="Migration Guide" currentPath="/guides/migration">
+  <header class="doc-page-header">
+    <nav class="doc-breadcrumb" aria-label="Breadcrumb">
+      <a href={withBase('/')}>Home</a>
+      <span>/</span>
+      <a href={withBase('/guides/getting-started')}>Guides</a>
+      <span>/</span>
+      <span>Migration</span>
+    </nav>
+    <h1>Migrating from fusion-web-components</h1>
+    <p>
+      <code>fusion-components</code> consolidates the 30+ legacy <code>@equinor/fusion-wc-*</code>
+      packages into one Lit 3 monorepo powered by EDS v2 tokens and <code>@floating-ui/dom</code>
+      (replacing deprecated Material Web Components and Popper.js).
+    </p>
+  </header>
+
+  <div class="doc-prose">
+    <div class="doc-callout">
+      <strong>Zero-breakage portal-wide upgrades:</strong> All custom element HTML tags remain
+      <code>fwc-*</code> (and A2UI uses <code>&lt;fwc-a2ui-surface&gt;</code>). Registering
+      <code>@equinor/fusion-components-web</code> once at Fusion Portal boot upgrades every
+      existing app rendering <code>&lt;fwc-*&gt;</code> automatically with EDS v2 tokens and zero
+      MWC dependencies — no template rewrites or permanent compatibility shim required.
+    </div>
+
+    <h2>Key Changes</h2>
+    <ul>
+      <li>
+        <strong>Custom element tags preserved (<code>fwc-*</code>):</strong> All custom elements keep
+        their canonical <code>fwc-*</code> tag names (plus <code>&lt;fwc-a2ui-surface&gt;</code> for
+        A2UI). Only npm package imports consolidate under <code>@equinor/fusion-components-*</code>.
+      </li>
+      <li>
+        <strong>Backwards-compatible attributes:</strong> Both standard kebab-case
+        (<code>trailing-icon</code>, <code>resolve-ids</code>, <code>error-message</code>) and
+        legacy lowercase/camelCase HTML attributes (<code>trailingicon</code>,
+        <code>resolveids</code>, <code>errormessage</code>) are supported for incremental upgrades.
+      </li>
+      <li>
+        <strong>EDS v2 tokens:</strong> Replace <code>@equinor/fusion-web-theme</code> with
+        <code>@equinor/fusion-components-web/tokens.css</code>.
+      </li>
+    </ul>
+
+    <CodeTabs client:load tabs={migrationTabs} standalone />
+  </div>
+
+  <MigrationLookup client:load />
+</DocsLayout>

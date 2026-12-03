@@ -1,2 +1,92 @@
-# fusion-components
-Visual component monorepo for Fusion (Web Components, React, and A2UI)
+# Fusion Components
+
+Consolidated visual component monorepo for Equinor Fusion — Web Components (Lit 3 + EDS v2 tokens), React wrappers (`@lit/react`), an A2UI v1.0 catalog + `<fwc-a2ui-surface>`, an opt-in Fusion Framework integration package (`@equinor/fusion-components-framework`), and an Astro documentation & interactive playground site.
+
+### Custom element naming schema
+
+- **`fwc-*`**: Pure UI primitives and domain presentation components (Lit 3 + EDS v2, zero Fusion Framework runtime deps). Retains 1:1 canonical HTML tag continuity with legacy `fusion-web-components` so registering `@equinor/fusion-components-web` once at Fusion Portal boot upgrades existing apps seamlessly.
+- **`fwc-a2ui-*`**: A2UI v1.0 surface renderer (`<fwc-a2ui-surface>`) driven by structured agent payloads.
+- **`fwc-framework-*`**: Opt-in Fusion Framework host, optional module loaders, app loader, and connected providers (`<fwc-framework>`, `<fwc-framework-http>`, `<fwc-framework-app-module>`, `<fwc-framework-app-loader>`, `<fwc-framework-person-provider>`, `<fwc-framework-a2ui-host>`). Never exposed inside A2UI catalogs.
+
+## Repository layout
+
+```text
+equinor/fusion-components/
+├── packages/web/       # @equinor/fusion-components-web       — Lit 3 + @equinor/eds-tokens v2 (zero MWC, 44 elements)
+│   ├── src/lib/        # Styled UI library primitives (20 modules: button, badge, checkbox, list, menu, select, ...)
+│   └── src/custom/     # Fusion-specific / custom Lit components (8 modules: person, people, layout, page, date, ...)
+├── packages/react/     # @equinor/fusion-components-react     — Core @lit/react wrappers + /a2ui namespace
+├── packages/a2ui/      # @equinor/fusion-components-a2ui      — @a2ui/web_core + @a2ui/lit catalog + <fwc-a2ui-surface>
+├── packages/markdown/  # @equinor/fusion-components-markdown  — Dedicated ProseMirror editor & Marked/Prism viewer
+├── packages/framework/ # @equinor/fusion-components-framework — Declarative <fwc-framework>, module/app loaders & providers
+├── packages/cdn/       # @equinor/fusion-components           — Code-split npm CDN distribution + autoloader.js
+├── docs/               # Working architecture RFCs (e.g. docs/framework-components-rfc.md)
+└── apps/docs/          # @equinor/fusion-components-docs      — Astro site + interactive playground
+```
+
+Core UI packages (`web`, `react`, `a2ui`, `markdown`) remain 100% free of `@equinor/fusion-framework*` runtime dependencies. All publishable packages expose tree-shakeable subpath exports (for example `@equinor/fusion-components-web/button`, `@equinor/fusion-components-react/checkbox`, `@equinor/fusion-components-react/a2ui`, `@equinor/fusion-components-markdown/viewer`, `@equinor/fusion-components-framework/app`) and explicit `sideEffects` declarations so bundler consumers only include what they use.
+
+React A2UI components (`A2uiSurface` and catalog exports) are intentionally isolated under `@equinor/fusion-components-react/a2ui` (and `@equinor/fusion-components-react/a2ui/surface`) rather than the root `@equinor/fusion-components-react` barrel.
+
+## Included components (full `fusion-web-components` parity)
+
+- **Form controls**: `button` (`fwc-button`, `fwc-link-button`), `icon-button` (`fwc-icon-button`, `fwc-icon-button-toggle`), `checkbox`, `radio`, `switch`, `textinput`, `textarea`, `formfield`, `select`, `searchable-dropdown`
+- **Display & utility**: `avatar`, `badge`, `chip`, `divider`, `icon`, `skeleton`, `progress-indicator` (`fwc-circular-progress`, `fwc-dots-progress`, `fwc-star-progress`), `ripple`, `intersection`, `picture`, `date` (`fwc-datetime`, `fwc-daterange`)
+- **Overlays, lists & layout**: `popover` (`@floating-ui/dom`), `list` (`fwc-list`, `fwc-list-item`, `fwc-check-list-item`, `fwc-radio-list-item`), `menu` (`@floating-ui/dom`), `layout`, `page` (`fwc-page`, `fwc-page-header`)
+- **Domain (Person & People)**: `person` (`fwc-person-provider`, `fwc-person-avatar`, `fwc-person-card`, `fwc-person-list-item`, `fwc-person-table-cell`, `fwc-person-select`), `people` (`fwc-people-viewer`, `fwc-people-picker`)
+- **Dedicated heavy package (`@equinor/fusion-components-markdown`)**: `fwc-markdown-viewer` (Marked + Prism) and `fwc-markdown-editor` (ProseMirror), with `./viewer`, `./editor`, `./react`, and zero-bare-specifier `./bundle/*` entrypoints
+- **A2UI v1.0 Fusion catalog overrides**: `Button`, `Badge`, `CheckBox`, `ChoicePicker`, `TextField` (`shortText` / `longText` / `number` / `obscured`), `Divider`, `Icon`
+
+## Direct-DOM CDN (`@equinor/fusion-components`) & `<fwc-theme>`
+
+`packages/cdn` (`@equinor/fusion-components`) publishes a **code-split browser ESM distribution** with zero bare specifiers and shared runtime chunks (`dist/chunks/*`) directly to npm, ready for `cdn.jsdelivr.net`, `unpkg.com`, or `esm.sh`:
+
+- **One-script autoloader + scoped `<fwc-theme>`** (zero `<link>` tags, zero `:root` pollution, lazy-loads only tags present in DOM):
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>
+
+<fwc-theme color-scheme="light">
+  <fwc-button variant="primary">Save</fwc-button>
+  <fwc-badge tone="success" emphasis="subtle">Ready</fwc-badge>
+</fwc-theme>
+```
+
+- **One-by-one code-split imports** (share cached Lit / Floating UI chunks across entries):
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/theme.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/button.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/badge.js"></script>
+```
+
+- **Optional zero-FOUC CSS**: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/tokens.css" />` for SSR/static HTML pages before JS upgrades.
+- Heavy packages live under isolated CDN subpaths (`/dist/markdown/editor.js`, `/dist/markdown/viewer.js`, `/dist/a2ui/surface.js`, `/dist/framework/*.js`) and are never fetched unless used.
+
+## Package boundary for heavy engines
+
+Core visual primitives live in `packages/web`, `packages/react`, and `packages/a2ui`. Heavy third-party engines (such as Markdown/ProseMirror editors or AG Grid data tables) will live in dedicated packages rather than the core packages so core bundles remain lean and tree-shakeable.
+
+## Getting started
+
+```bash
+pnpm install
+pnpm build
+pnpm test
+pnpm check
+```
+
+Start the interactive Astro playground locally:
+
+```bash
+pnpm dev:docs
+```
+
+## Toolchain
+
+- **Package manager**: `pnpm` workspaces
+- **Language**: TypeScript (`tsconfig.base.json`)
+- **Formatting & linting**: Biome (`pnpm check`, `pnpm check:fix`, `pnpm lint:biome`) + Fusion Lint (`pnpm lint:fusion`, `pnpm lint`)
+- **Testing**: Vitest + happy-dom (`pnpm test`)
+- **Versioning & releases**: Changesets (`pnpm changeset`)
+- **Agent context (APM)**: Managed via `apm.yml` and `apm.lock.yaml` (`apm install --frozen`). Automated APM updates are owned by Fusion Greenkeeper.

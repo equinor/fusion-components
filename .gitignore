@@ -1,0 +1,19 @@
+
+# APM dependencies
+apm_modules/
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+.astro/
+*.tsbuildinfo
+
+# Test & coverage
+coverage/
+
+# OS & editor
+.DS_Store
+*.log
+

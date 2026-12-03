@@ -1,0 +1,49 @@
+{
+  "name": "@equinor/fusion-components-a2ui",
+  "version": "0.0.0",
+  "description": "Fusion A2UI catalog and <fwc-a2ui-surface> built on @a2ui/web_core, @a2ui/lit, and @equinor/fusion-components-web",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "./dist/catalog/fusion-badge.js",
+    "./dist/catalog/fusion-button.js",
+    "./dist/catalog/fusion-checkbox.js",
+    "./dist/catalog/fusion-divider.js",
+    "./dist/catalog/fusion-icon.js",
+    "./dist/catalog/fusion-textfield.js",
+    "./dist/surface/fusion-a2ui-surface.js",
+    "./dist/surface/index.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./catalog": {
+      "types": "./dist/catalog/index.d.ts",
+      "import": "./dist/catalog/index.js"
+    },
+    "./surface": {
+      "types": "./dist/surface/index.d.ts",
+      "import": "./dist/surface/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@a2ui/lit": "^0.17.0",
+    "@a2ui/web_core": "^0.17.0",
+    "@equinor/fusion-components-web": "workspace:*",
+    "lit": "^3.3.3",
+    "zod": "^3.25.76"
+  }
+}

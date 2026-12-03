@@ -1,0 +1,23 @@
+import { FUSION_A2UI_CATALOG_ID, fusionCatalog } from '@equinor/fusion-components-a2ui/catalog';
+import {
+  type ActionPayload,
+  FUSION_A2UI_SURFACE_TAG,
+  type FusionA2uiErrorDetail,
+  FusionA2uiSurface,
+  type ProcessableMessage,
+} from '@equinor/fusion-components-a2ui/surface';
+import { createComponent, type EventName } from '@lit/react';
+import * as React from 'react';
+
+export const A2uiSurface = /* @__PURE__ */ createComponent({
+  tagName: FUSION_A2UI_SURFACE_TAG,
+  elementClass: FusionA2uiSurface,
+  react: React,
+  events: {
+    onAction: 'fusion-a2ui-action' as EventName<CustomEvent<ActionPayload>>,
+    onError: 'fusion-a2ui-error' as EventName<CustomEvent<FusionA2uiErrorDetail>>,
+  },
+});
+
+export type { ActionPayload, FusionA2uiErrorDetail, ProcessableMessage };
+export { FUSION_A2UI_CATALOG_ID, fusionCatalog };

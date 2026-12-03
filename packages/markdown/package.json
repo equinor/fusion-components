@@ -1,0 +1,82 @@
+{
+  "name": "@equinor/fusion-components-markdown",
+  "version": "0.0.0",
+  "description": "Dedicated Lit 3 Markdown viewer and ProseMirror editor package for Equinor Fusion",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/viewer/index.js",
+    "./dist/editor/index.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./viewer": {
+      "types": "./dist/viewer/index.d.ts",
+      "import": "./dist/viewer/index.js"
+    },
+    "./editor": {
+      "types": "./dist/editor/index.d.ts",
+      "import": "./dist/editor/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./bundle": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/bundle/index.js"
+    },
+    "./bundle/viewer": {
+      "types": "./dist/viewer/index.d.ts",
+      "import": "./dist/bundle/viewer.js"
+    },
+    "./bundle/editor": {
+      "types": "./dist/editor/index.d.ts",
+      "import": "./dist/bundle/editor.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build-bundles.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@equinor/fusion-components-web": "workspace:*",
+    "@lit/react": "^1.0.8",
+    "lit": "^3.3.3",
+    "marked": "^16.4.1",
+    "prismjs": "^1.30.0",
+    "prosemirror-commands": "^1.7.1",
+    "prosemirror-history": "^1.5.0",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-markdown": "^1.13.4",
+    "prosemirror-model": "^1.25.4",
+    "prosemirror-schema-list": "^1.5.1",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-view": "^1.41.8"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/prismjs": "^1.26.6",
+    "@types/react": "^19.2.14",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1"
+  }
+}

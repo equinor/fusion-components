@@ -1,0 +1,48 @@
+---
+import { ComponentWorkbench } from '../../components/ComponentWorkbench.tsx';
+import { ImportBar } from '../../components/ImportBar.tsx';
+import { COMPONENT_MODULES, type ComponentModuleMeta } from '../../data/component-catalog.ts';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { withBase } from '../../utils/url.ts';
+
+export function getStaticPaths() {
+  return COMPONENT_MODULES.map((mod) => ({
+    params: { slug: mod.slug },
+    props: { mod },
+  }));
+}
+
+interface Props {
+  mod: ComponentModuleMeta;
+}
+
+const { mod } = Astro.props;
+const bundleName = mod.webSubpath.split('/').pop() ?? 'index';
+const reactImport = `import { ${mod.title.split('&')[0].trim().replace(/\s+/g, '')} } from '${mod.reactSubpath}';`;
+---
+
+<DocsLayout title={mod.title} description={mod.description} currentPath={`/components/${mod.slug}`}>
+  <header class="doc-page-header">
+    <nav class="doc-breadcrumb" aria-label="Breadcrumb">
+      <a href={withBase('/')}>Home</a>
+      <span>/</span>
+      <a href={withBase('/#directory')}>{mod.category}</a>
+      <span>/</span>
+      <span>{mod.title}</span>
+    </nav>
+    <h1>{mod.title}</h1>
+    <p>{mod.description}</p>
+    <div class="doc-meta-strip">
+      {mod.tags.map((tag) => <code>&lt;{tag}&gt;</code>)}
+    </div>
+    <ImportBar
+      client:load
+      webImport={mod.webSubpath}
+      reactImport={reactImport}
+      bundleSrc={`https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/${bundleName}.js`}
+      a2uiComponent={mod.a2uiComponent}
+    />
+  </header>
+
+  <ComponentWorkbench client:only="react" slug={mod.slug} />
+</DocsLayout>

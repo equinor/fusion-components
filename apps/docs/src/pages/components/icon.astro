@@ -1,0 +1,35 @@
+---
+import { IconBrowser } from '../../components/IconBrowser.tsx';
+import { ImportBar } from '../../components/ImportBar.tsx';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { withBase } from '../../utils/url.ts';
+---
+
+<DocsLayout title="Icon Browser" currentPath="/components/icon">
+  <header class="doc-page-header">
+    <nav class="doc-breadcrumb" aria-label="Breadcrumb">
+      <a href={withBase('/')}>Home</a>
+      <span>/</span>
+      <a href={withBase('/#directory')}>Display &amp; Feedback</a>
+      <span>/</span>
+      <span>Icon Browser</span>
+    </nav>
+    <h1>Icon Browser</h1>
+    <p>
+      Tree-shakeable Equinor Design System icon component. Import <code>/icon</code> for core UI
+      icons or call <code>registerAllEdsIcons()</code> to register the full 724-icon EDS catalog.
+    </p>
+    <div class="doc-meta-strip">
+      <code>&lt;fwc-icon&gt;</code>
+    </div>
+    <ImportBar
+      client:load
+      webImport="@equinor/fusion-components-web/icon"
+      reactImport="import { Icon } from '@equinor/fusion-components-react/icon';"
+      bundleSrc="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/icon.js"
+      a2uiComponent="Icon"
+    />
+  </header>
+
+  <IconBrowser client:only="react" />
+</DocsLayout>

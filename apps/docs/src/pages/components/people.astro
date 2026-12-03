@@ -1,0 +1,39 @@
+---
+import { ImportBar } from '../../components/ImportBar.tsx';
+import { PeopleShowcase } from '../../components/PeopleShowcase.tsx';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { withBase } from '../../utils/url.ts';
+---
+
+<DocsLayout title="Person & People Showcase" currentPath="/components/people">
+  <header class="doc-page-header">
+    <nav class="doc-breadcrumb" aria-label="Breadcrumb">
+      <a href={withBase('/')}>Home</a>
+      <span>/</span>
+      <a href={withBase('/#directory')}>Fusion Domain</a>
+      <span>/</span>
+      <span>Person &amp; People</span>
+    </nav>
+    <h1>Person &amp; People Showcase</h1>
+    <p>
+      Interactive people selection, directory viewing, cards, avatars, and table cells powered by
+      <code>&lt;fwc-person-provider&gt;</code> and offline mock providers from
+      <code>@equinor/fusion-components-web/person/mock</code>.
+    </p>
+    <div class="doc-meta-strip">
+      <code>&lt;fwc-people-picker&gt;</code>
+      <code>&lt;fwc-people-viewer&gt;</code>
+      <code>&lt;fwc-person-avatar&gt;</code>
+      <code>&lt;fwc-person-card&gt;</code>
+      <code>&lt;fwc-person-select&gt;</code>
+    </div>
+    <ImportBar
+      client:load
+      webImport="@equinor/fusion-components-web/people"
+      reactImport="import { PeoplePicker, PeopleViewer, PersonProvider } from '@equinor/fusion-components-react';"
+      bundleSrc="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/people.js"
+    />
+  </header>
+
+  <PeopleShowcase client:only="react" />
+</DocsLayout>

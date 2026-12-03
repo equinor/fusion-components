@@ -1,0 +1,35 @@
+---
+import { ImportBar } from '../../components/ImportBar.tsx';
+import { MarkdownPlayground } from '../../components/MarkdownPlayground.tsx';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { withBase } from '../../utils/url.ts';
+---
+
+<DocsLayout title="Markdown Editor & Viewer" currentPath="/packages/markdown">
+  <header class="doc-page-header">
+    <nav class="doc-breadcrumb" aria-label="Breadcrumb">
+      <a href={withBase('/')}>Home</a>
+      <span>/</span>
+      <a href={withBase('/#directory')}>Dedicated Packages</a>
+      <span>/</span>
+      <span>Markdown</span>
+    </nav>
+    <h1>Markdown Editor &amp; Viewer</h1>
+    <p>
+      ProseMirror-based Markdown editor paired with a Marked + Prism syntax-highlighted viewer in an
+      isolated package so core bundles never ship editor dependencies.
+    </p>
+    <div class="doc-meta-strip">
+      <code>&lt;fwc-markdown-editor&gt;</code>
+      <code>&lt;fwc-markdown-viewer&gt;</code>
+    </div>
+    <ImportBar
+      client:load
+      webImport="@equinor/fusion-components-markdown"
+      reactImport="import { MarkdownEditor, MarkdownViewer } from '@equinor/fusion-components-markdown/react';"
+      bundleSrc="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/markdown/editor.js"
+    />
+  </header>
+
+  <MarkdownPlayground client:only="react" />
+</DocsLayout>
