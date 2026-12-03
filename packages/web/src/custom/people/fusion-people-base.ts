@@ -233,6 +233,43 @@ export abstract class PeopleBaseElement extends LitElement implements PeopleProp
     default: ['avatar', 'name', 'email', 'jobTitle', 'department', 'remove'],
   };
 
+  static override get observedAttributes(): string[] {
+    return [
+      ...super.observedAttributes,
+      'resolve-ids',
+      'table-columns',
+      'display-toggle',
+      'system-accounts',
+      'secondary-subtitle',
+    ];
+  }
+
+  override attributeChangedCallback(
+    name: string,
+    oldVal: string | null,
+    newVal: string | null,
+  ): void {
+    if (name === 'resolve-ids') {
+      this.resolveIds = newVal
+        ? newVal
+            .split(',')
+            .map((id) => id.trim())
+            .filter(Boolean)
+        : [];
+    } else if (name === 'table-columns') {
+      this.tableColumns = (
+        newVal ? newVal.split(',').map((column) => column.trim()) : []
+      ) as TableColumns;
+    } else if (name === 'display-toggle') {
+      this.displayToggle = booleanishConverter(newVal);
+    } else if (name === 'system-accounts') {
+      this.systemAccounts = booleanishConverter(newVal);
+    } else if (name === 'secondary-subtitle' && newVal) {
+      this.secondarySubtitle = newVal as keyof PersonInfo;
+    }
+    super.attributeChangedCallback(name, oldVal, newVal);
+  }
+
   @property({ type: String, reflect: true })
   value = '';
 

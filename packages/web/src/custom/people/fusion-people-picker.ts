@@ -168,6 +168,30 @@ export class FusionPeoplePicker extends PeopleBaseElement implements PickerEleme
     this.controllers.clickOutside = new ClickOutsideController(this);
   }
 
+  static override get observedAttributes(): string[] {
+    return [
+      ...super.observedAttributes,
+      'show-selected-people',
+      'no-result-title',
+      'no-result-subtitle',
+    ];
+  }
+
+  override attributeChangedCallback(
+    name: string,
+    oldVal: string | null,
+    newVal: string | null,
+  ): void {
+    if (name === 'show-selected-people') {
+      this.showSelectedPeople = booleanishConverter(newVal);
+    } else if (name === 'no-result-title') {
+      this.noResultTitle = newVal ?? '';
+    } else if (name === 'no-result-subtitle') {
+      this.noResultSubtitle = newVal ?? '';
+    }
+    super.attributeChangedCallback(name, oldVal, newVal);
+  }
+
   @property({ type: String })
   placeholder = 'Search for...';
 

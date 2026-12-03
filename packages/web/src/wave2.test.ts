@@ -255,4 +255,30 @@ describe('Wave 2 components', () => {
 
     document.body.innerHTML = '';
   });
+
+  it('resolves resolveIds and resolve-ids on fusion-people-picker into selected pills', async () => {
+    const provider = document.createElement('fusion-person-provider') as FusionPersonProvider;
+    provider.resolver = mockPersonResolver;
+    const ids = `${ADA.azureId},${GRACE.azureId}`;
+    provider.innerHTML = `
+      <fusion-people-picker id="p1" resolveids="${ids}"></fusion-people-picker>
+      <fusion-people-picker id="p2" resolve-ids="${ids}"></fusion-people-picker>
+    `;
+    document.body.append(provider);
+
+    const p1 = provider.querySelector('#p1') as FusionPeoplePicker;
+    const p2 = provider.querySelector('#p2') as FusionPeoplePicker;
+
+    await new Promise((r) => setTimeout(r, 80));
+    await Promise.all([p1.updateComplete, p2.updateComplete]);
+    await new Promise((r) => setTimeout(r, 40));
+    await Promise.all([p1.updateComplete, p2.updateComplete]);
+
+    expect(p1.controllers.selected.selectedPeople.size).toBe(2);
+    expect(p2.controllers.selected.selectedPeople.size).toBe(2);
+    expect(p1.shadowRoot?.querySelectorAll('fusion-people-pill').length).toBe(2);
+    expect(p2.shadowRoot?.querySelectorAll('fusion-people-pill').length).toBe(2);
+
+    provider.remove();
+  });
 });
