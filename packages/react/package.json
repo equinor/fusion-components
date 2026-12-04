@@ -4,6 +4,11 @@
   "description": "React wrappers for Fusion Web Components and A2UI surfaces built with @lit/react and EDS",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/equinor/fusion-components.git",
+    "directory": "packages/react"
+  },
   "files": [
     "dist"
   ],

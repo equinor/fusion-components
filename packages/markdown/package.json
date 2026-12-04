@@ -4,6 +4,11 @@
   "description": "Dedicated Lit 3 Markdown viewer and ProseMirror editor package for Equinor Fusion",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/equinor/fusion-components.git",
+    "directory": "packages/markdown"
+  },
   "sideEffects": [
     "./dist/index.js",
     "./dist/viewer/index.js",

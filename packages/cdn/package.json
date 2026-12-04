@@ -4,6 +4,11 @@
   "description": "Code-split npm CDN distribution for Equinor Fusion Web Components, Markdown, A2UI, and Framework loaders with automatic tag discovery",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/equinor/fusion-components.git",
+    "directory": "packages/cdn"
+  },
   "files": [
     "dist"
   ],
@@ -22,13 +27,11 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
-  "dependencies": {
+  "devDependencies": {
     "@equinor/fusion-components-a2ui": "workspace:*",
     "@equinor/fusion-components-framework": "workspace:*",
     "@equinor/fusion-components-markdown": "workspace:*",
-    "@equinor/fusion-components-web": "workspace:*"
-  },
-  "devDependencies": {
+    "@equinor/fusion-components-web": "workspace:*",
     "esbuild": "^0.28.2"
   }
 }
