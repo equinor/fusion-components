@@ -69,6 +69,32 @@ React A2UI components (`A2uiSurface` and catalog exports) are intentionally isol
 
 Core visual primitives live in `packages/web`, `packages/react`, and `packages/a2ui`. Heavy third-party engines (such as Markdown/ProseMirror editors or AG Grid data tables) will live in dedicated packages rather than the core packages so core bundles remain lean and tree-shakeable.
 
+## Installing Preview Packages (GitHub Packages)
+
+Preview builds (`0.1.0-preview.*`) are published to **GitHub Packages** (`https://npm.pkg.github.com`) under the `preview` dist-tag via Changesets.
+
+1. **Authenticate with GitHub Packages** in `.npmrc` (using a GitHub PAT with `read:packages` or `export NODE_AUTH_TOKEN="$(gh auth token)"`):
+
+```ini
+@equinor:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+2. **Install with the `@preview` dist-tag**:
+
+```bash
+pnpm add @equinor/fusion-components-web@preview
+
+# Optional packages
+pnpm add @equinor/fusion-components-react@preview
+pnpm add @equinor/fusion-components-a2ui@preview
+pnpm add @equinor/fusion-components-markdown@preview
+pnpm add @equinor/fusion-components-framework@preview
+pnpm add @equinor/fusion-components@preview # self-contained code-split CDN bundle
+```
+
+> **Note (`@equinor` scope caveat):** Because npm and pnpm route registries by scope, mapping `@equinor:registry=https://npm.pkg.github.com` redirects all `@equinor/*` lookups to GitHub Packages. Packages such as `@equinor/eds-tokens`, `@equinor/eds-icons`, and `@equinor/fusion-framework` are published on `https://registry.npmjs.org` rather than GitHub Packages, so consumers in repositories that also install those packages should either use a scoped upstream registry proxy or wait for the public `npmjs.org` release.
+
 ## Getting started
 
 ```bash
