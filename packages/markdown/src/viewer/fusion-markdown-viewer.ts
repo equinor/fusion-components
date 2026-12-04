@@ -54,7 +54,7 @@ export class FusionMarkdownViewer extends LitElement {
     :host {
       display: block;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      color: #333;
+      color: var(--eds-color-text-neutral-strong, #333);
       line-height: 1.6;
     }
 
@@ -79,17 +79,18 @@ export class FusionMarkdownViewer extends LitElement {
       margin: 1.5rem 0 1rem 0;
       font-weight: 600;
       line-height: 1.25;
+      color: var(--eds-color-text-neutral-strong, #333);
     }
 
     h1 {
       font-size: 2rem;
-      border-bottom: 1px solid #eaecef;
+      border-bottom: 1px solid var(--eds-color-border-neutral-subtle, #eaecef);
       padding-bottom: 0.3rem;
     }
 
     h2 {
       font-size: 1.5rem;
-      border-bottom: 1px solid #eaecef;
+      border-bottom: 1px solid var(--eds-color-border-neutral-subtle, #eaecef);
       padding-bottom: 0.3rem;
     }
 
@@ -107,7 +108,7 @@ export class FusionMarkdownViewer extends LitElement {
 
     h6 {
       font-size: 0.85rem;
-      color: #6a737d;
+      color: var(--eds-color-text-neutral-subtle, #6a737d);
     }
 
     p {
@@ -115,7 +116,7 @@ export class FusionMarkdownViewer extends LitElement {
     }
 
     a {
-      color: #0366d6;
+      color: var(--eds-color-text-link, #0070a9);
       text-decoration: none;
     }
 
@@ -126,14 +127,14 @@ export class FusionMarkdownViewer extends LitElement {
     blockquote {
       margin: 1rem 0;
       padding: 0 1rem;
-      color: #6a737d;
-      border-left: 0.25rem solid #dfe2e5;
+      color: var(--eds-color-text-neutral-subtle, #6a737d);
+      border-left: 0.25rem solid var(--eds-color-border-neutral-medium, #dfe2e5);
     }
 
     hr {
       height: 0.25rem;
       margin: 2rem 0;
-      background-color: #e1e4e8;
+      background-color: var(--eds-color-border-neutral-subtle, #e1e4e8);
       border: 0;
     }
 
@@ -154,9 +155,11 @@ export class FusionMarkdownViewer extends LitElement {
     }
 
     :not(pre) > code {
-      background-color: #f5f5f5;
-      padding: 0.125rem 0.25rem;
-      border-radius: 0.125rem;
+      background-color: var(--eds-color-bg-neutral-canvas, #f5f5f5);
+      color: var(--eds-color-text-neutral-strong, #333);
+      border: 1px solid var(--eds-color-border-neutral-subtle, transparent);
+      padding: 0.125rem 0.3rem;
+      border-radius: 0.2rem;
       font-size: 0.9em;
     }
 
@@ -164,13 +167,17 @@ export class FusionMarkdownViewer extends LitElement {
       margin: 1rem 0;
       padding: 1rem;
       border-radius: 0.25rem;
-      background-color: #f5f5f5;
+      background-color: var(--eds-color-bg-neutral-canvas, #f5f5f5);
+      color: var(--eds-color-text-neutral-strong, #333);
+      border: 1px solid var(--eds-color-border-neutral-subtle, transparent);
       overflow-x: auto;
     }
 
     pre code {
       background: none;
+      border: 0;
       padding: 0;
+      color: inherit;
     }
 
     table {
@@ -184,35 +191,35 @@ export class FusionMarkdownViewer extends LitElement {
 
     th,
     td {
-      border: 1px solid #e1e5e9;
+      border: 1px solid var(--eds-color-border-neutral-subtle, #e1e5e9);
       padding: 0.5rem 0.75rem;
       text-align: left;
       vertical-align: top;
     }
 
     th {
-      background-color: #f8f9fa;
+      background-color: var(--eds-color-bg-neutral-canvas, #f8f9fa);
       font-weight: 600;
-      color: #495057;
+      color: var(--eds-color-text-neutral-strong, #495057);
     }
 
     tr:nth-child(even) {
-      background-color: #f8f9fa;
+      background-color: var(--eds-color-bg-neutral-canvas, #f8f9fa);
     }
 
     tr:hover {
-      background-color: #e9ecef;
+      background-color: var(--eds-color-bg-neutral-fill-muted-hover, #e9ecef);
     }
 
     .token.comment,
     .token.prolog,
     .token.doctype,
     .token.cdata {
-      color: #708090;
+      color: var(--eds-color-text-neutral-subtle, #708090);
     }
 
     .token.punctuation {
-      color: #999;
+      color: var(--eds-color-text-neutral-subtle, #708090);
     }
 
     .token.property,
@@ -222,7 +229,7 @@ export class FusionMarkdownViewer extends LitElement {
     .token.constant,
     .token.symbol,
     .token.deleted {
-      color: #905;
+      color: var(--eds-color-text-danger-subtle, #a50827);
     }
 
     .token.selector,
@@ -231,24 +238,24 @@ export class FusionMarkdownViewer extends LitElement {
     .token.char,
     .token.builtin,
     .token.inserted {
-      color: #690;
+      color: var(--eds-color-text-success-subtle, #20691f);
     }
 
     .token.operator,
     .token.entity,
     .token.url {
-      color: #9a6e3a;
+      color: var(--eds-color-text-warning-subtle, #7c4d00);
     }
 
     .token.atrule,
     .token.attr-value,
     .token.keyword {
-      color: #07a;
+      color: var(--eds-color-text-info-subtle, #0070a9);
     }
 
     .token.function,
     .token.class-name {
-      color: #dd4a68;
+      color: var(--eds-color-text-accent-subtle, #006670);
     }
   `;
 

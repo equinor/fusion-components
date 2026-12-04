@@ -86,7 +86,7 @@ importers:
         version: 3.25.76
 
   packages/cdn:
-    dependencies:
+    devDependencies:
       '@equinor/fusion-components-a2ui':
         specifier: workspace:*
         version: link:../a2ui
@@ -99,7 +99,6 @@ importers:
       '@equinor/fusion-components-web':
         specifier: workspace:*
         version: link:../web
-    devDependencies:
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2

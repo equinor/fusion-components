@@ -4,6 +4,11 @@
   "description": "Fusion Lit 3 Web Components styled with Equinor Design System (EDS) tokens",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/equinor/fusion-components.git",
+    "directory": "packages/web"
+  },
   "files": [
     "dist"
   ],

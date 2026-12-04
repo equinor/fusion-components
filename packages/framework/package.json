@@ -4,6 +4,11 @@
   "description": "Declarative Lit 3 Fusion Framework host, module loaders, app loader, and connected providers",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/equinor/fusion-components.git",
+    "directory": "packages/framework"
+  },
   "files": [
     "dist"
   ],

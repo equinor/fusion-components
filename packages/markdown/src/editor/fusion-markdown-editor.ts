@@ -105,12 +105,13 @@ export class FusionMarkdownEditor extends LitElement {
     :host {
       display: block;
       font-family: var(--fusion-font-family, 'Equinor', sans-serif);
-      --editor-color-text: var(--eds-color-text-neutral-subtle, #6f6f6f);
+      --editor-color-text: var(--eds-color-text-neutral-strong, #1d1d1d);
+      --editor-color-muted: var(--eds-color-text-neutral-subtle, #6f6f6f);
       --editor-border-color: var(--eds-color-border-neutral-subtle, #dcdcdc);
       --editor-border-color-active: var(--eds-color-bg-accent-fill-emphasis-default, #007079);
       --editor-divider-color: var(--eds-color-border-neutral-subtle, #dcdcdc);
       --editor-button-disabled-color: var(--eds-color-text-disabled, #bebebe);
-      --editor-button-hover-color: var(--eds-color-bg-accent-fill-emphasis-hover, #004f55);
+      --editor-button-hover-color: var(--eds-color-text-accent-subtle, #004f55);
       --editor-button-hover-background: var(--eds-color-bg-accent-fill-muted-hover, #deedee);
       --editor-button-active-color: var(--eds-color-text-neutral-strong, #3d3d3d);
       --editor-button-active-background: var(--eds-color-bg-accent-fill-muted-default, #e6faec);
@@ -151,7 +152,7 @@ export class FusionMarkdownEditor extends LitElement {
       background: none;
       padding-bottom: 8px;
       border-bottom: 1px solid var(--editor-divider-color);
-      color: var(--editor-color-text);
+      color: var(--editor-color-muted);
     }
 
     .toolbar-btn {
@@ -193,6 +194,7 @@ export class FusionMarkdownEditor extends LitElement {
 
     .editor-host .ProseMirror {
       color: var(--editor-color-text);
+      caret-color: var(--editor-border-color-active);
       padding: 0.5rem;
       white-space: pre-wrap;
       overflow-wrap: break-word;
@@ -202,12 +204,6 @@ export class FusionMarkdownEditor extends LitElement {
       min-height: inherit;
       line-height: 1.5;
       font-size: 16px;
-    }
-
-    .editor-host .ProseMirror pre {
-      max-width: 100%;
-      overflow-x: auto;
-      white-space: pre;
     }
 
     .editor-host .ProseMirror p {
@@ -223,19 +219,49 @@ export class FusionMarkdownEditor extends LitElement {
       margin-bottom: 0;
     }
 
+    .editor-host .ProseMirror a {
+      color: var(--eds-color-text-link, #0070a9);
+    }
+
+    .editor-host .ProseMirror hr {
+      border: 0;
+      border-top: 1px solid var(--editor-divider-color);
+      margin: 1rem 0;
+    }
+
     .editor-host .ProseMirror blockquote {
       margin: 0.5em 0;
       padding-left: 0.875rem;
       border-left: 3px solid var(--editor-border-color-active);
+      color: var(--editor-color-muted);
+    }
+
+    .editor-host .ProseMirror :not(pre) > code {
+      background: var(--eds-color-bg-neutral-canvas, #f5f5f5);
       color: var(--editor-color-text);
+      border: 1px solid var(--editor-border-color);
+      padding: 0.1rem 0.3rem;
+      border-radius: 3px;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, monospace;
+      font-size: 0.875em;
     }
 
     .editor-host .ProseMirror pre {
-      background: #f5f5f5;
-      color: #333;
+      max-width: 100%;
+      white-space: pre;
+      background: var(--eds-color-bg-neutral-canvas, #f5f5f5);
+      color: var(--editor-color-text);
+      border: 1px solid var(--editor-border-color);
       padding: 0.625rem 0.75rem;
       border-radius: 4px;
       overflow-x: auto;
+    }
+
+    .editor-host .ProseMirror pre code {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: inherit;
     }
 
     .toolbar-btn fwc-icon {

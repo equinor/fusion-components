@@ -4,6 +4,11 @@
   "description": "Fusion A2UI catalog and <fwc-a2ui-surface> built on @a2ui/web_core, @a2ui/lit, and @equinor/fusion-components-web",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/equinor/fusion-components.git",
+    "directory": "packages/a2ui"
+  },
   "files": [
     "dist"
   ],
