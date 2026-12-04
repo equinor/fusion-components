@@ -1,6 +1,6 @@
 {
   "name": "@equinor/fusion-components-framework",
-  "version": "0.0.0",
+  "version": "0.1.0-preview.0",
   "description": "Declarative Lit 3 Fusion Framework host, module loaders, app loader, and connected providers",
   "type": "module",
   "license": "MIT",
