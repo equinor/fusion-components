@@ -28,10 +28,10 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@equinor/fusion-components-a2ui": "workspace:*",
-    "@equinor/fusion-components-framework": "workspace:*",
-    "@equinor/fusion-components-markdown": "workspace:*",
     "@equinor/fusion-components-web": "workspace:*",
+    "@equinor/fusion-components-web-a2ui": "workspace:*",
+    "@equinor/fusion-components-web-framework": "workspace:*",
+    "@equinor/fusion-components-web-markdown": "workspace:*",
     "esbuild": "^0.28.2"
   }
 }

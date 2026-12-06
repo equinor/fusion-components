@@ -1,5 +1,5 @@
 {
-  "name": "@equinor/fusion-components-framework",
+  "name": "@equinor/fusion-components-web-framework",
   "version": "0.1.0-preview.0",
   "description": "Declarative Lit 3 Fusion Framework host, module loaders, app loader, and connected providers",
   "type": "module",
@@ -90,7 +90,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@equinor/fusion-components-a2ui": "workspace:*",
+    "@equinor/fusion-components-web-a2ui": "workspace:*",
     "@equinor/fusion-components-web": "workspace:*",
     "@equinor/fusion-framework": "^9.1.1",
     "@equinor/fusion-framework-module": "^6.2.1",

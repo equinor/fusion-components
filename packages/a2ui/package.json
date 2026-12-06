@@ -1,5 +1,5 @@
 {
-  "name": "@equinor/fusion-components-a2ui",
+  "name": "@equinor/fusion-components-web-a2ui",
   "version": "0.1.0-preview.0",
   "description": "Fusion A2UI catalog and <fwc-a2ui-surface> built on @a2ui/web_core, @a2ui/lit, and @equinor/fusion-components-web",
   "type": "module",

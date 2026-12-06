@@ -15,7 +15,7 @@ const bundleDir = resolve(__dirname, '../dist/bundle');
 const BARE_IMPORT_RE =
   /(?:^|[\s;])(?:import|export)\s+(?:[\s\S]*?\s+from\s+)?['"]([^'"./][^'"]*)['"]/g;
 
-describe('@equinor/fusion-components-markdown', () => {
+describe('@equinor/fusion-components-web-markdown', () => {
   it('registers viewer and editor custom elements', () => {
     expect(customElements.get(FUSION_MARKDOWN_VIEWER_TAG)).toBeDefined();
     expect(customElements.get(FUSION_MARKDOWN_EDITOR_TAG)).toBeDefined();

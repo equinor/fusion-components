@@ -1,11 +1,11 @@
-import { FUSION_A2UI_CATALOG_ID, fusionCatalog } from '@equinor/fusion-components-a2ui/catalog';
+import { FUSION_A2UI_CATALOG_ID, fusionCatalog } from '@equinor/fusion-components-web-a2ui/catalog';
 import {
   type ActionPayload,
   FUSION_A2UI_SURFACE_TAG,
   type FusionA2uiErrorDetail,
   FusionA2uiSurface,
   type ProcessableMessage,
-} from '@equinor/fusion-components-a2ui/surface';
+} from '@equinor/fusion-components-web-a2ui/surface';
 import { createComponent, type EventName } from '@lit/react';
 import * as React from 'react';
 

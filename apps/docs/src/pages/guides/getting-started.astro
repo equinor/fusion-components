@@ -8,7 +8,7 @@ const installTabs = [
     id: 'pnpm',
     label: 'pnpm',
     language: 'bash' as const,
-    code: `pnpm add @equinor/fusion-components-web @equinor/eds-tokens\n\n# Optional: React 18/19 wrappers\npnpm add @equinor/fusion-components-react\n\n# Optional: Dedicated heavy packages\npnpm add @equinor/fusion-components-markdown @equinor/fusion-components-a2ui`,
+    code: `pnpm add @equinor/fusion-components-web @equinor/eds-tokens\n\n# Optional: React 18/19 wrappers\npnpm add @equinor/fusion-components-react\n\n# Optional: Dedicated heavy packages\npnpm add @equinor/fusion-components-web-markdown @equinor/fusion-components-web-a2ui`,
   },
   {
     id: 'npm',
@@ -96,7 +96,7 @@ const usageTabs = [
       </li>
       <li>
         <strong><code>fwc-framework-*</code></strong> — Opt-in Fusion Framework host, module/app
-        loaders, and connected providers (<code>@equinor/fusion-components-framework</code>). Never
+        loaders, and connected providers (<code>@equinor/fusion-components-web-framework</code>). Never
         exposed in A2UI catalogs.
       </li>
     </ul>
@@ -108,11 +108,11 @@ const usageTabs = [
     </p>
     <ul>
       <li>
-        <strong><code>@equinor/fusion-components-markdown</code></strong> isolates ProseMirror,
+        <strong><code>@equinor/fusion-components-web-markdown</code></strong> isolates ProseMirror,
         Marked, and Prism.
       </li>
       <li>
-        <strong><code>@equinor/fusion-components-a2ui</code></strong> (and
+        <strong><code>@equinor/fusion-components-web-a2ui</code></strong> (and
         <code>@equinor/fusion-components-react/a2ui</code>) isolates <code>@a2ui/web_core</code> and
         <code>@a2ui/lit</code>.
       </li>

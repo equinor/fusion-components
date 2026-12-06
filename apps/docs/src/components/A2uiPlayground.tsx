@@ -1,5 +1,5 @@
-import type { ActionPayload, ProcessableMessage } from '@equinor/fusion-components-a2ui';
 import { A2uiSurface, FUSION_A2UI_CATALOG_ID } from '@equinor/fusion-components-react/a2ui';
+import type { ActionPayload, ProcessableMessage } from '@equinor/fusion-components-web-a2ui';
 import { useEffect, useMemo, useState } from 'react';
 import { copyText } from '../utils/clipboard.js';
 import { CodeTabs } from './CodeTabs.tsx';
@@ -694,7 +694,7 @@ export function A2uiPlayground() {
             id: 'web',
             label: 'Web Component (<fwc-a2ui-surface>)',
             language: 'html',
-            code: `import '@equinor/fusion-components-a2ui';\n\nconst surface = document.createElement('fwc-a2ui-surface');\nsurface.messages = messages;\nsurface.addEventListener('fusion-a2ui-action', (e) => console.log(e.detail));\ndocument.body.append(surface);`,
+            code: `import '@equinor/fusion-components-web-a2ui';\n\nconst surface = document.createElement('fwc-a2ui-surface');\nsurface.messages = messages;\nsurface.addEventListener('fusion-a2ui-action', (e) => console.log(e.detail));\ndocument.body.append(surface);`,
           },
           {
             id: 'bundle',

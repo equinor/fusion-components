@@ -38,18 +38,18 @@ importers:
       '@equinor/eds-tokens':
         specifier: ^2.3.2
         version: 2.3.2
-      '@equinor/fusion-components-a2ui':
-        specifier: workspace:*
-        version: link:../../packages/a2ui
-      '@equinor/fusion-components-markdown':
-        specifier: workspace:*
-        version: link:../../packages/markdown
       '@equinor/fusion-components-react':
         specifier: workspace:*
         version: link:../../packages/react
       '@equinor/fusion-components-web':
         specifier: workspace:*
         version: link:../../packages/web
+      '@equinor/fusion-components-web-a2ui':
+        specifier: workspace:*
+        version: link:../../packages/a2ui
+      '@equinor/fusion-components-web-markdown':
+        specifier: workspace:*
+        version: link:../../packages/markdown
       astro:
         specifier: ^7.4.14
         version: 7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
@@ -87,30 +87,30 @@ importers:
 
   packages/cdn:
     devDependencies:
-      '@equinor/fusion-components-a2ui':
-        specifier: workspace:*
-        version: link:../a2ui
-      '@equinor/fusion-components-framework':
-        specifier: workspace:*
-        version: link:../framework
-      '@equinor/fusion-components-markdown':
-        specifier: workspace:*
-        version: link:../markdown
       '@equinor/fusion-components-web':
         specifier: workspace:*
         version: link:../web
+      '@equinor/fusion-components-web-a2ui':
+        specifier: workspace:*
+        version: link:../a2ui
+      '@equinor/fusion-components-web-framework':
+        specifier: workspace:*
+        version: link:../framework
+      '@equinor/fusion-components-web-markdown':
+        specifier: workspace:*
+        version: link:../markdown
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
 
   packages/framework:
     dependencies:
-      '@equinor/fusion-components-a2ui':
-        specifier: workspace:*
-        version: link:../a2ui
       '@equinor/fusion-components-web':
         specifier: workspace:*
         version: link:../web
+      '@equinor/fusion-components-web-a2ui':
+        specifier: workspace:*
+        version: link:../a2ui
       '@equinor/fusion-framework':
         specifier: ^9.1.1
         version: 9.1.1(@equinor/fusion-observable@9.2.7(@types/react@19.3.3)(react@19.3.1))(@types/react@19.3.3)(@types/semver@7.8.0)(chalk@6.0.1)(odata-query@8.1.0)(react@19.3.1)(semver@7.8.6)(typescript@7.0.2)(zod@4.6.7)
@@ -145,9 +145,6 @@ importers:
       '@equinor/fusion-components-web':
         specifier: workspace:*
         version: link:../web
-      '@lit/react':
-        specifier: ^1.0.8
-        version: 1.0.8(@types/react@19.3.3)
       lit:
         specifier: ^3.3.3
         version: 3.3.3
@@ -185,24 +182,18 @@ importers:
       '@types/prismjs':
         specifier: ^1.26.6
         version: 1.26.6
-      '@types/react':
-        specifier: ^19.2.14
-        version: 19.3.3
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
-      react:
-        specifier: ^19.3.1
-        version: 19.3.1
 
   packages/react:
     dependencies:
-      '@equinor/fusion-components-a2ui':
-        specifier: workspace:*
-        version: link:../a2ui
       '@equinor/fusion-components-web':
         specifier: workspace:*
         version: link:../web
+      '@equinor/fusion-components-web-a2ui':
+        specifier: workspace:*
+        version: link:../a2ui
       '@lit/react':
         specifier: ^1.0.8
         version: 1.0.8(@types/react@19.3.3)

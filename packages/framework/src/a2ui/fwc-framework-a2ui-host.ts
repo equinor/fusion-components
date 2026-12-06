@@ -1,10 +1,10 @@
-import '@equinor/fusion-components-a2ui/surface';
+import '@equinor/fusion-components-web-a2ui/surface';
 import type {
   ActionPayload,
   FusionA2uiErrorDetail,
   FusionA2uiSurface,
   ProcessableMessage,
-} from '@equinor/fusion-components-a2ui';
+} from '@equinor/fusion-components-web-a2ui';
 import type { Fusion } from '@equinor/fusion-framework';
 import { css, html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';

@@ -89,7 +89,7 @@ const MIGRATION_ENTRIES: MigrationEntry[] = [
   },
   {
     legacyPkg: '@equinor/fusion-wc-markdown',
-    newSubpath: '@equinor/fusion-components-markdown',
+    newSubpath: '@equinor/fusion-components-web-markdown',
     tags: 'fwc-markdown-editor, fwc-markdown-viewer',
     notes: 'Isolated heavy package (ProseMirror + Prism)',
   },
@@ -179,7 +179,7 @@ const MIGRATION_ENTRIES: MigrationEntry[] = [
   },
   {
     legacyPkg: 'New (A2UI v1.0)',
-    newSubpath: '@equinor/fusion-components-a2ui',
+    newSubpath: '@equinor/fusion-components-web-a2ui',
     tags: 'fwc-a2ui-surface',
     notes: 'Fusion A2UI v1.0 catalog & surface',
   },
