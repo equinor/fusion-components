@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T18:38:26.564Z",
+  "generatedAt": "2026-12-06T19:32:22.589Z",
   "repo": "equinor/fusion-components",
   "prNumber": null,
-  "headSha": "227f7db6fa5dfd1cde3368f5496db05255b857ae",
+  "headSha": "421aaf0aaa3d85d4eb317cdfe17fb81dfff3aa27",
   "baseSha": "",
   "prPreviewBaseUrl": "..",
   "mainPreviewBaseUrl": "../../..",
@@ -26,19 +26,19 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 3,
+          "durationMs": 2,
           "detail": "Upgraded and rendered: fwc-button, fwc-link-button."
         },
         {
           "name": "button: click emits fusion-click event",
           "status": "passed",
-          "durationMs": 59,
+          "durationMs": 56,
           "detail": "Clicked <fwc-button> and observed fusion-click in live event log."
         },
         {
           "name": "button: disabled state prevents click events",
           "status": "passed",
-          "durationMs": 228,
+          "durationMs": 200,
           "detail": "Verified disabled <fwc-button> suppresses click events."
         },
         {
@@ -84,7 +84,7 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-icon-button, fwc-icon-button-toggle."
         },
         {
@@ -130,19 +130,19 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-checkbox, fwc-radio, fwc-switch."
         },
         {
           "name": "selection-controls: checkbox toggles checked state",
           "status": "passed",
-          "durationMs": 64,
+          "durationMs": 59,
           "detail": "Toggled <fwc-checkbox> checked: true -> false."
         },
         {
           "name": "selection-controls: switch toggles selected state",
           "status": "passed",
-          "durationMs": 51,
+          "durationMs": 40,
           "detail": "Toggled <fwc-switch> selected: true -> false."
         },
         {
@@ -188,13 +188,13 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-textinput, fwc-textarea."
         },
         {
           "name": "text-inputs: typing updates value and emits event",
           "status": "passed",
-          "durationMs": 64,
+          "durationMs": 59,
           "detail": "Typed into <fwc-textinput> and verified updated value + event log."
         },
         {
@@ -240,13 +240,13 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-select, fwc-searchable-dropdown, fwc-searchable-dropdown-provider."
         },
         {
           "name": "select: opens menu and selects option",
           "status": "passed",
-          "durationMs": 307,
+          "durationMs": 285,
           "detail": "Opened <fwc-select> and selected Quality Assurance."
         },
         {
@@ -292,13 +292,13 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-typography."
         },
         {
           "name": "typography: renders text and updates variant via knob",
           "status": "passed",
-          "durationMs": 5,
+          "durationMs": 4,
           "detail": "Verified <fwc-typography> rendering and variant update."
         },
         {
@@ -344,13 +344,13 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-banner."
         },
         {
           "name": "banner: renders message and dispatches action click",
           "status": "passed",
-          "durationMs": 57,
+          "durationMs": 71,
           "detail": "Verified <fwc-banner> content and action button click."
         },
         {
@@ -494,7 +494,7 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-avatar, fwc-picture."
         },
         {
@@ -586,7 +586,7 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-divider, fwc-ripple, fwc-intersection."
         },
         {
@@ -632,13 +632,13 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-empty-state."
         },
         {
           "name": "empty-state: renders heading, description, and clickable actions",
           "status": "passed",
-          "durationMs": 55,
+          "durationMs": 68,
           "detail": "Verified <fwc-empty-state> rendered \"No matching assets\" and fired action button event."
         },
         {
@@ -684,7 +684,7 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-image-compare."
         },
         {
@@ -736,7 +736,7 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 17,
+          "durationMs": 2,
           "detail": "Upgraded and rendered: fwc-list, fwc-list-item, fwc-check-list-item, fwc-radio-list-item."
         },
         {
@@ -782,7 +782,7 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-popover."
         },
         {
@@ -828,13 +828,13 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-tooltip."
         },
         {
           "name": "tooltip: opens on hover/focus and closes on Escape",
           "status": "passed",
-          "durationMs": 362,
+          "durationMs": 342,
           "detail": "Verified <fwc-tooltip> opens on focus and hover, and closes on Escape."
         },
         {
@@ -886,13 +886,13 @@
         {
           "name": "dialog: opens and closes via Escape key",
           "status": "passed",
-          "durationMs": 74,
+          "durationMs": 69,
           "detail": "Opened <fwc-dialog> and closed cleanly via Escape."
         },
         {
           "name": "dialog: reopens and closes via action button",
           "status": "passed",
-          "durationMs": 129,
+          "durationMs": 136,
           "detail": "Reopened <fwc-dialog> and closed via Cancel action button."
         },
         {
@@ -944,7 +944,7 @@
         {
           "name": "side-sheet: opens, toggles fullscreen, and closes",
           "status": "passed",
-          "durationMs": 184,
+          "durationMs": 164,
           "detail": "Opened <fwc-side-sheet>, toggled fullscreen on/off, and closed via header button."
         },
         {
@@ -990,19 +990,19 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-tabs, fwc-tab, fwc-tab-panel."
         },
         {
           "name": "tabs: clicking a tab switches active panel and logs change",
           "status": "passed",
-          "durationMs": 62,
+          "durationMs": 60,
           "detail": "Clicked Telemetry tab and verified active panel switch + change event."
         },
         {
           "name": "tabs: ArrowRight keyboard navigation activates next tab and panel",
           "status": "passed",
-          "durationMs": 13,
+          "durationMs": 9,
           "detail": "Pressed ArrowRight and verified Audit Log tab & panel became active."
         },
         {
@@ -1048,13 +1048,13 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-stepper, fwc-step."
         },
         {
           "name": "stepper: Next and Prev buttons navigate between steps",
           "status": "passed",
-          "durationMs": 98,
+          "durationMs": 97,
           "detail": "Navigated forward and back with Next/Prev stepper controls."
         },
         {
@@ -1066,7 +1066,7 @@
         {
           "name": "stepper: forceOrder blocks direct clicks and auto-marks prior steps done",
           "status": "passed",
-          "durationMs": 246,
+          "durationMs": 230,
           "detail": "Verified forceOrder prevents direct clicks and marks preceding steps done."
         },
         {
@@ -1112,13 +1112,13 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-context-selector, fwc-searchable-dropdown-provider."
         },
         {
           "name": "context-selector: opens search, filters, selects, and clears context",
           "status": "passed",
-          "durationMs": 186,
+          "durationMs": 171,
           "detail": "Searched \"Troll\", selected context, and cleared back to placeholder via ctx-selector-clear."
         },
         {
@@ -1170,7 +1170,7 @@
         {
           "name": "filter: search, checkbox toggle, selection chip dismiss, and clear all",
           "status": "passed",
-          "durationMs": 228,
+          "durationMs": 213,
           "detail": "Verified Filter search, checkbox facet toggle, individual chip dismiss, and clear all (restored 8 of 8 assets)."
         },
         {
@@ -1216,7 +1216,7 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-layout, fwc-page, fwc-page-header."
         },
         {
@@ -1262,7 +1262,7 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-datetime, fwc-daterange."
         },
         {
@@ -1314,19 +1314,19 @@
         {
           "name": "table: header and body columns align identically across Shadow DOM",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "4 columns x 6 rows aligned within <=1px"
         },
         {
           "name": "table: sortable header click cycles direction and reorders rows",
           "status": "passed",
-          "durationMs": 132,
+          "durationMs": 134,
           "detail": "Cycled sort ascending -> descending (\"Dogger Bank A\" -> \"Troll A\") and logged table:sort."
         },
         {
           "name": "table: dense and striped toggles update table styling",
           "status": "passed",
-          "durationMs": 176,
+          "durationMs": 157,
           "detail": "Verified dense height 46.5px -> 33.4px and striped toggle."
         },
         {
@@ -1372,13 +1372,13 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-split-panel."
         },
         {
           "name": "split-panel: keyboard ArrowRight and pointer drag reposition divider and emit event",
           "status": "passed",
-          "durationMs": 165,
+          "durationMs": 147,
           "detail": "Repositioned <fwc-split-panel> via ArrowRight (40% -> 42%) and pointer drag (-> 48.89%)."
         },
         {
@@ -1424,13 +1424,13 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-segmented-control, fwc-segmented-control-item."
         },
         {
           "name": "segmented-control: click selection and ArrowRight navigation update value and emit change",
           "status": "passed",
-          "durationMs": 77,
+          "durationMs": 54,
           "detail": "Selected grid via click and navigated to table via ArrowRight with change events."
         },
         {
@@ -1476,13 +1476,13 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-slider."
         },
         {
           "name": "slider: range keyboard adjustment updates value and emits input/change",
           "status": "passed",
-          "durationMs": 50,
+          "durationMs": 39,
           "detail": "Adjusted <fwc-slider> via ArrowRight (65 -> 67, output: 67%)."
         },
         {
@@ -1528,13 +1528,13 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 3,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-icon."
         },
         {
           "name": "icon: renders icon grid and filters via search input",
           "status": "passed",
-          "durationMs": 21,
+          "durationMs": 15,
           "detail": "Filtered Icon Browser from 120 to 6 icons."
         },
         {
@@ -1580,7 +1580,7 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-people-picker, fwc-people-viewer, fwc-person-card."
         },
         {
@@ -1632,7 +1632,7 @@
         {
           "name": "markdown: editor syncs typed content into viewer",
           "status": "passed",
-          "durationMs": 152,
+          "durationMs": 101,
           "detail": "Typed in <fwc-markdown-editor> and verified live sync in <fwc-markdown-viewer>."
         },
         {
@@ -1678,13 +1678,13 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-a2ui-surface."
         },
         {
           "name": "a2ui: surface renders Fusion controls and handles action click",
           "status": "passed",
-          "durationMs": 61,
+          "durationMs": 58,
           "detail": "Clicked Approve release inside <fwc-a2ui-surface> and observed approve_release action."
         },
         {
@@ -1736,13 +1736,13 @@
         {
           "name": "ag-grid: renders person cells, status icons, and hover PersonCard popover",
           "status": "passed",
-          "durationMs": 497,
+          "durationMs": 500,
           "detail": "Verified 3 PersonTableCell rows, 8 PersonAvatar badges, 3 StatusComponent icons, and hover PersonCard popover."
         },
         {
           "name": "ag-grid: editing notes transitions status and controls toggle avatar/size",
           "status": "passed",
-          "durationMs": 158,
+          "durationMs": 140,
           "detail": "Verified FETCHED -> PATCHED status transition, showAvatar/size controls, and Reset rows."
         },
         {
