@@ -8,7 +8,7 @@ const installTabs = [
     id: 'pnpm',
     label: 'pnpm',
     language: 'bash' as const,
-    code: `pnpm add @equinor/fusion-components-web @equinor/eds-tokens\n\n# Optional: React 18/19 wrappers\npnpm add @equinor/fusion-components-react\n\n# Optional: Dedicated heavy packages\npnpm add @equinor/fusion-components-web-markdown @equinor/fusion-components-web-a2ui`,
+    code: `pnpm add @equinor/fusion-components-web @equinor/eds-tokens\n\n# Optional: React 18/19 wrappers\npnpm add @equinor/fusion-components-react\n\n# Optional: Dedicated heavy packages\npnpm add @equinor/fusion-components-web-markdown @equinor/fusion-components-web-a2ui @equinor/fusion-components-react-a2ui`,
   },
   {
     id: 'npm',
@@ -33,9 +33,9 @@ const usageTabs = [
   },
   {
     id: 'a2ui',
-    label: 'React A2UI Namespace',
+    label: 'React A2UI Package',
     language: 'tsx' as const,
-    code: `// Isolated subpath so non-A2UI apps never pay for @a2ui/web_core\nimport { A2uiSurface, FUSION_A2UI_CATALOG_ID } from '@equinor/fusion-components-react/a2ui';\n\n<A2uiSurface messages={messages} onAction={(e) => console.log(e.detail)} />`,
+    code: `// Dedicated optional package so non-A2UI apps never install @a2ui/web_core\nimport { A2uiSurface, FUSION_A2UI_CATALOG_ID } from '@equinor/fusion-components-react-a2ui';\n\n<A2uiSurface messages={messages} onAction={(e) => console.log(e.detail)} />`,
   },
 ];
 ---
@@ -112,9 +112,9 @@ const usageTabs = [
         Marked, and Prism.
       </li>
       <li>
-        <strong><code>@equinor/fusion-components-web-a2ui</code></strong> (and
-        <code>@equinor/fusion-components-react/a2ui</code>) isolates <code>@a2ui/web_core</code> and
-        <code>@a2ui/lit</code>.
+        <strong><code>@equinor/fusion-components-web-a2ui</code></strong> and
+        <strong><code>@equinor/fusion-components-react-a2ui</code></strong> isolate{' '}
+        <code>@a2ui/web_core</code>, <code>@a2ui/lit</code>, and <code>zod</code>.
       </li>
       <li>
         <strong><code>@equinor/fusion-components-web/person/mock</code></strong> and

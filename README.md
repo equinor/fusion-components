@@ -17,7 +17,8 @@ equinor/fusion-components/
 ├── packages/web/       # @equinor/fusion-components-web           — Lit 3 + @equinor/eds-tokens v2 (zero MWC, 44 elements)
 │   ├── src/lib/        # Styled UI library primitives (20 modules: button, badge, checkbox, list, menu, select, ...)
 │   └── src/custom/     # Fusion-specific / custom Lit components (8 modules: person, people, layout, page, date, ...)
-├── packages/react/          # @equinor/fusion-components-react         — Core @lit/react wrappers + /a2ui namespace
+├── packages/react/          # @equinor/fusion-components-react         — Core @lit/react wrappers (zero A2UI / AG Grid deps)
+├── packages/react-a2ui/     # @equinor/fusion-components-react-a2ui    — Optional React A2UI surface wrapper & catalog helpers
 ├── packages/react-ag-grid/  # @equinor/fusion-components-react-ag-grid — Optional React AG Grid person cell & row change-tracking utils
 ├── packages/a2ui/           # @equinor/fusion-components-web-a2ui      — @a2ui/web_core + @a2ui/lit catalog + <fwc-a2ui-surface>
 ├── packages/markdown/       # @equinor/fusion-components-web-markdown  — Dedicated ProseMirror editor & Marked/Prism viewer
@@ -27,9 +28,9 @@ equinor/fusion-components/
 └── apps/docs/               # @equinor/fusion-components-docs          — Astro site + interactive playground
 ```
 
-Core UI packages (`web`, `react`, `a2ui`, `markdown`) remain 100% free of `@equinor/fusion-framework*` runtime dependencies. All publishable packages expose tree-shakeable subpath exports (for example `@equinor/fusion-components-web/button`, `@equinor/fusion-components-react/checkbox`, `@equinor/fusion-components-react/a2ui`, `@equinor/fusion-components-web-markdown/viewer`, `@equinor/fusion-components-web-framework/app`) and explicit `sideEffects` declarations so bundler consumers only include what they use.
+Core UI packages (`web`, `react`, `a2ui`, `react-a2ui`, `markdown`) remain 100% free of `@equinor/fusion-framework*` runtime dependencies. All publishable packages expose tree-shakeable subpath exports (for example `@equinor/fusion-components-web/button`, `@equinor/fusion-components-react/checkbox`, `@equinor/fusion-components-react-a2ui/surface`, `@equinor/fusion-components-web-markdown/viewer`, `@equinor/fusion-components-web-framework/app`) and explicit `sideEffects` declarations so bundler consumers only include what they use.
 
-React A2UI components (`A2uiSurface` and catalog exports) are intentionally isolated under `@equinor/fusion-components-react/a2ui` (and `@equinor/fusion-components-react/a2ui/surface`) rather than the root `@equinor/fusion-components-react` barrel.
+React A2UI wrappers (`A2uiSurface` and catalog exports) live in the dedicated optional package `@equinor/fusion-components-react-a2ui` (and its `./surface` subpath) so `@equinor/fusion-components-react` stays completely free of `@a2ui/*` and `zod` dependencies.
 
 ## Included components (full `fusion-web-components` parity)
 
@@ -80,6 +81,7 @@ pnpm add @equinor/fusion-components-web@preview
 
 # Optional packages
 pnpm add @equinor/fusion-components-react@preview
+pnpm add @equinor/fusion-components-react-a2ui@preview
 pnpm add @equinor/fusion-components-react-ag-grid@preview
 pnpm add @equinor/fusion-components-web-a2ui@preview
 pnpm add @equinor/fusion-components-web-markdown@preview
@@ -101,7 +103,7 @@ All npm publishing runs from [`.github/workflows/release.yml`](.github/workflows
 Before the first publish succeeds:
 
 1. Create GitHub repository environment **`npm`** with deployment branch policy restricted to **`main`** only.
-2. Reserve/bootstrap the 7 public packages on `npmjs.org` (`@equinor/fusion-components`, `@equinor/fusion-components-web`, `@equinor/fusion-components-web-a2ui`, `@equinor/fusion-components-web-markdown`, `@equinor/fusion-components-web-framework`, `@equinor/fusion-components-react`, `@equinor/fusion-components-react-ag-grid`) and bind each package's **Trusted Publisher** to:
+2. Reserve/bootstrap the 8 public packages on `npmjs.org` (`@equinor/fusion-components`, `@equinor/fusion-components-web`, `@equinor/fusion-components-web-a2ui`, `@equinor/fusion-components-web-markdown`, `@equinor/fusion-components-web-framework`, `@equinor/fusion-components-react`, `@equinor/fusion-components-react-a2ui`, `@equinor/fusion-components-react-ag-grid`) and bind each package's **Trusted Publisher** to:
    - **Repository**: `equinor/fusion-components`
    - **Workflow**: `release.yml`
    - **Environment**: `npm`

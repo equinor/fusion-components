@@ -1,4 +1,8 @@
-import { FUSION_A2UI_CATALOG_ID, fusionCatalog } from '@equinor/fusion-components-web-a2ui/catalog';
+import {
+  createFusionCatalog,
+  FUSION_A2UI_CATALOG_ID,
+  fusionCatalog,
+} from '@equinor/fusion-components-web-a2ui/catalog';
 import {
   type ActionPayload,
   FUSION_A2UI_SURFACE_TAG,
@@ -20,4 +24,4 @@ export const A2uiSurface = /* @__PURE__ */ createComponent({
 });
 
 export type { ActionPayload, FusionA2uiErrorDetail, ProcessableMessage };
-export { FUSION_A2UI_CATALOG_ID, fusionCatalog };
+export { createFusionCatalog, FUSION_A2UI_CATALOG_ID, fusionCatalog };
