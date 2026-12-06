@@ -224,9 +224,34 @@ export {
   Skeleton,
 } from './skeleton/index.js';
 export {
+  type FusionStepperChangeDetail,
+  Step,
+  type StepKey,
+  type StepKeys,
+  type StepProps,
+  Stepper,
+  type StepperProps,
+} from './stepper/index.js';
+export {
   type FusionSwitchChangeDetail,
   Switch,
 } from './switch/index.js';
+export {
+  type FusionTabAlign,
+  type FusionTabsChangeDetail,
+  type FusionTabsVariant,
+  Tab,
+  type TabContextValue,
+  TabPanel,
+  type TabPanelProps,
+  type TabProps,
+  TabProvider,
+  type TabProviderProps,
+  Tabs,
+  type TabsProps,
+  type UseActiveTab,
+  useActiveTab,
+} from './tabs/index.js';
 export {
   type FusionTextAreaDetail,
   type FusionTextAreaResize,

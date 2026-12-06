@@ -41,6 +41,7 @@ import {
   type FusionPopoverPlacement,
   type FusionProgressColor,
   type FusionProgressSize,
+  type FusionTabsVariant,
   type FusionTypographyTone,
   type FusionTypographyVariant,
   Icon,
@@ -65,7 +66,11 @@ import {
   SideSheet,
   Skeleton,
   StarProgress,
+  Step,
+  Stepper,
   Switch,
+  Tab,
+  Tabs,
   TextArea,
   TextInput,
   Typography,
@@ -508,6 +513,22 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
   const [filterShowSelector, setFilterShowSelector] = useState(true);
   const [filterEnableAll, setFilterEnableAll] = useState(true);
 
+  // Tabs
+  const [tabsVariant, setTabsVariant] = useState<FusionTabsVariant>('default');
+  const [tabsDisplayLine, setTabsDisplayLine] = useState(true);
+  const [tabsScrollable, setTabsScrollable] = useState(false);
+  const [tabsRightAligned, setTabsRightAligned] = useState(true);
+  const [tabsFixedHeight, setTabsFixedHeight] = useState(false);
+  const [tabsHasDisabled, setTabsHasDisabled] = useState(false);
+
+  // Stepper
+  const [stepperForceOrder, setStepperForceOrder] = useState(false);
+  const [stepperHideNav, setStepperHideNav] = useState(false);
+  const [stepperVertical, setStepperVertical] = useState(false);
+  const [stepperHorizontalTitle, setStepperHorizontalTitle] = useState(false);
+  const [stepperDivider, setStepperDivider] = useState(true);
+  const [stepperFirstDone, setStepperFirstDone] = useState(true);
+
   // Layout & Page
   const [layoutSidebar, setLayoutSidebar] = useState(true);
 
@@ -594,6 +615,18 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
     setPopoverOpen(false);
     setPopoverPlacement('bottom-start');
     setMenuOpen(false);
+    setTabsVariant('default');
+    setTabsDisplayLine(true);
+    setTabsScrollable(false);
+    setTabsRightAligned(true);
+    setTabsFixedHeight(false);
+    setTabsHasDisabled(false);
+    setStepperForceOrder(false);
+    setStepperHideNav(false);
+    setStepperVertical(false);
+    setStepperHorizontalTitle(false);
+    setStepperDivider(true);
+    setStepperFirstDone(true);
     setLayoutSidebar(true);
     setRangeVariant('datetime');
   };
@@ -1732,6 +1765,50 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
           },
         ];
 
+      case 'tabs':
+        return [
+          {
+            id: 'html',
+            label: 'HTML / Lit',
+            language: 'html',
+            code: `import '@equinor/fusion-components-web/tabs';\n\n<fwc-tabs variant="${tabsVariant}"${tabsScrollable ? ' scrollable' : ''}${tabsDisplayLine ? '' : ' display-line="false"'}${tabsFixedHeight ? ' panel-height="140px"' : ''}>\n  <fwc-tab tab-key="overview">Overview</fwc-tab>\n  <fwc-tab tab-key="telemetry">Telemetry</fwc-tab>\n  <fwc-tab tab-key="audit"${tabsHasDisabled ? ' disabled' : ''}>Audit Log</fwc-tab>\n  <fwc-tab tab-key="settings"${tabsRightAligned ? ' align="right"' : ''}>Settings</fwc-tab>\n  <fwc-tab-panel tab-key="overview">Overview content</fwc-tab-panel>\n  <fwc-tab-panel tab-key="telemetry">Telemetry content</fwc-tab-panel>\n  <fwc-tab-panel tab-key="audit">Audit log content</fwc-tab-panel>\n  <fwc-tab-panel tab-key="settings">Settings content</fwc-tab-panel>\n</fwc-tabs>`,
+          },
+          {
+            id: 'react',
+            label: 'React (@lit/react)',
+            language: 'tsx',
+            code: `import { Tabs, Tab } from '@equinor/fusion-components-react/tabs';\n\n<Tabs variant="${tabsVariant}"${tabsScrollable ? ' scrollable' : ''}${tabsDisplayLine ? '' : ' displayLine={false}'}${tabsFixedHeight ? ' panelHeight="140px"' : ''} onChange={(e) => console.log(e.detail)}>\n  <Tab tabKey="overview" title="Overview">Overview content</Tab>\n  <Tab tabKey="telemetry" title="Telemetry">Telemetry content</Tab>\n  <Tab tabKey="audit" title="Audit Log"${tabsHasDisabled ? ' disabled' : ''}>Audit log content</Tab>\n  <Tab tabKey="settings" title="Settings"${tabsRightAligned ? ' right' : ''}>Settings content</Tab>\n</Tabs>`,
+          },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>\n\n<fwc-theme>\n  <fwc-tabs variant="${tabsVariant}">\n    <fwc-tab tab-key="overview">Overview</fwc-tab>\n    <fwc-tab tab-key="settings" align="right">Settings</fwc-tab>\n    <fwc-tab-panel tab-key="overview">Overview content</fwc-tab-panel>\n    <fwc-tab-panel tab-key="settings">Settings content</fwc-tab-panel>\n  </fwc-tabs>\n</fwc-theme>`,
+          },
+        ];
+
+      case 'stepper':
+        return [
+          {
+            id: 'html',
+            label: 'HTML / Lit',
+            language: 'html',
+            code: `import '@equinor/fusion-components-web/stepper';\n\n<fwc-stepper initial-step-key="config"${stepperForceOrder ? ' force-order' : ''}${stepperHideNav ? ' hide-nav-buttons' : ''}${stepperVertical ? ' vertical-steps' : ''}${stepperHorizontalTitle ? ' horizontal-title' : ''}${stepperDivider ? ' divider' : ''}>\n  <fwc-step step-key="config" title="Configure" description="Select target environment"${stepperFirstDone ? ' done' : ''}>\n    <p>Configure deployment parameters and target cluster.</p>\n  </fwc-step>\n  <fwc-step step-key="validate" title="Validate" description="Run automated checks">\n    <p>Verify schema contracts and telemetry checks.</p>\n  </fwc-step>\n  <fwc-step step-key="release" title="Release" description="Publish to Fusion Portal">\n    <p>Review release notes and publish to production.</p>\n  </fwc-step>\n</fwc-stepper>`,
+          },
+          {
+            id: 'react',
+            label: 'React (@lit/react)',
+            language: 'tsx',
+            code: `import { Stepper, Step } from '@equinor/fusion-components-react/stepper';\n\n<Stepper\n  initialStepKey="config"${stepperForceOrder ? '\n  forceOrder' : ''}${stepperHideNav ? '\n  hideNavButtons' : ''}${stepperVertical ? '\n  verticalSteps' : ''}${stepperHorizontalTitle ? '\n  horizontalTitle' : ''}${stepperDivider ? '\n  divider' : ''}\n  onChange={(stepKey, allSteps) => console.log(stepKey, allSteps)}\n>\n  <Step stepKey="config" title="Configure" description="Select target environment"${stepperFirstDone ? ' done' : ''}>\n    <p>Configure deployment parameters.</p>\n  </Step>\n  <Step stepKey="validate" title="Validate" description="Run automated checks">\n    <p>Verify schema contracts.</p>\n  </Step>\n  <Step stepKey="release" title="Release" description="Publish to Fusion Portal">\n    <p>Publish to production.</p>\n  </Step>\n</Stepper>`,
+          },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>\n\n<fwc-theme>\n  <fwc-stepper initial-step-key="config"${stepperDivider ? ' divider' : ''}>\n    <fwc-step step-key="config" title="Configure">Step 1 content</fwc-step>\n    <fwc-step step-key="validate" title="Validate">Step 2 content</fwc-step>\n  </fwc-stepper>\n</fwc-theme>`,
+          },
+        ];
+
       default:
         return [
           {
@@ -2486,6 +2563,103 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
           </div>
         );
 
+      case 'tabs':
+        return (
+          <div style={{ width: '100%' }}>
+            <Tabs
+              variant={tabsVariant}
+              scrollable={tabsScrollable}
+              displayLine={tabsDisplayLine}
+              panelHeight={tabsFixedHeight ? '140px' : undefined}
+              onChange={(e) => pushEvent('tabs:change', e.detail)}
+            >
+              <Tab tabKey="overview" title="Overview">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <Typography variant="h6">Asset Overview</Typography>
+                  <Typography variant="body_long" tone="subtle">
+                    Johan Sverdrup Phase 2 operations summary styled with EDS v2 Light &amp; Dark
+                    semantic tokens. Use ArrowLeft, ArrowRight, Home, and End keys to navigate tabs.
+                  </Typography>
+                </div>
+              </Tab>
+              <Tab tabKey="telemetry" title="Telemetry">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <Typography variant="h6">Live Telemetry</Typography>
+                  <Typography variant="body_long" tone="subtle">
+                    14 active sensors streaming at 99.98% uptime across North Sea clusters.
+                  </Typography>
+                </div>
+              </Tab>
+              <Tab tabKey="audit" title="Audit Log" disabled={tabsHasDisabled}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <Typography variant="h6">Audit Trail</Typography>
+                  <Typography variant="body_long" tone="subtle">
+                    Latest deployment verified with zero policy warnings.
+                  </Typography>
+                </div>
+              </Tab>
+              <Tab tabKey="settings" title="Settings" right={tabsRightAligned}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <Typography variant="h6">Workspace Settings</Typography>
+                  <Typography variant="body_long" tone="subtle">
+                    Right-aligned tabs separate utility views from primary navigation tabs.
+                  </Typography>
+                </div>
+              </Tab>
+            </Tabs>
+          </div>
+        );
+
+      case 'stepper':
+        return (
+          <div style={{ width: '100%' }}>
+            <Stepper
+              initialStepKey="config"
+              forceOrder={stepperForceOrder}
+              hideNavButtons={stepperHideNav}
+              verticalSteps={stepperVertical}
+              horizontalTitle={stepperHorizontalTitle}
+              divider={stepperDivider}
+              onChange={(stepKey, allSteps) =>
+                pushEvent('stepper:change', {
+                  stepKey,
+                  done: allSteps.filter((s) => s.done).map((s) => s.key),
+                })
+              }
+            >
+              <Step
+                stepKey="config"
+                title="Configure"
+                description="Target environment"
+                done={stepperFirstDone}
+              >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <Typography variant="h6">Step 1: Configuration</Typography>
+                  <Typography variant="body_long" tone="subtle">
+                    Select target environment, region, and EDS v2 token profile before validation.
+                  </Typography>
+                </div>
+              </Step>
+              <Step stepKey="validate" title="Validate" description="Automated checks">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <Typography variant="h6">Step 2: Validation</Typography>
+                  <Typography variant="body_long" tone="subtle">
+                    Verify contract schemas, accessibility roles, and Light/Dark visual snapshots.
+                  </Typography>
+                </div>
+              </Step>
+              <Step stepKey="release" title="Release" description="Publish package">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <Typography variant="h6">Step 3: Release</Typography>
+                  <Typography variant="body_long" tone="subtle">
+                    Approve the changeset and publish to the Equinor Fusion Portal CDN.
+                  </Typography>
+                </div>
+              </Step>
+            </Stepper>
+          </div>
+        );
+
       case 'layout-page':
         return (
           <div
@@ -3221,6 +3395,71 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
               label='Enable "Select all"'
               checked={filterEnableAll}
               onChange={setFilterEnableAll}
+            />
+          </>
+        );
+
+      case 'tabs':
+        return (
+          <>
+            <SegmentedKnob
+              label="Variant"
+              value={tabsVariant}
+              options={['default', 'fullWidth', 'minWidth'] as const}
+              onChange={setTabsVariant}
+            />
+            <ToggleKnob
+              label="Display line"
+              checked={tabsDisplayLine}
+              onChange={setTabsDisplayLine}
+            />
+            <ToggleKnob label="Scrollable" checked={tabsScrollable} onChange={setTabsScrollable} />
+            <ToggleKnob
+              label="Right-aligned tab"
+              checked={tabsRightAligned}
+              onChange={setTabsRightAligned}
+            />
+            <ToggleKnob
+              label="Fixed panel height"
+              checked={tabsFixedHeight}
+              onChange={setTabsFixedHeight}
+            />
+            <ToggleKnob
+              label="Disable 3rd tab"
+              checked={tabsHasDisabled}
+              onChange={setTabsHasDisabled}
+            />
+          </>
+        );
+
+      case 'stepper':
+        return (
+          <>
+            <ToggleKnob
+              label="Force order"
+              checked={stepperForceOrder}
+              onChange={setStepperForceOrder}
+            />
+            <ToggleKnob
+              label="Vertical steps"
+              checked={stepperVertical}
+              onChange={setStepperVertical}
+            />
+            <ToggleKnob
+              label="Horizontal title"
+              checked={stepperHorizontalTitle}
+              onChange={setStepperHorizontalTitle}
+            />
+            <ToggleKnob label="Divider" checked={stepperDivider} onChange={setStepperDivider} />
+            <ToggleKnob
+              label="Hide nav buttons"
+              checked={stepperHideNav}
+              onChange={setStepperHideNav}
+            />
+            <ToggleKnob
+              label="Mark step 1 done"
+              checked={stepperFirstDone}
+              onChange={setStepperFirstDone}
             />
           </>
         );

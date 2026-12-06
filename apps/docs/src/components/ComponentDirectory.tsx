@@ -590,6 +590,131 @@ function MiniPreview({ href }: { href: string }) {
           </div>
         </div>
       );
+    case '/components/tabs':
+      return (
+        <div
+          style={{
+            width: '158px',
+            borderRadius: '6px',
+            border: '1px solid var(--doc-border-default)',
+            background: 'var(--doc-bg-surface)',
+            overflow: 'hidden',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              borderBottom: '1px solid var(--doc-border-subtle)',
+              fontSize: '0.62rem',
+            }}
+          >
+            <span
+              style={{
+                padding: '5px 8px',
+                fontWeight: 600,
+                color: 'var(--doc-text-accent)',
+                borderBottom: '2px solid var(--doc-brand-moss)',
+              }}
+            >
+              Overview
+            </span>
+            <span style={{ padding: '5px 8px', color: 'var(--doc-text-muted)' }}>Details</span>
+            <span
+              style={{
+                padding: '5px 8px',
+                marginLeft: 'auto',
+                color: 'var(--doc-text-muted)',
+              }}
+            >
+              ⚙
+            </span>
+          </div>
+          <div style={{ padding: '8px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <div
+              style={{
+                height: '5px',
+                width: '82%',
+                borderRadius: '2px',
+                background: 'var(--doc-border-subtle)',
+              }}
+            />
+            <div
+              style={{
+                height: '5px',
+                width: '58%',
+                borderRadius: '2px',
+                background: 'var(--doc-border-subtle)',
+              }}
+            />
+          </div>
+        </div>
+      );
+    case '/components/stepper':
+      return (
+        <div
+          style={{
+            width: '158px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+          }}
+        >
+          <span
+            style={{
+              width: '20px',
+              height: '20px',
+              borderRadius: '50%',
+              border: '1.5px solid #4bb748',
+              background: 'rgba(75, 183, 72, 0.14)',
+              color: '#207720',
+              fontSize: '0.62rem',
+              fontWeight: 700,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            ✓
+          </span>
+          <span style={{ flex: 1, height: '2px', background: '#4bb748' }} />
+          <span
+            style={{
+              width: '20px',
+              height: '20px',
+              borderRadius: '50%',
+              background: 'var(--doc-brand-moss)',
+              color: 'var(--doc-text-on-accent)',
+              fontSize: '0.62rem',
+              fontWeight: 700,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            2
+          </span>
+          <span style={{ flex: 1, height: '2px', background: 'var(--doc-border-default)' }} />
+          <span
+            style={{
+              width: '20px',
+              height: '20px',
+              borderRadius: '50%',
+              border: '1.5px solid var(--doc-border-default)',
+              color: 'var(--doc-text-muted)',
+              fontSize: '0.62rem',
+              fontWeight: 600,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            3
+          </span>
+        </div>
+      );
     case '/components/context-selector':
       return (
         <div
