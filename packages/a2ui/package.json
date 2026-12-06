@@ -49,6 +49,6 @@
     "@a2ui/web_core": "^0.17.0",
     "@equinor/fusion-components-web": "workspace:*",
     "lit": "^3.3.3",
-    "zod": "^3.25.76"
+    "zod": "^4.6.6"
   }
 }
