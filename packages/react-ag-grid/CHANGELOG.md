@@ -1,5 +1,12 @@
 # @equinor/fusion-components-react-ag-grid
 
+## 0.1.0-preview.1
+
+### Patch Changes
+
+- Updated dependencies [c3b5162]
+  - @equinor/fusion-components-react@0.1.0-preview.3
+
 ## 0.1.0-preview.0
 
 ### Minor Changes

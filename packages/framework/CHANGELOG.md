@@ -1,5 +1,12 @@
 # @equinor/fusion-components-framework
 
+## 0.1.0-preview.3
+
+### Patch Changes
+
+- Updated dependencies [71d1deb]
+  - @equinor/fusion-components-web-a2ui@0.1.0-preview.3
+
 ## 0.1.0-preview.2
 
 ### Patch Changes

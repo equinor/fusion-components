@@ -1,6 +1,6 @@
 {
   "name": "@equinor/fusion-components-react-a2ui",
-  "version": "0.0.0",
+  "version": "0.1.0-preview.0",
   "description": "React wrapper for Fusion A2UI v1.0 surfaces built with @lit/react and @equinor/fusion-components-web-a2ui",
   "type": "module",
   "license": "MIT",
