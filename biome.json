@@ -13,6 +13,7 @@
       "!**/node_modules",
       "!**/apm_modules",
       "!**/.agents",
+      "!**/.changeset/**/*.md",
       "!**/.github",
       "!**/.mcp.json",
       "!**/pnpm-lock.yaml",

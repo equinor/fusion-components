@@ -288,7 +288,7 @@ async function waitForPageReady(page, target) {
         Promise.race([customElements.whenDefined(tag), new Promise((r) => setTimeout(r, 4000))]),
       ),
     );
-    const elements = Array.from(document.querySelectorAll(tags.join(',')));
+    const elements = tags.length > 0 ? Array.from(document.querySelectorAll(tags.join(','))) : [];
     await Promise.all(
       elements.map((el) =>
         'updateComplete' in el ? el.updateComplete.catch(() => {}) : undefined,

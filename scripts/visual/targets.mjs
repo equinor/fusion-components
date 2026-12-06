@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { basename, resolve } from 'node:path';
 
 /**
  * Dedicated studio pages rendered outside the dynamic `[slug].astro` catalog.
@@ -37,11 +37,29 @@ const DEDICATED_STUDIOS = [
     tags: ['fwc-a2ui-surface'],
     captureSelector: '.doc-studio-grid',
   },
+  {
+    slug: 'ag-grid',
+    title: 'AG Grid (React)',
+    group: 'Dedicated Packages',
+    route: 'packages/ag-grid',
+    tags: ['fwc-person-table-cell', 'fwc-person-avatar', 'fwc-popover', 'fwc-icon'],
+    captureSelector: '.doc-card',
+  },
 ];
 
+function toTitleCase(slug) {
+  return slug
+    .split('-')
+    .filter(Boolean)
+    .map((part) => part[0].toUpperCase() + part.slice(1))
+    .join(' ');
+}
+
 /**
- * Discovers all catalog component workbenches from `apps/docs/src/data/component-catalog.ts`
- * and merges them with the dedicated studio routes.
+ * Discovers all catalog component workbenches from `apps/docs/src/data/component-catalog.ts`,
+ * merges dedicated studio routes, and auto-discovers any additional
+ * `apps/docs/src/pages/packages/*.astro` pages so new dedicated package docs never silently
+ * skip visual review.
  *
  * @param {string} [repoRoot=process.cwd()]
  * @returns {Array<{ slug: string, title: string, group: string, route: string, tags: string[], captureSelector: string }>}
@@ -76,6 +94,33 @@ export function discoverVisualTargets(repoRoot = process.cwd()) {
     if (!seen.has(studio.slug)) {
       targets.push({ ...studio });
       seen.add(studio.slug);
+    }
+  }
+
+  const packagesDir = resolve(repoRoot, 'apps/docs/src/pages/packages');
+  if (existsSync(packagesDir)) {
+    const packageFiles = readdirSync(packagesDir)
+      .filter((file) => file.endsWith('.astro') && !file.startsWith('['))
+      .sort();
+    for (const file of packageFiles) {
+      const slug = basename(file, '.astro');
+      if (seen.has(slug)) {
+        continue;
+      }
+      const pageSource = readFileSync(resolve(packagesDir, file), 'utf8');
+      const titleMatch = pageSource.match(/<DocsLayout[^>]*\btitle="([^"]+)"/);
+      const discoveredTags = Array.from(
+        new Set(Array.from(pageSource.matchAll(/\bfwc-[a-z0-9-]+\b/g), (m) => m[0])),
+      );
+      targets.push({
+        slug,
+        title: titleMatch?.[1] ?? toTitleCase(slug),
+        group: 'Dedicated Packages',
+        route: `packages/${slug}`,
+        tags: discoveredTags,
+        captureSelector: '.doc-container',
+      });
+      seen.add(slug);
     }
   }
 
