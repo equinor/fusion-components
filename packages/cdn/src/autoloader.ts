@@ -44,6 +44,7 @@ export const TAG_MODULE_MAP: Readonly<Record<string, string>> = {
   'fwc-typography': './typography.js',
 
   // Fusion custom & domain components
+  'fwc-context-selector': './context-selector.js',
   'fwc-datetime': './date.js',
   'fwc-daterange': './date.js',
   'fwc-intersection': './intersection.js',

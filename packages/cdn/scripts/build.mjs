@@ -40,6 +40,7 @@ const WEB_LIB_MODULES = [
 ];
 
 const WEB_CUSTOM_MODULES = [
+  'context-selector',
   'date',
   'intersection',
   'layout',

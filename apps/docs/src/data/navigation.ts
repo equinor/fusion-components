@@ -205,6 +205,22 @@ export const NAV_GROUPS: NavGroup[] = [
     title: 'Fusion Domain',
     items: [
       {
+        label: 'ContextSelector',
+        href: '/components/context-selector',
+        category: 'Fusion Domain',
+        description:
+          'Async searchable context picker with preview trigger and clear-context event.',
+        tags: ['fwc-context-selector', 'fwc-searchable-dropdown-provider'],
+      },
+      {
+        label: 'Filter',
+        href: '/components/filter',
+        category: 'Fusion Domain',
+        description:
+          'Multi-facet React filtering suite with search, checkbox facets, selection chips, and clear action.',
+        tags: ['fwc-textinput', 'fwc-checkbox', 'fwc-chip', 'fwc-button'],
+      },
+      {
         label: 'Person & People Showcase',
         href: '/components/people',
         category: 'Fusion Domain',

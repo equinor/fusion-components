@@ -38,6 +38,7 @@ const LIB_COMPONENTS = [
 ];
 
 const CUSTOM_COMPONENTS = [
+  'context-selector',
   'date',
   'intersection',
   'layout',

@@ -39,6 +39,7 @@
     "./dist/lib/textinput/index.js",
     "./dist/lib/theme/index.js",
     "./dist/lib/typography/index.js",
+    "./dist/custom/context-selector/index.js",
     "./dist/custom/date/index.js",
     "./dist/custom/intersection/index.js",
     "./dist/custom/layout/index.js",
@@ -91,6 +92,10 @@
     "./chip": {
       "types": "./dist/lib/chip/index.d.ts",
       "import": "./dist/lib/chip/index.js"
+    },
+    "./context-selector": {
+      "types": "./dist/custom/context-selector/index.d.ts",
+      "import": "./dist/custom/context-selector/index.js"
     },
     "./date": {
       "types": "./dist/custom/date/index.d.ts",
@@ -248,6 +253,10 @@
     "./bundle/chip": {
       "types": "./dist/lib/chip/index.d.ts",
       "import": "./dist/bundle/chip.js"
+    },
+    "./bundle/context-selector": {
+      "types": "./dist/custom/context-selector/index.d.ts",
+      "import": "./dist/bundle/context-selector.js"
     },
     "./bundle/date": {
       "types": "./dist/custom/date/index.d.ts",

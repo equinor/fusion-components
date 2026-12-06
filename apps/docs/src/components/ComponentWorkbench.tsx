@@ -5,14 +5,21 @@ import {
   Button,
   Card,
   Checkbox,
+  CheckboxFilter,
   CheckListItem,
   Chip,
   CircularProgress,
+  ContextProvider,
+  type ContextResolver,
+  type ContextResultItem,
+  ContextSearch,
   DateRange,
   DateTime,
   Dialog,
   Divider,
   DotsProgress,
+  FilterPanel,
+  FilterProvider,
   FormField,
   type FusionAvatarColor,
   type FusionAvatarSize,
@@ -62,6 +69,7 @@ import {
   TextArea,
   TextInput,
   Typography,
+  useFilterData,
 } from '@equinor/fusion-components-react';
 import { createMockSearchableDropdownResolver } from '@equinor/fusion-components-web/searchable-dropdown/mock';
 import { type CSSProperties, useCallback, useEffect, useMemo, useState } from 'react';
@@ -79,6 +87,222 @@ const DEMO_PHOTO =
   btoa(
     '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240" viewBox="0 0 480 240"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#206f77"/><stop offset="100%" stop-color="#243746"/></linearGradient></defs><rect width="480" height="240" fill="url(#g)"/><circle cx="380" cy="70" r="32" fill="#ff1243" opacity="0.9"/><path d="M0 190 Q120 135 240 175 T480 155 L480 240 L0 240 Z" fill="#12212c" opacity="0.75"/></svg>',
   );
+
+const CONTEXT_DEMO_ITEMS: ContextResultItem[] = [
+  {
+    id: 'johan-sverdrup',
+    title: 'Johan Sverdrup Phase 2',
+    subTitle: 'PDP Subsea · Stavanger',
+    graphic: 'list',
+  },
+  {
+    id: 'troll-elec',
+    title: 'Troll Field Electrification',
+    subTitle: 'EPI Operations · Bergen',
+    graphic: 'list',
+  },
+  {
+    id: 'dogger-bank',
+    title: 'Dogger Bank Wind Farm',
+    subTitle: 'REN Offshore · UK',
+    graphic: 'list',
+  },
+  {
+    id: 'northern-lights',
+    title: 'Northern Lights CCS',
+    subTitle: 'MMP Low Carbon · Oslo',
+    graphic: 'list',
+  },
+  {
+    id: 'snohvit-future',
+    title: 'Snøhvit Future',
+    subTitle: 'EPI North · Hammerfest',
+    graphic: 'list',
+  },
+  {
+    id: 'fusion-core',
+    title: 'Fusion Core Platform',
+    subTitle: 'TDI IT FUS · Stavanger',
+    graphic: 'apps',
+  },
+];
+
+function createMockContextResolver(): ContextResolver {
+  return {
+    initialResult: [
+      {
+        id: 'sec-recent',
+        title: 'Equinor Assets & Projects',
+        type: 'section',
+        children: CONTEXT_DEMO_ITEMS,
+      },
+    ],
+    searchQuery: async (query: string) => {
+      const term = query.trim().toLowerCase();
+      if (!term) {
+        return CONTEXT_DEMO_ITEMS;
+      }
+      return CONTEXT_DEMO_ITEMS.filter(
+        (item) =>
+          item.title?.toLowerCase().includes(term) || item.subTitle?.toLowerCase().includes(term),
+      );
+    },
+  };
+}
+
+interface DemoAssetRow {
+  id: string;
+  name: string;
+  status: 'Active' | 'Planned' | 'Maintenance';
+  discipline: 'Subsea' | 'Operations' | 'Renewables' | 'Low Carbon';
+  location: 'Stavanger' | 'Bergen' | 'Oslo' | 'Hammerfest' | 'UK';
+}
+
+const FILTER_DEMO_ASSETS: DemoAssetRow[] = [
+  {
+    id: 'js-p2',
+    name: 'Johan Sverdrup Phase 2',
+    status: 'Active',
+    discipline: 'Subsea',
+    location: 'Stavanger',
+  },
+  {
+    id: 'troll-a',
+    name: 'Troll A Electrification',
+    status: 'Active',
+    discipline: 'Operations',
+    location: 'Bergen',
+  },
+  {
+    id: 'hywind',
+    name: 'Hywind Tampen Floating Wind',
+    status: 'Active',
+    discipline: 'Renewables',
+    location: 'Bergen',
+  },
+  {
+    id: 'dogger',
+    name: 'Dogger Bank Wind Farm',
+    status: 'Planned',
+    discipline: 'Renewables',
+    location: 'UK',
+  },
+  {
+    id: 'nl-ccs',
+    name: 'Northern Lights CO2 Terminal',
+    status: 'Active',
+    discipline: 'Low Carbon',
+    location: 'Oslo',
+  },
+  {
+    id: 'snohvit',
+    name: 'Snøhvit Future Compression',
+    status: 'Maintenance',
+    discipline: 'Operations',
+    location: 'Hammerfest',
+  },
+  {
+    id: 'rosebank',
+    name: 'Rosebank Subsea Tieback',
+    status: 'Planned',
+    discipline: 'Subsea',
+    location: 'UK',
+  },
+  {
+    id: 'krafla',
+    name: 'Krafla Unmanned Platform',
+    status: 'Maintenance',
+    discipline: 'Subsea',
+    location: 'Stavanger',
+  },
+];
+
+const STATUS_BADGE_TONE: Record<DemoAssetRow['status'], FusionBadgeTone> = {
+  Active: 'success',
+  Planned: 'info',
+  Maintenance: 'warning',
+};
+
+function FilterDemoResults() {
+  const filtered = useFilterData<DemoAssetRow>();
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          fontSize: '0.8125rem',
+          color: 'var(--eds-color-text-neutral-subtle, var(--doc-text-secondary))',
+        }}
+      >
+        <strong data-testid="filter-result-count">
+          Showing {filtered.length} of {FILTER_DEMO_ASSETS.length} assets
+        </strong>
+        <span>Live multi-facet filtering</span>
+      </div>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))',
+          gap: '8px',
+        }}
+      >
+        {filtered.map((asset) => (
+          <div
+            key={asset.id}
+            data-testid={`filter-row-${asset.id}`}
+            style={{
+              padding: '10px 12px',
+              borderRadius: '6px',
+              border: '1px solid var(--eds-color-border-neutral-subtle, var(--doc-border-subtle))',
+              backgroundColor: 'var(--eds-color-bg-neutral-surface, var(--doc-bg-surface))',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '4px',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px',
+              }}
+            >
+              <strong style={{ fontSize: '0.84375rem' }}>{asset.name}</strong>
+              <Badge tone={STATUS_BADGE_TONE[asset.status]} emphasis="subtle" size="sm">
+                {asset.status}
+              </Badge>
+            </div>
+            <div
+              style={{
+                fontSize: '0.75rem',
+                color: 'var(--eds-color-text-neutral-subtle, var(--doc-text-muted))',
+              }}
+            >
+              {asset.discipline} · {asset.location}
+            </div>
+          </div>
+        ))}
+        {filtered.length === 0 && (
+          <div
+            style={{
+              gridColumn: '1 / -1',
+              padding: '16px',
+              textAlign: 'center',
+              fontSize: '0.84375rem',
+              color: 'var(--eds-color-text-neutral-subtle, var(--doc-text-muted))',
+            }}
+          >
+            No Equinor assets match the current filters.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function ToggleKnob({
   label,
@@ -267,6 +491,22 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
   const [sheetMinWidth, setSheetMinWidth] = useState(480);
   const [sheetIndicator, setSheetIndicator] = useState('#007079');
   const [sheetLastWidth, setSheetLastWidth] = useState<number | null>(null);
+
+  // ContextSelector
+  const ctxResolver = useMemo(() => createMockContextResolver(), []);
+  const [ctxVariant, setCtxVariant] = useState<'header' | 'page' | 'page-outlined'>('header');
+  const [ctxPlaceholder, setCtxPlaceholder] = useState('Search Equinor assets & projects...');
+  const [ctxDisabled, setCtxDisabled] = useState(false);
+  const [ctxSelected, setCtxSelected] = useState<ContextResultItem | undefined>(
+    CONTEXT_DEMO_ITEMS[0],
+  );
+
+  // Filter
+  const [filterShowBar, setFilterShowBar] = useState(true);
+  const [filterShowFacets, setFilterShowFacets] = useState(true);
+  const [filterShowSelection, setFilterShowSelection] = useState(true);
+  const [filterShowSelector, setFilterShowSelector] = useState(true);
+  const [filterEnableAll, setFilterEnableAll] = useState(true);
 
   // Layout & Page
   const [layoutSidebar, setLayoutSidebar] = useState(true);
@@ -1454,6 +1694,44 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
           },
         ];
 
+      case 'context-selector':
+        return [
+          {
+            id: 'html',
+            label: 'HTML / Lit',
+            language: 'html',
+            code: `import '@equinor/fusion-components-web/context-selector';\nimport '@equinor/fusion-components-web/searchable-dropdown';\n\n<fwc-searchable-dropdown-provider>\n  <fwc-context-selector\n    variant="${ctxVariant}"\n    placeholder="${ctxPlaceholder}"${ctxDisabled ? '\n    disabled' : ''}\n  ></fwc-context-selector>\n</fwc-searchable-dropdown-provider>`,
+          },
+          {
+            id: 'react',
+            label: 'React (@lit/react)',
+            language: 'tsx',
+            code: `import {\n  ContextProvider,\n  ContextSearch,\n} from '@equinor/fusion-components-react/context-selector';\n\n<ContextProvider resolver={resolver}>\n  <ContextSearch\n    variant="${ctxVariant}"\n    placeholder="${ctxPlaceholder}"${ctxDisabled ? '\n    disabled' : ''}\n    previewItem={selected}\n    onSelect={(e) => setSelected(e.detail.selected[0])}\n    onClearContext={() => setSelected(undefined)}\n  />\n</ContextProvider>`,
+          },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>\n\n<fwc-theme>\n  <fwc-context-selector variant="${ctxVariant}" placeholder="${ctxPlaceholder}"></fwc-context-selector>\n</fwc-theme>`,
+          },
+        ];
+
+      case 'filter':
+        return [
+          {
+            id: 'react',
+            label: 'React Filter Suite',
+            language: 'tsx',
+            code: `import {\n  FilterProvider,\n  FilterPanel,\n  CheckboxFilter,\n  useFilterData,\n} from '@equinor/fusion-components-react/filter';\n\n<FilterProvider data={assets} initialSelection={{ status: new Set(['Active']) }}>\n  <FilterPanel\n    showBar={${filterShowBar}}\n    showFilters={${filterShowFacets}}\n    showSelection={${filterShowSelection}}\n    showSelector={${filterShowSelector}}\n  >\n    <CheckboxFilter filterKey="status" title="Status" enableAll={${filterEnableAll}} />\n    <CheckboxFilter filterKey="discipline" title="Discipline" enableAll={${filterEnableAll}} />\n    <CheckboxFilter filterKey="location" title="Location" />\n  </FilterPanel>\n  <FilteredAssetGrid />\n</FilterProvider>`,
+          },
+          {
+            id: 'html',
+            label: 'Hooks API',
+            language: 'tsx',
+            code: `import {\n  useFilterData,\n  useFilterSelection,\n  useClearFilter,\n} from '@equinor/fusion-components-react/filter';\n\nfunction FilteredAssetGrid() {\n  const items = useFilterData<Asset>();\n  const { clear, hasChanges } = useClearFilter();\n  return <div>{items.length} matching assets</div>;\n}`,
+          },
+        ];
+
       default:
         return [
           {
@@ -2126,6 +2404,85 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
                 </p>
               </SideSheet.Content>
             </SideSheet>
+          </div>
+        );
+
+      case 'context-selector':
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '16px',
+              width: '100%',
+              maxWidth: '420px',
+            }}
+          >
+            <ContextProvider resolver={ctxResolver}>
+              <ContextSearch
+                variant={ctxVariant}
+                placeholder={ctxPlaceholder}
+                disabled={ctxDisabled}
+                previewItem={ctxSelected}
+                onSelect={(e) => {
+                  const chosen = e.detail?.selected?.[0];
+                  setCtxSelected(chosen);
+                  pushEvent('select', chosen ? { id: chosen.id, title: chosen.title } : {});
+                }}
+                onClearContext={(e) => {
+                  setCtxSelected(undefined);
+                  pushEvent('ctx-selector-clear', e.detail);
+                }}
+              />
+            </ContextProvider>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <Badge tone={ctxSelected ? 'success' : 'neutral'} emphasis="subtle" size="sm">
+                {ctxSelected ? `Active: ${ctxSelected.title}` : 'No context selected'}
+              </Badge>
+              {!ctxSelected && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onFusionClick={() => {
+                    setCtxSelected(CONTEXT_DEMO_ITEMS[0]);
+                    pushEvent('preset:restore', { id: CONTEXT_DEMO_ITEMS[0]?.id });
+                  }}
+                >
+                  Restore default
+                </Button>
+              )}
+            </div>
+          </div>
+        );
+
+      case 'filter':
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}>
+            <FilterProvider
+              data={FILTER_DEMO_ASSETS}
+              initialSelection={{ status: new Set(['Active']) }}
+            >
+              <FilterPanel<DemoAssetRow>
+                showBar={filterShowBar}
+                showFilters={filterShowFacets}
+                showSelection={filterShowSelection}
+                showSelector={filterShowSelector}
+                searchPlaceholder="Search Equinor assets..."
+              >
+                <CheckboxFilter<DemoAssetRow>
+                  filterKey="status"
+                  title="Status"
+                  enableAll={filterEnableAll}
+                />
+                <CheckboxFilter<DemoAssetRow>
+                  filterKey="discipline"
+                  title="Discipline"
+                  enableAll={filterEnableAll}
+                />
+                <CheckboxFilter<DemoAssetRow> filterKey="location" title="Location" />
+              </FilterPanel>
+              <FilterDemoResults />
+            </FilterProvider>
           </div>
         );
 
@@ -2813,6 +3170,57 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
               value={sheetIndicator}
               options={['#007079', '#243746', '#eb0000'] as const}
               onChange={setSheetIndicator}
+            />
+          </>
+        );
+
+      case 'context-selector':
+        return (
+          <>
+            <SegmentedKnob
+              label="Variant"
+              value={ctxVariant}
+              options={['header', 'page', 'page-outlined'] as const}
+              onChange={setCtxVariant}
+            />
+            <div className="doc-knob">
+              <label className="doc-knob__label" htmlFor="ctx-placeholder">
+                Placeholder
+              </label>
+              <input
+                id="ctx-placeholder"
+                className="doc-knob__input"
+                value={ctxPlaceholder}
+                onChange={(e) => setCtxPlaceholder(e.target.value)}
+              />
+            </div>
+            <ToggleKnob label="Disabled" checked={ctxDisabled} onChange={setCtxDisabled} />
+          </>
+        );
+
+      case 'filter':
+        return (
+          <>
+            <ToggleKnob label="Show toolbar" checked={filterShowBar} onChange={setFilterShowBar} />
+            <ToggleKnob
+              label="Show facet panel"
+              checked={filterShowFacets}
+              onChange={setFilterShowFacets}
+            />
+            <ToggleKnob
+              label="Show selection chips"
+              checked={filterShowSelection}
+              onChange={setFilterShowSelection}
+            />
+            <ToggleKnob
+              label="Facet selector popover"
+              checked={filterShowSelector}
+              onChange={setFilterShowSelector}
+            />
+            <ToggleKnob
+              label='Enable "Select all"'
+              checked={filterEnableAll}
+              onChange={setFilterEnableAll}
             />
           </>
         );
