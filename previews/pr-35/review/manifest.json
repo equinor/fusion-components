@@ -1,0 +1,1227 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-06T17:52:32.246Z",
+  "repo": "equinor/fusion-components",
+  "prNumber": 35,
+  "headSha": "8ab2a48184195c60b632146be96d56cb3068d4ba",
+  "baseSha": "77e7a9d1172a56b2f014393720a16fcf50836fe4",
+  "prPreviewBaseUrl": "..",
+  "mainPreviewBaseUrl": "../../..",
+  "summary": {
+    "total": 24,
+    "changed": 0,
+    "added": 2,
+    "removed": 0,
+    "unchanged": 22,
+    "interactionsPassed": 89,
+    "interactionsFailed": 0
+  },
+  "entries": [
+    {
+      "slug": "button",
+      "title": "Button & LinkButton",
+      "route": "components/button",
+      "group": "Form Controls",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 3,
+          "detail": "Upgraded and rendered: fwc-button, fwc-link-button."
+        },
+        {
+          "name": "button: click emits fusion-click event",
+          "status": "passed",
+          "durationMs": 57,
+          "detail": "Clicked <fwc-button> and observed fusion-click in live event log."
+        },
+        {
+          "name": "button: disabled state prevents click events",
+          "status": "passed",
+          "durationMs": 200,
+          "detail": "Verified disabled <fwc-button> suppresses click events."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 585574,
+          "baseline": "snapshots/baseline/button-light.png",
+          "current": "snapshots/current/button-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 585574,
+          "baseline": "snapshots/baseline/button-dark.png",
+          "current": "snapshots/current/button-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "icon-button",
+      "title": "Icon Button & Toggle",
+      "route": "components/icon-button",
+      "group": "Form Controls",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 2,
+          "detail": "Upgraded and rendered: fwc-icon-button, fwc-icon-button-toggle."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 406064,
+          "baseline": "snapshots/baseline/icon-button-light.png",
+          "current": "snapshots/current/icon-button-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 406064,
+          "baseline": "snapshots/baseline/icon-button-dark.png",
+          "current": "snapshots/current/icon-button-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "selection-controls",
+      "title": "Checkbox, Radio & Switch",
+      "route": "components/selection-controls",
+      "group": "Form Controls",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 10,
+          "detail": "Upgraded and rendered: fwc-checkbox, fwc-radio, fwc-switch."
+        },
+        {
+          "name": "selection-controls: checkbox toggles checked state",
+          "status": "passed",
+          "durationMs": 76,
+          "detail": "Toggled <fwc-checkbox> checked: true -> false."
+        },
+        {
+          "name": "selection-controls: switch toggles selected state",
+          "status": "passed",
+          "durationMs": 49,
+          "detail": "Toggled <fwc-switch> selected: true -> false."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 406064,
+          "baseline": "snapshots/baseline/selection-controls-light.png",
+          "current": "snapshots/current/selection-controls-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 406064,
+          "baseline": "snapshots/baseline/selection-controls-dark.png",
+          "current": "snapshots/current/selection-controls-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "text-inputs",
+      "title": "Text Input, Area & FormField",
+      "route": "components/text-inputs",
+      "group": "Form Controls",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 14,
+          "detail": "Upgraded and rendered: fwc-textinput, fwc-textarea."
+        },
+        {
+          "name": "text-inputs: typing updates value and emits event",
+          "status": "passed",
+          "durationMs": 40,
+          "detail": "Typed into <fwc-textinput> and verified updated value + event log."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 406064,
+          "baseline": "snapshots/baseline/text-inputs-light.png",
+          "current": "snapshots/current/text-inputs-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 406064,
+          "baseline": "snapshots/baseline/text-inputs-dark.png",
+          "current": "snapshots/current/text-inputs-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "select",
+      "title": "Select & Searchable Dropdown",
+      "route": "components/select",
+      "group": "Form Controls",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 14,
+          "detail": "Upgraded and rendered: fwc-select, fwc-searchable-dropdown, fwc-searchable-dropdown-provider."
+        },
+        {
+          "name": "select: opens menu and selects option",
+          "status": "passed",
+          "durationMs": 261,
+          "detail": "Opened <fwc-select> and selected Quality Assurance."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 554624,
+          "baseline": "snapshots/baseline/select-light.png",
+          "current": "snapshots/current/select-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 554624,
+          "baseline": "snapshots/baseline/select-dark.png",
+          "current": "snapshots/current/select-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "typography",
+      "title": "Typography",
+      "route": "components/typography",
+      "group": "Display & Feedback",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 12,
+          "detail": "Upgraded and rendered: fwc-typography."
+        },
+        {
+          "name": "typography: renders text and updates variant via knob",
+          "status": "passed",
+          "durationMs": 5,
+          "detail": "Verified <fwc-typography> rendering and variant update."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 465488,
+          "baseline": "snapshots/baseline/typography-light.png",
+          "current": "snapshots/current/typography-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 465488,
+          "baseline": "snapshots/baseline/typography-dark.png",
+          "current": "snapshots/current/typography-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "banner",
+      "title": "Banner",
+      "route": "components/banner",
+      "group": "Display & Feedback",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 7,
+          "detail": "Upgraded and rendered: fwc-banner."
+        },
+        {
+          "name": "banner: renders message and dispatches action click",
+          "status": "passed",
+          "durationMs": 56,
+          "detail": "Verified <fwc-banner> content and action button click."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 406064,
+          "baseline": "snapshots/baseline/banner-light.png",
+          "current": "snapshots/current/banner-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 406064,
+          "baseline": "snapshots/baseline/banner-dark.png",
+          "current": "snapshots/current/banner-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "card",
+      "title": "Card",
+      "route": "components/card",
+      "group": "Display & Feedback",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 13,
+          "detail": "Upgraded and rendered: fwc-card."
+        },
+        {
+          "name": "card: renders heading, content, and actions slots",
+          "status": "passed",
+          "durationMs": 2,
+          "detail": "Verified <fwc-card> heading (\"Johan Sverdrup\") and 2 action buttons."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 558338,
+          "baseline": "snapshots/baseline/card-light.png",
+          "current": "snapshots/current/card-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 558338,
+          "baseline": "snapshots/baseline/card-dark.png",
+          "current": "snapshots/current/card-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "badge-chip",
+      "title": "Badge & Chip",
+      "route": "components/badge-chip",
+      "group": "Display & Feedback",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 2,
+          "detail": "Upgraded and rendered: fwc-badge, fwc-chip."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 643760,
+          "baseline": "snapshots/baseline/badge-chip-light.png",
+          "current": "snapshots/current/badge-chip-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 643760,
+          "baseline": "snapshots/baseline/badge-chip-dark.png",
+          "current": "snapshots/current/badge-chip-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "avatar",
+      "title": "Avatar & Picture",
+      "route": "components/avatar",
+      "group": "Display & Feedback",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 15,
+          "detail": "Upgraded and rendered: fwc-avatar, fwc-picture."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 423396,
+          "baseline": "snapshots/baseline/avatar-light.png",
+          "current": "snapshots/current/avatar-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 423396,
+          "baseline": "snapshots/baseline/avatar-dark.png",
+          "current": "snapshots/current/avatar-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "progress",
+      "title": "Progress & Skeleton",
+      "route": "components/progress",
+      "group": "Display & Feedback",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 15,
+          "detail": "Upgraded and rendered: fwc-circular-progress, fwc-dots-progress, fwc-star-progress, fwc-skeleton."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 406064,
+          "baseline": "snapshots/baseline/progress-light.png",
+          "current": "snapshots/current/progress-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 406064,
+          "baseline": "snapshots/baseline/progress-dark.png",
+          "current": "snapshots/current/progress-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "utilities",
+      "title": "Divider, Ripple & Intersection",
+      "route": "components/utilities",
+      "group": "Display & Feedback",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 14,
+          "detail": "Upgraded and rendered: fwc-divider, fwc-ripple, fwc-intersection."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 352830,
+          "baseline": "snapshots/baseline/utilities-light.png",
+          "current": "snapshots/current/utilities-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 352830,
+          "baseline": "snapshots/baseline/utilities-dark.png",
+          "current": "snapshots/current/utilities-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "list",
+      "title": "List & List Items",
+      "route": "components/list",
+      "group": "Overlays & Lists",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 9,
+          "detail": "Upgraded and rendered: fwc-list, fwc-list-item, fwc-check-list-item, fwc-radio-list-item."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 399874,
+          "baseline": "snapshots/baseline/list-light.png",
+          "current": "snapshots/current/list-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 399874,
+          "baseline": "snapshots/baseline/list-dark.png",
+          "current": "snapshots/current/list-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "overlays",
+      "title": "Popover & Menu",
+      "route": "components/overlays",
+      "group": "Overlays & Lists",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 12,
+          "detail": "Upgraded and rendered: fwc-popover."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 554624,
+          "baseline": "snapshots/baseline/overlays-light.png",
+          "current": "snapshots/current/overlays-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 554624,
+          "baseline": "snapshots/baseline/overlays-dark.png",
+          "current": "snapshots/current/overlays-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "dialog",
+      "title": "Dialog",
+      "route": "components/dialog",
+      "group": "Overlays & Lists",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 2,
+          "detail": "Upgraded overlay elements: fwc-dialog (verified open geometry in interactive check)."
+        },
+        {
+          "name": "dialog: opens and closes via Escape key",
+          "status": "passed",
+          "durationMs": 74,
+          "detail": "Opened <fwc-dialog> and closed cleanly via Escape."
+        },
+        {
+          "name": "dialog: reopens and closes via action button",
+          "status": "passed",
+          "durationMs": 123,
+          "detail": "Reopened <fwc-dialog> and closed via Cancel action button."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 406064,
+          "baseline": "snapshots/baseline/dialog-light.png",
+          "current": "snapshots/current/dialog-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 406064,
+          "baseline": "snapshots/baseline/dialog-dark.png",
+          "current": "snapshots/current/dialog-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "side-sheet",
+      "title": "SideSheet",
+      "route": "components/side-sheet",
+      "group": "Overlays & Lists",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 13,
+          "detail": "Upgraded overlay elements: fwc-side-sheet (verified open geometry in interactive check)."
+        },
+        {
+          "name": "side-sheet: opens, toggles fullscreen, and closes",
+          "status": "passed",
+          "durationMs": 160,
+          "detail": "Opened <fwc-side-sheet>, toggled fullscreen on/off, and closed via header button."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 450632,
+          "baseline": "snapshots/baseline/side-sheet-light.png",
+          "current": "snapshots/current/side-sheet-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 450632,
+          "baseline": "snapshots/baseline/side-sheet-dark.png",
+          "current": "snapshots/current/side-sheet-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "context-selector",
+      "title": "ContextSelector",
+      "route": "components/context-selector",
+      "group": "Fusion Domain",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 1,
+          "detail": "Upgraded and rendered: fwc-context-selector, fwc-searchable-dropdown-provider."
+        },
+        {
+          "name": "context-selector: opens search, filters, selects, and clears context",
+          "status": "passed",
+          "durationMs": 157,
+          "detail": "Searched \"Troll\", selected context, and cleared back to placeholder via ctx-selector-clear."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "added",
+          "diffRatio": 1,
+          "diffPixels": 0,
+          "totalPixels": 0,
+          "baseline": null,
+          "current": "snapshots/current/context-selector-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "added",
+          "diffRatio": 1,
+          "diffPixels": 0,
+          "totalPixels": 0,
+          "baseline": null,
+          "current": "snapshots/current/context-selector-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "filter",
+      "title": "Filter",
+      "route": "components/filter",
+      "group": "Fusion Domain",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 2,
+          "detail": "Upgraded and rendered: fwc-textinput, fwc-checkbox, fwc-chip, fwc-button."
+        },
+        {
+          "name": "filter: search, checkbox toggle, selection chip dismiss, and clear all",
+          "status": "passed",
+          "durationMs": 218,
+          "detail": "Verified Filter search, checkbox facet toggle, individual chip dismiss, and clear all (restored 8 of 8 assets)."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "added",
+          "diffRatio": 1,
+          "diffPixels": 0,
+          "totalPixels": 0,
+          "baseline": null,
+          "current": "snapshots/current/filter-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "added",
+          "diffRatio": 1,
+          "diffPixels": 0,
+          "totalPixels": 0,
+          "baseline": null,
+          "current": "snapshots/current/filter-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "layout-page",
+      "title": "Layout & Page",
+      "route": "components/layout-page",
+      "group": "Fusion Domain",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 11,
+          "detail": "Upgraded and rendered: fwc-layout, fwc-page, fwc-page-header."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 471678,
+          "baseline": "snapshots/baseline/layout-page-light.png",
+          "current": "snapshots/current/layout-page-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 471678,
+          "baseline": "snapshots/baseline/layout-page-dark.png",
+          "current": "snapshots/current/layout-page-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "dates",
+      "title": "Date & DateRange",
+      "route": "components/dates",
+      "group": "Fusion Domain",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 2,
+          "detail": "Upgraded and rendered: fwc-datetime, fwc-daterange."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 406064,
+          "baseline": "snapshots/baseline/dates-light.png",
+          "current": "snapshots/current/dates-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 406064,
+          "baseline": "snapshots/baseline/dates-dark.png",
+          "current": "snapshots/current/dates-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "icon",
+      "title": "Icon Browser",
+      "route": "components/icon",
+      "group": "Display & Feedback",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 12,
+          "detail": "Upgraded and rendered: fwc-icon."
+        },
+        {
+          "name": "icon: renders icon grid and filters via search input",
+          "status": "passed",
+          "durationMs": 19,
+          "detail": "Filtered Icon Browser from 120 to 6 icons."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 528240,
+          "baseline": "snapshots/baseline/icon-light.png",
+          "current": "snapshots/current/icon-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 528240,
+          "baseline": "snapshots/baseline/icon-dark.png",
+          "current": "snapshots/current/icon-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "people",
+      "title": "Person & People Showcase",
+      "route": "components/people",
+      "group": "Fusion Domain",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 12,
+          "detail": "Upgraded and rendered: fwc-people-picker, fwc-people-viewer, fwc-person-card."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 2778840,
+          "baseline": "snapshots/baseline/people-light.png",
+          "current": "snapshots/current/people-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 2778840,
+          "baseline": "snapshots/baseline/people-dark.png",
+          "current": "snapshots/current/people-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "markdown",
+      "title": "Markdown Editor & Viewer",
+      "route": "packages/markdown",
+      "group": "Dedicated Packages",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 14,
+          "detail": "Upgraded and rendered: fwc-markdown-editor, fwc-markdown-viewer."
+        },
+        {
+          "name": "markdown: editor syncs typed content into viewer",
+          "status": "passed",
+          "durationMs": 104,
+          "detail": "Typed in <fwc-markdown-editor> and verified live sync in <fwc-markdown-viewer>."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 789880,
+          "baseline": "snapshots/baseline/markdown-light.png",
+          "current": "snapshots/current/markdown-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 789880,
+          "baseline": "snapshots/baseline/markdown-dark.png",
+          "current": "snapshots/current/markdown-dark.png",
+          "diff": null
+        }
+      }
+    },
+    {
+      "slug": "a2ui",
+      "title": "A2UI v1.0 Surface",
+      "route": "packages/a2ui",
+      "group": "Dedicated Packages",
+      "interactions": [
+        {
+          "name": "custom-elements: upgraded with non-zero bounding box",
+          "status": "passed",
+          "durationMs": 9,
+          "detail": "Upgraded and rendered: fwc-a2ui-surface."
+        },
+        {
+          "name": "a2ui: surface renders Fusion controls and handles action click",
+          "status": "passed",
+          "durationMs": 51,
+          "detail": "Clicked Approve release inside <fwc-a2ui-surface> and observed approve_release action."
+        },
+        {
+          "name": "runtime: zero console.error messages",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 console.error messages."
+        },
+        {
+          "name": "runtime: zero uncaught pageerror exceptions",
+          "status": "passed",
+          "durationMs": 0,
+          "detail": "0 uncaught page errors."
+        }
+      ],
+      "snapshots": {
+        "light": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 695640,
+          "baseline": "snapshots/baseline/a2ui-light.png",
+          "current": "snapshots/current/a2ui-light.png",
+          "diff": null
+        },
+        "dark": {
+          "status": "unchanged",
+          "diffRatio": 0,
+          "diffPixels": 0,
+          "totalPixels": 695640,
+          "baseline": "snapshots/baseline/a2ui-dark.png",
+          "current": "snapshots/current/a2ui-dark.png",
+          "diff": null
+        }
+      }
+    }
+  ]
+}
