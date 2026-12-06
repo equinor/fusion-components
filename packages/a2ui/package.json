@@ -12,6 +12,7 @@
   "files": [
     "dist"
   ],
+  "customElements": "./dist/custom-elements.json",
   "sideEffects": [
     "./dist/catalog/fusion-badge.js",
     "./dist/catalog/fusion-banner.js",
@@ -44,13 +45,15 @@
     "./surface": {
       "types": "./dist/surface/index.d.ts",
       "import": "./dist/surface/index.js"
-    }
+    },
+    "./custom-elements.json": "./dist/custom-elements.json",
+    "./vscode.html-custom-data.json": "./dist/vscode.html-custom-data.json"
   },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node ../../tools/cem/dist/cli.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
@@ -60,5 +63,8 @@
     "@equinor/fusion-components-web": "workspace:*",
     "lit": "^3.3.3",
     "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@equinor/fusion-components-cem": "workspace:*"
   }
 }

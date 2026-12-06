@@ -4,6 +4,7 @@ packages:
   - "tools/*"
 allowBuilds:
   esbuild: false
+  rs-module-lexer: false
   tree-sitter: false
   tree-sitter-javascript: false
   tree-sitter-typescript: false

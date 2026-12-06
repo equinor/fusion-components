@@ -12,6 +12,7 @@
   "files": [
     "dist"
   ],
+  "customElements": "./dist/custom-elements.json",
   "sideEffects": [
     "./dist/framework/index.js",
     "./dist/framework/fwc-framework.js",
@@ -79,13 +80,15 @@
     "./bundle/a2ui-host": {
       "types": "./dist/a2ui/fwc-framework-a2ui-host.d.ts",
       "import": "./dist/bundle/a2ui-host.js"
-    }
+    },
+    "./custom-elements.json": "./dist/custom-elements.json",
+    "./vscode.html-custom-data.json": "./dist/vscode.html-custom-data.json"
   },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/build-bundles.mjs",
+    "build": "tsc -p tsconfig.build.json && node scripts/build-bundles.mjs && node ../../tools/cem/dist/cli.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
@@ -102,6 +105,7 @@
     "rxjs": "^7.8.1"
   },
   "devDependencies": {
+    "@equinor/fusion-components-cem": "workspace:*",
     "esbuild": "^0.28.2"
   }
 }

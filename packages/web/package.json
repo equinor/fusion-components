@@ -12,6 +12,7 @@
   "files": [
     "dist"
   ],
+  "customElements": "./dist/custom-elements.json",
   "sideEffects": [
     "./dist/lib/avatar/index.js",
     "./dist/lib/badge/index.js",
@@ -455,13 +456,15 @@
       "types": "./dist/lib/typography/index.d.ts",
       "import": "./dist/bundle/typography.js"
     },
-    "./bundle/tokens.css": "./dist/bundle/tokens.css"
+    "./bundle/tokens.css": "./dist/bundle/tokens.css",
+    "./custom-elements.json": "./dist/custom-elements.json",
+    "./vscode.html-custom-data.json": "./dist/vscode.html-custom-data.json"
   },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "build": "node scripts/generate-theme-css.mjs && tsc -p tsconfig.build.json && cp src/tokens.css dist/tokens.css && node scripts/build-bundles.mjs",
+    "build": "node scripts/generate-theme-css.mjs && tsc -p tsconfig.build.json && cp src/tokens.css dist/tokens.css && node scripts/build-bundles.mjs && node ../../tools/cem/dist/cli.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
@@ -476,6 +479,7 @@
     "lit": "^3.3.3"
   },
   "devDependencies": {
+    "@equinor/fusion-components-cem": "workspace:*",
     "esbuild": "^0.28.2"
   }
 }

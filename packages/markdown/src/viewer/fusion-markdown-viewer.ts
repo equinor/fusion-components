@@ -49,6 +49,13 @@ function sanitizeHtml(raw: string): string {
     .replace(/(<[a-z][^>]*?)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '$1');
 }
 
+/**
+ * Sanitized Markdown viewer powered by Marked and Prism syntax highlighting.
+ *
+ * @element fwc-markdown-viewer
+ * @slot - Fallback Markdown text used when `value` is not set.
+ * @csspart content - Rendered HTML container.
+ */
 export class FusionMarkdownViewer extends LitElement {
   static override styles = css`
     :host {

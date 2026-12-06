@@ -1,0 +1,27 @@
+{
+  "name": "@equinor/fusion-components-cem",
+  "version": "0.0.0",
+  "description": "Typed Custom Elements Manifest (v2.1.0) and VS Code HTML Custom Data (v1.1) generator for Fusion Lit packages",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@custom-elements-manifest/analyzer": "^0.11.0",
+    "custom-elements-manifest": "^2.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
