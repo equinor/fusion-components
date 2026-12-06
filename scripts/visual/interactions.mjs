@@ -371,6 +371,111 @@ const TARGET_INTERACTIONS = {
       }),
     ];
   },
+
+  async 'ag-grid'(page) {
+    return [
+      await runCheck(
+        'ag-grid: renders person cells, status icons, and hover PersonCard popover',
+        async () => {
+          const personCells = page.locator('.doc-card fwc-person-table-cell');
+          const avatars = page.locator('.doc-card fwc-person-avatar');
+          const statusIcons = page.locator('.doc-card tbody fwc-icon');
+
+          const cellCount = await personCells.count();
+          const avatarCount = await avatars.count();
+          const iconCount = await statusIcons.count();
+          if (cellCount < 3 || avatarCount < 3 || iconCount < 3) {
+            throw new Error(
+              `Expected >=3 person cells, avatars, and status icons, got cells=${cellCount}, avatars=${avatarCount}, icons=${iconCount}`,
+            );
+          }
+
+          await page.waitForFunction(
+            () => {
+              const cell = document.querySelector('.doc-card fwc-person-table-cell');
+              return Boolean(cell?.shadowRoot?.textContent?.includes('Ada Lovelace'));
+            },
+            undefined,
+            { timeout: 4000 },
+          );
+
+          await personCells.first().hover();
+          await page.waitForFunction(
+            () => Boolean(document.querySelector('.doc-card fwc-person-card')),
+            undefined,
+            { timeout: 4000 },
+          );
+          await page.mouse.move(0, 0);
+          await page.waitForFunction(
+            () => !document.querySelector('.doc-card fwc-person-card'),
+            undefined,
+            { timeout: 4000 },
+          );
+          return `Verified ${cellCount} PersonTableCell rows, ${avatarCount} PersonAvatar badges, ${iconCount} StatusComponent icons, and hover PersonCard popover.`;
+        },
+      ),
+
+      await runCheck(
+        'ag-grid: editing notes transitions status and controls toggle avatar/size',
+        async () => {
+          const firstRow = page.locator('.doc-card tbody tr').first();
+          const initialStatus = (await firstRow.locator('code').first().textContent())?.trim();
+          if (initialStatus !== 'FETCHED') {
+            throw new Error(`Expected initial row 1 status FETCHED, got ${initialStatus}`);
+          }
+
+          const notesInput = page.getByLabel('Notes for Johan Sverdrup');
+          await notesInput.fill('Updated inspection schedule');
+          await page.waitForFunction(
+            () => {
+              const row = document.querySelector('.doc-card tbody tr');
+              const code = row?.querySelector('code')?.textContent?.trim();
+              const icon = row?.querySelector('fwc-icon')?.getAttribute('name');
+              return code === 'PATCHED' && icon === 'check_circle_outlined';
+            },
+            undefined,
+            { timeout: 4000 },
+          );
+
+          const avatarToggle = page.locator('.doc-card input[type="checkbox"]').first();
+          await avatarToggle.uncheck();
+          await page.waitForFunction(
+            () =>
+              !document
+                .querySelector('.doc-card fwc-person-table-cell')
+                ?.hasAttribute('show-avatar'),
+            undefined,
+            { timeout: 4000 },
+          );
+          await avatarToggle.check();
+
+          const sizeSelect = page.locator('.doc-card select').first();
+          await sizeSelect.selectOption('medium');
+          await page.waitForFunction(
+            () =>
+              document.querySelector('.doc-card fwc-person-table-cell')?.getAttribute('size') ===
+              'medium',
+            undefined,
+            { timeout: 4000 },
+          );
+          await sizeSelect.selectOption('small');
+
+          await page.getByRole('button', { name: 'Reset rows' }).click();
+          await page.waitForFunction(
+            () => {
+              const row = document.querySelector('.doc-card tbody tr');
+              const code = row?.querySelector('code')?.textContent?.trim();
+              const icon = row?.querySelector('fwc-icon')?.getAttribute('name');
+              return code === 'FETCHED' && icon === 'check';
+            },
+            undefined,
+            { timeout: 4000 },
+          );
+          return 'Verified FETCHED -> PATCHED status transition, showAvatar/size controls, and Reset rows.';
+        },
+      ),
+    ];
+  },
 };
 
 const OVERLAY_CLOSED_BY_DEFAULT_TAGS = new Set(['fwc-dialog', 'fwc-side-sheet']);
@@ -389,11 +494,21 @@ export async function runTargetInteractions(page, target, runtimeErrors) {
   results.push(
     await runCheck('custom-elements: upgraded with non-zero bounding box', async () => {
       const report = await page.evaluate((expectedTags) => {
+        const tagsToCheck =
+          expectedTags.length > 0
+            ? expectedTags
+            : Array.from(
+                new Set(
+                  Array.from(document.querySelectorAll('*'))
+                    .map((el) => el.tagName.toLowerCase())
+                    .filter((tag) => tag.startsWith('fwc-')),
+                ),
+              );
         const present = [];
         const missing = [];
         const rendered = [];
 
-        for (const tag of expectedTags) {
+        for (const tag of tagsToCheck) {
           const isDefined = Boolean(customElements.get(tag));
           const elements = Array.from(document.querySelectorAll(tag));
           if (elements.length > 0) {
@@ -409,7 +524,7 @@ export async function runTargetInteractions(page, target, runtimeErrors) {
             missing.push(tag);
           }
         }
-        return { present, missing, rendered };
+        return { present, missing, rendered, explicitCount: expectedTags.length };
       }, target.tags);
 
       const undefinedTags = report.present.filter((item) => !item.isDefined).map((i) => i.tag);
@@ -417,6 +532,9 @@ export async function runTargetInteractions(page, target, runtimeErrors) {
         throw new Error(`Custom elements not upgraded: ${undefinedTags.join(', ')}`);
       }
       if (report.present.length === 0) {
+        if (report.explicitCount === 0) {
+          return 'No fwc-* custom elements on page (auto-discovered package route).';
+        }
         throw new Error(`None of the expected tags [${target.tags.join(', ')}] found in DOM`);
       }
       const allOverlayOnly = report.present.every((item) =>
