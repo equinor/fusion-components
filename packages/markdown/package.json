@@ -1,6 +1,6 @@
 {
   "name": "@equinor/fusion-components-web-markdown",
-  "version": "0.1.0-preview.0",
+  "version": "0.1.0-preview.1",
   "description": "Dedicated Lit 3 Markdown viewer and ProseMirror editor package for Equinor Fusion",
   "type": "module",
   "license": "MIT",
