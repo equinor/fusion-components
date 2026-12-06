@@ -17,13 +17,14 @@ equinor/fusion-components/
 ├── packages/web/       # @equinor/fusion-components-web           — Lit 3 + @equinor/eds-tokens v2 (zero MWC, 44 elements)
 │   ├── src/lib/        # Styled UI library primitives (20 modules: button, badge, checkbox, list, menu, select, ...)
 │   └── src/custom/     # Fusion-specific / custom Lit components (8 modules: person, people, layout, page, date, ...)
-├── packages/react/     # @equinor/fusion-components-react         — Core @lit/react wrappers + /a2ui namespace
-├── packages/a2ui/      # @equinor/fusion-components-web-a2ui      — @a2ui/web_core + @a2ui/lit catalog + <fwc-a2ui-surface>
-├── packages/markdown/  # @equinor/fusion-components-web-markdown  — Dedicated ProseMirror editor & Marked/Prism viewer
-├── packages/framework/ # @equinor/fusion-components-web-framework — Declarative <fwc-framework>, module/app loaders & providers
-├── packages/cdn/       # @equinor/fusion-components               — Code-split npm CDN distribution + autoloader.js
-├── docs/               # Working architecture RFCs (e.g. docs/framework-components-rfc.md)
-└── apps/docs/          # @equinor/fusion-components-docs          — Astro site + interactive playground
+├── packages/react/          # @equinor/fusion-components-react         — Core @lit/react wrappers + /a2ui namespace
+├── packages/react-ag-grid/  # @equinor/fusion-components-react-ag-grid — Optional React AG Grid person cell & row change-tracking utils
+├── packages/a2ui/           # @equinor/fusion-components-web-a2ui      — @a2ui/web_core + @a2ui/lit catalog + <fwc-a2ui-surface>
+├── packages/markdown/       # @equinor/fusion-components-web-markdown  — Dedicated ProseMirror editor & Marked/Prism viewer
+├── packages/framework/      # @equinor/fusion-components-web-framework — Declarative <fwc-framework>, module/app loaders & providers
+├── packages/cdn/            # @equinor/fusion-components               — Code-split npm CDN distribution + autoloader.js
+├── docs/                    # Working architecture RFCs (e.g. docs/framework-components-rfc.md)
+└── apps/docs/               # @equinor/fusion-components-docs          — Astro site + interactive playground
 ```
 
 Core UI packages (`web`, `react`, `a2ui`, `markdown`) remain 100% free of `@equinor/fusion-framework*` runtime dependencies. All publishable packages expose tree-shakeable subpath exports (for example `@equinor/fusion-components-web/button`, `@equinor/fusion-components-react/checkbox`, `@equinor/fusion-components-react/a2ui`, `@equinor/fusion-components-web-markdown/viewer`, `@equinor/fusion-components-web-framework/app`) and explicit `sideEffects` declarations so bundler consumers only include what they use.
@@ -37,6 +38,7 @@ React A2UI components (`A2uiSurface` and catalog exports) are intentionally isol
 - **Overlays, lists & layout**: `popover` (`@floating-ui/dom`), `list` (`fwc-list`, `fwc-list-item`, `fwc-check-list-item`, `fwc-radio-list-item`), `menu` (`@floating-ui/dom`), `layout`, `page` (`fwc-page`, `fwc-page-header`)
 - **Domain (Person & People)**: `person` (`fwc-person-provider`, `fwc-person-avatar`, `fwc-person-card`, `fwc-person-list-item`, `fwc-person-table-cell`, `fwc-person-select`), `people` (`fwc-people-viewer`, `fwc-people-picker`)
 - **Dedicated heavy package (`@equinor/fusion-components-web-markdown`)**: `fwc-markdown-viewer` (Marked + Prism) and `fwc-markdown-editor` (ProseMirror), with `./viewer`, `./editor`, and zero-bare-specifier `./bundle/*` entrypoints
+- **Dedicated AG Grid package (`@equinor/fusion-components-react-ag-grid`)**: `agGridPersonCell`, `PersonCellRender`, `PersonTooltip`, `PersonPopover`, `personSort`, `usePersonCellData`, and row change-tracking helpers (`StatusComponent`, `StatusIcon`, `addInitialProps`, `createStatusField`, `defaultValueGetter`, `defaultValueSetter`, `getDefaultId`), with `./person-cell` and `./utils` subpaths and isolated `ag-grid-community` peer dependencies
 - **A2UI v1.0 Fusion catalog overrides**: `Button`, `Badge`, `CheckBox`, `ChoicePicker`, `TextField` (`shortText` / `longText` / `number` / `obscured`), `Divider`, `Icon`
 
 ## Direct-DOM CDN (`@equinor/fusion-components`) & `<fwc-theme>`
@@ -78,6 +80,7 @@ pnpm add @equinor/fusion-components-web@preview
 
 # Optional packages
 pnpm add @equinor/fusion-components-react@preview
+pnpm add @equinor/fusion-components-react-ag-grid@preview
 pnpm add @equinor/fusion-components-web-a2ui@preview
 pnpm add @equinor/fusion-components-web-markdown@preview
 pnpm add @equinor/fusion-components-web-framework@preview
@@ -98,7 +101,7 @@ All npm publishing runs from [`.github/workflows/release.yml`](.github/workflows
 Before the first publish succeeds:
 
 1. Create GitHub repository environment **`npm`** with deployment branch policy restricted to **`main`** only.
-2. Reserve/bootstrap the 6 public packages on `npmjs.org` (`@equinor/fusion-components`, `@equinor/fusion-components-web`, `@equinor/fusion-components-web-a2ui`, `@equinor/fusion-components-web-markdown`, `@equinor/fusion-components-web-framework`, `@equinor/fusion-components-react`) and bind each package's **Trusted Publisher** to:
+2. Reserve/bootstrap the 7 public packages on `npmjs.org` (`@equinor/fusion-components`, `@equinor/fusion-components-web`, `@equinor/fusion-components-web-a2ui`, `@equinor/fusion-components-web-markdown`, `@equinor/fusion-components-web-framework`, `@equinor/fusion-components-react`, `@equinor/fusion-components-react-ag-grid`) and bind each package's **Trusted Publisher** to:
    - **Repository**: `equinor/fusion-components`
    - **Workflow**: `release.yml`
    - **Environment**: `npm`

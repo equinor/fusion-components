@@ -260,6 +260,15 @@ export const NAV_GROUPS: NavGroup[] = [
         tags: ['fwc-a2ui-surface'],
         badge: 'Studio',
       },
+      {
+        label: 'AG Grid (React)',
+        href: '/packages/ag-grid',
+        category: 'Dedicated Packages',
+        description:
+          'Optional React AG Grid person cell renderer, hover PersonCard popover, sorting, and row change-tracking utilities.',
+        tags: ['agGridPersonCell', 'PersonCellRender', 'StatusComponent'],
+        badge: 'React',
+      },
     ],
   },
 ];

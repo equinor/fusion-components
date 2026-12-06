@@ -1,0 +1,31 @@
+---
+import { AgGridPlayground } from '../../components/AgGridPlayground.tsx';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { withBase } from '../../utils/url.ts';
+---
+
+<DocsLayout title="AG Grid (React)" currentPath="/packages/ag-grid">
+  <header class="doc-page-header">
+    <nav class="doc-breadcrumb" aria-label="Breadcrumb">
+      <a href={withBase('/')}>Home</a>
+      <span>/</span>
+      <a href={withBase('/#directory')}>Dedicated Packages</a>
+      <span>/</span>
+      <span>AG Grid (React)</span>
+    </nav>
+    <h1>AG Grid (React)</h1>
+    <p>
+      Optional React package porting <code>ag-grid-person-cell</code> and <code>ag-grid-utils</code>
+      onto <code>@equinor/fusion-components-react</code> and EDS v2 semantic tokens — with zero
+      <code>styled-components</code>, zero legacy EDS v1 dependencies, and AG Grid peers completely
+      isolated from core packages.
+    </p>
+    <div class="doc-meta-strip">
+      <code>@equinor/fusion-components-react-ag-grid</code>
+      <code>./person-cell</code>
+      <code>./utils</code>
+    </div>
+  </header>
+
+  <AgGridPlayground client:only="react" />
+</DocsLayout>
