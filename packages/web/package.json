@@ -1,6 +1,6 @@
 {
   "name": "@equinor/fusion-components-web",
-  "version": "0.1.0-preview.2",
+  "version": "0.1.0-preview.3",
   "description": "Fusion Lit 3 Web Components styled with Equinor Design System (EDS) tokens",
   "type": "module",
   "license": "MIT",

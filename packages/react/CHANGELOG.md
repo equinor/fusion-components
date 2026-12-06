@@ -1,5 +1,13 @@
 # @equinor/fusion-components-react
 
+## 0.1.0-preview.4
+
+### Patch Changes
+
+- Updated dependencies [5cb4e1c]
+- Updated dependencies [888a216]
+  - @equinor/fusion-components-web@0.1.0-preview.3
+
 ## 0.1.0-preview.3
 
 ### Minor Changes
