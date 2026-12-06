@@ -729,6 +729,157 @@ const TARGET_INTERACTIONS = {
       ),
     ];
   },
+
+  async table(page) {
+    return [
+      await runCheck(
+        'table: header and body columns align identically across Shadow DOM',
+        async () => {
+          const result = await page.evaluate(() => {
+            const table = document.querySelector('.doc-stage fwc-table');
+            if (!table) {
+              return { ok: false, reason: 'Missing <fwc-table>' };
+            }
+            const headers = Array.from(table.querySelectorAll('fwc-table-header-cell'));
+            const bodyRows = Array.from(table.querySelectorAll('fwc-table-body fwc-table-row'));
+            if (headers.length === 0 || bodyRows.length === 0) {
+              return { ok: false, reason: 'Expected header cells and body rows' };
+            }
+            const headerRects = headers.map((h) => {
+              const r = h.getBoundingClientRect();
+              return { left: r.left, width: r.width };
+            });
+            for (let rowIdx = 0; rowIdx < bodyRows.length; rowIdx++) {
+              const cells = Array.from(bodyRows[rowIdx].querySelectorAll('fwc-table-cell'));
+              if (cells.length !== headerRects.length) {
+                return {
+                  ok: false,
+                  reason: `Row ${rowIdx} cell count (${cells.length}) !== header count (${headerRects.length})`,
+                };
+              }
+              for (let colIdx = 0; colIdx < cells.length; colIdx++) {
+                const r = cells[colIdx].getBoundingClientRect();
+                const h = headerRects[colIdx];
+                if (Math.abs(r.left - h.left) > 1 || Math.abs(r.width - h.width) > 1) {
+                  return {
+                    ok: false,
+                    reason: `Row ${rowIdx} Col ${colIdx} misaligned: cell(left=${r.left.toFixed(1)}, w=${r.width.toFixed(1)}) vs header(left=${h.left.toFixed(1)}, w=${h.width.toFixed(1)})`,
+                  };
+                }
+              }
+            }
+            return {
+              ok: true,
+              summary: `${headers.length} columns x ${bodyRows.length} rows aligned within <=1px`,
+            };
+          });
+          if (!result.ok) {
+            throw new Error(result.reason);
+          }
+          return result.summary;
+        },
+      ),
+
+      await runCheck(
+        'table: sortable header click cycles direction and reorders rows',
+        async () => {
+          const beforeFirstAsset = (
+            await page
+              .locator('.doc-stage fwc-table-body fwc-table-row')
+              .first()
+              .locator('fwc-table-cell')
+              .first()
+              .textContent()
+          )?.trim();
+          const assetHeader = page
+            .locator('.doc-stage fwc-table-header-cell[column="asset"]')
+            .first();
+          const beforeDir = await assetHeader.getAttribute('aria-sort');
+
+          await assetHeader.locator('[part="sort-button"]').click();
+          await page.waitForFunction(
+            ({ prevDir, prevAsset }) => {
+              const h = document.querySelector('.doc-stage fwc-table-header-cell[column="asset"]');
+              const firstCell = document.querySelector(
+                '.doc-stage fwc-table-body fwc-table-row fwc-table-cell',
+              );
+              return (
+                h?.getAttribute('aria-sort') !== prevDir &&
+                firstCell?.textContent?.trim() !== prevAsset
+              );
+            },
+            { prevDir: beforeDir, prevAsset: beforeFirstAsset },
+            { timeout: 4000 },
+          );
+
+          const afterDir = await assetHeader.getAttribute('aria-sort');
+          const afterFirstAsset = (
+            await page
+              .locator('.doc-stage fwc-table-body fwc-table-row')
+              .first()
+              .locator('fwc-table-cell')
+              .first()
+              .textContent()
+          )?.trim();
+
+          const logText = await page.locator('.doc-events__body').textContent();
+          if (!logText?.includes('table:sort')) {
+            throw new Error(`Expected table:sort in event log, got: ${logText}`);
+          }
+
+          // Click again to restore ascending order for deterministic screenshot state
+          await assetHeader.locator('[part="sort-button"]').click();
+          await page.waitForFunction(
+            ({ expectedDir, expectedAsset }) => {
+              const h = document.querySelector('.doc-stage fwc-table-header-cell[column="asset"]');
+              const firstCell = document.querySelector(
+                '.doc-stage fwc-table-body fwc-table-row fwc-table-cell',
+              );
+              return (
+                h?.getAttribute('aria-sort') === expectedDir &&
+                firstCell?.textContent?.trim() === expectedAsset
+              );
+            },
+            { expectedDir: beforeDir, expectedAsset: beforeFirstAsset },
+            { timeout: 4000 },
+          );
+
+          return `Cycled sort ${beforeDir} -> ${afterDir} ("${beforeFirstAsset}" -> "${afterFirstAsset}") and logged table:sort.`;
+        },
+      ),
+
+      await runCheck('table: dense and striped toggles update table styling', async () => {
+        const firstCell = page.locator('.doc-stage fwc-table-body fwc-table-cell').first();
+        const normalHeight = await firstCell.evaluate((el) => el.getBoundingClientRect().height);
+
+        const denseSwitch = page.getByRole('switch', { name: 'Dense' });
+        await denseSwitch.click();
+        await page.waitForFunction(() =>
+          Boolean(document.querySelector('.doc-stage fwc-table')?.hasAttribute('dense')),
+        );
+        const denseHeight = await firstCell.evaluate((el) => el.getBoundingClientRect().height);
+        if (denseHeight >= normalHeight) {
+          throw new Error(`Expected dense cell height (${denseHeight}) < normal (${normalHeight})`);
+        }
+        await denseSwitch.click();
+
+        const stripedSwitch = page.getByRole('switch', { name: 'Striped' });
+        const wasStriped = await page.evaluate(() =>
+          Boolean(document.querySelector('.doc-stage fwc-table')?.hasAttribute('striped')),
+        );
+        await stripedSwitch.click();
+        await page.waitForFunction(
+          (prev) =>
+            Boolean(document.querySelector('.doc-stage fwc-table')?.hasAttribute('striped')) !==
+            prev,
+          wasStriped,
+        );
+        await stripedSwitch.click();
+
+        return `Verified dense height ${normalHeight.toFixed(1)}px -> ${denseHeight.toFixed(1)}px and striped toggle.`;
+      }),
+    ];
+  },
 };
 
 const OVERLAY_CLOSED_BY_DEFAULT_TAGS = new Set(['fwc-dialog', 'fwc-side-sheet']);

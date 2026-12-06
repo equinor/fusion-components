@@ -32,6 +32,7 @@ const LIB_COMPONENTS = [
   'skeleton',
   'stepper',
   'switch',
+  'table',
   'tabs',
   'textarea',
   'textinput',

@@ -237,6 +237,23 @@ export {
   Switch,
 } from './switch/index.js';
 export {
+  type FusionTableAlign,
+  type FusionTableSortDetail,
+  type FusionTableSortDirection,
+  Table,
+  TableBody,
+  type TableBodyProps,
+  TableCell,
+  type TableCellProps,
+  TableHead,
+  TableHeaderCell,
+  type TableHeaderCellProps,
+  type TableHeadProps,
+  type TableProps,
+  TableRow,
+  type TableRowProps,
+} from './table/index.js';
+export {
   type FusionTabAlign,
   type FusionTabsChangeDetail,
   type FusionTabsVariant,

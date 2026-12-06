@@ -9,6 +9,7 @@ export type WorkbenchSlug =
   | 'typography'
   | 'banner'
   | 'card'
+  | 'table'
   | 'badge-chip'
   | 'avatar'
   | 'progress'
@@ -1418,6 +1419,106 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           attr: 'format',
           type: 'string',
           description: 'Custom display format pattern.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'table',
+    title: 'Table',
+    category: 'Display & Feedback',
+    description:
+      'Lightweight Lit 3 + EDS v2 structured table family with CSS table layout alignment, sticky headers, striping, dense mode, and keyboard-accessible column sorting.',
+    tags: [
+      'fwc-table',
+      'fwc-table-head',
+      'fwc-table-body',
+      'fwc-table-row',
+      'fwc-table-header-cell',
+      'fwc-table-cell',
+    ],
+    webSubpath: '@equinor/fusion-components-web/table',
+    reactSubpath: '@equinor/fusion-components-react/table',
+    stretchStage: true,
+    api: {
+      props: [
+        {
+          prop: 'dense',
+          attr: 'dense',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Reduces cell padding and typography size for compact tables.',
+        },
+        {
+          prop: 'striped',
+          attr: 'striped',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Applies subtle EDS v2 neutral canvas striping to even body rows.',
+        },
+        {
+          prop: 'stickyHeader',
+          attr: 'sticky-header',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Pins header cells to the top of the table scroll container.',
+        },
+        {
+          prop: 'bordered',
+          attr: 'bordered',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Renders subtle vertical column dividers between cells.',
+        },
+        {
+          prop: 'caption',
+          attr: 'caption',
+          type: 'string',
+          description: 'Visible accessible table caption wired via aria-labelledby.',
+        },
+        {
+          prop: 'sortable',
+          attr: 'sortable',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Enables interactive sort button and aria-sort on <fwc-table-header-cell>.',
+        },
+        {
+          prop: 'sortDirection',
+          attr: 'sort-direction',
+          type: "'none' | 'ascending' | 'descending'",
+          defaultValue: "'none'",
+          description: 'Active sort state reflected to aria-sort on <fwc-table-header-cell>.',
+        },
+        {
+          prop: 'align',
+          attr: 'align',
+          type: "'left' | 'center' | 'right'",
+          defaultValue: "'left'",
+          description: 'Horizontal text alignment on header and body cells.',
+        },
+        {
+          prop: 'numeric',
+          attr: 'numeric',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Enables tabular-nums formatting on <fwc-table-cell>.',
+        },
+        {
+          prop: 'selected / interactive',
+          attr: 'selected / interactive',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Row highlight (aria-selected) and hover cursor states on <fwc-table-row>.',
+        },
+      ],
+      events: [
+        {
+          event: 'sort',
+          reactProp: 'onSort',
+          payload: "{ column: string; direction: 'ascending' | 'descending' }",
+          description:
+            'Emitted by sortable <fwc-table-header-cell> on click, Enter, or Space (bubbles and composed).',
         },
       ],
     },

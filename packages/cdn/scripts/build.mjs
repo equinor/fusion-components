@@ -34,6 +34,7 @@ const WEB_LIB_MODULES = [
   'skeleton',
   'stepper',
   'switch',
+  'table',
   'tabs',
   'textarea',
   'textinput',

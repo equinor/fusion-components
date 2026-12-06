@@ -36,6 +36,7 @@
     "./dist/lib/skeleton/index.js",
     "./dist/lib/stepper/index.js",
     "./dist/lib/switch/index.js",
+    "./dist/lib/table/index.js",
     "./dist/lib/tabs/index.js",
     "./dist/lib/textarea/index.js",
     "./dist/lib/textinput/index.js",
@@ -202,6 +203,10 @@
     "./switch": {
       "types": "./dist/lib/switch/index.d.ts",
       "import": "./dist/lib/switch/index.js"
+    },
+    "./table": {
+      "types": "./dist/lib/table/index.d.ts",
+      "import": "./dist/lib/table/index.js"
     },
     "./tabs": {
       "types": "./dist/lib/tabs/index.d.ts",
@@ -371,6 +376,10 @@
     "./bundle/switch": {
       "types": "./dist/lib/switch/index.d.ts",
       "import": "./dist/bundle/switch.js"
+    },
+    "./bundle/table": {
+      "types": "./dist/lib/table/index.d.ts",
+      "import": "./dist/bundle/table.js"
     },
     "./bundle/tabs": {
       "types": "./dist/lib/tabs/index.d.ts",
