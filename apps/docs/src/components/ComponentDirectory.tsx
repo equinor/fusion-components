@@ -819,6 +819,58 @@ function MiniPreview({ href }: { href: string }) {
           </div>
         </div>
       );
+    case '/components/table':
+      return (
+        <div
+          style={{
+            width: '166px',
+            borderRadius: '6px',
+            border: '1px solid var(--doc-border-default)',
+            background: 'var(--doc-bg-surface)',
+            overflow: 'hidden',
+            fontSize: '0.58rem',
+          }}
+        >
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1.3fr 0.9fr 0.7fr',
+              padding: '4px 6px',
+              background: 'var(--doc-bg-subtle)',
+              borderBottom: '1px solid var(--doc-border-default)',
+              fontWeight: 700,
+              color: 'var(--doc-text-primary)',
+            }}
+          >
+            <span style={{ color: 'var(--doc-text-accent)' }}>Asset ↑</span>
+            <span>Status</span>
+            <span style={{ textAlign: 'right' }}>kboe/d</span>
+          </div>
+          {[
+            { name: 'Sverdrup', status: 'Active', output: '755', striped: false },
+            { name: 'Troll A', status: 'Active', output: '420', striped: true },
+            { name: 'Snorre B', status: 'Maint.', output: '185', striped: false },
+          ].map((row) => (
+            <div
+              key={row.name}
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1.3fr 0.9fr 0.7fr',
+                padding: '3px 6px',
+                background: row.striped ? 'var(--doc-bg-subtle)' : 'transparent',
+                borderBottom: '1px solid var(--doc-border-subtle)',
+                color: 'var(--doc-text-secondary)',
+              }}
+            >
+              <span style={{ fontWeight: 500, color: 'var(--doc-text-primary)' }}>{row.name}</span>
+              <span>{row.status}</span>
+              <span style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                {row.output}
+              </span>
+            </div>
+          ))}
+        </div>
+      );
     case '/components/layout-page':
       return (
         <div

@@ -121,6 +121,21 @@ export const NAV_GROUPS: NavGroup[] = [
         badge: 'A2UI',
       },
       {
+        label: 'Table',
+        href: '/components/table',
+        category: 'Display & Feedback',
+        description:
+          'Lightweight EDS v2 structured table with dense, striped, bordered, sticky header, and sortable columns.',
+        tags: [
+          'fwc-table',
+          'fwc-table-head',
+          'fwc-table-body',
+          'fwc-table-row',
+          'fwc-table-header-cell',
+          'fwc-table-cell',
+        ],
+      },
+      {
         label: 'Badge & Chip',
         href: '/components/badge-chip',
         category: 'Display & Feedback',

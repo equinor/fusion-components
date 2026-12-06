@@ -41,6 +41,8 @@ import {
   type FusionPopoverPlacement,
   type FusionProgressColor,
   type FusionProgressSize,
+  type FusionTableSortDetail,
+  type FusionTableSortDirection,
   type FusionTabsVariant,
   type FusionTypographyTone,
   type FusionTypographyVariant,
@@ -70,6 +72,7 @@ import {
   Stepper,
   Switch,
   Tab,
+  Table,
   Tabs,
   TextArea,
   TextInput,
@@ -528,6 +531,21 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
   const [stepperHorizontalTitle, setStepperHorizontalTitle] = useState(false);
   const [stepperDivider, setStepperDivider] = useState(true);
   const [stepperFirstDone, setStepperFirstDone] = useState(true);
+
+  // Table
+  const [tableDense, setTableDense] = useState(false);
+  const [tableStriped, setTableStriped] = useState(true);
+  const [tableStickyHeader, setTableStickyHeader] = useState(true);
+  const [tableBordered, setTableBordered] = useState(false);
+  const [tableSortable, setTableSortable] = useState(true);
+  const [tableCaption, setTableCaption] = useState(true);
+  const [tableSortColumn, setTableSortColumn] = useState<'asset' | 'region' | 'status' | 'output'>(
+    'asset',
+  );
+  const [tableSortDirection, setTableSortDirection] = useState<'ascending' | 'descending'>(
+    'ascending',
+  );
+  const [tableSelectedAsset, setTableSelectedAsset] = useState<string>('Johan Sverdrup');
 
   // Layout & Page
   const [layoutSidebar, setLayoutSidebar] = useState(true);
@@ -1809,6 +1827,28 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
           },
         ];
 
+      case 'table':
+        return [
+          {
+            id: 'html',
+            label: 'HTML / Lit',
+            language: 'html',
+            code: `import '@equinor/fusion-components-web/table';\n\n<fwc-table${tableDense ? ' dense' : ''}${tableStriped ? ' striped' : ''}${tableStickyHeader ? ' sticky-header' : ''}${tableBordered ? ' bordered' : ''}${tableCaption ? ' caption="North Sea Production Overview"' : ''}>\n  <fwc-table-head>\n    <fwc-table-row>\n      <fwc-table-header-cell${tableSortable ? ` sortable column="asset" sort-direction="${tableSortColumn === 'asset' ? tableSortDirection : 'none'}"` : ''}>Asset</fwc-table-header-cell>\n      <fwc-table-header-cell${tableSortable ? ` sortable column="region" sort-direction="${tableSortColumn === 'region' ? tableSortDirection : 'none'}"` : ''}>Region</fwc-table-header-cell>\n      <fwc-table-header-cell>Status</fwc-table-header-cell>\n      <fwc-table-header-cell align="right"${tableSortable ? ` sortable column="output" sort-direction="${tableSortColumn === 'output' ? tableSortDirection : 'none'}"` : ''}>Output (kboe/d)</fwc-table-header-cell>\n    </fwc-table-row>\n  </fwc-table-head>\n  <fwc-table-body>\n    <fwc-table-row interactive selected>\n      <fwc-table-cell>Johan Sverdrup</fwc-table-cell>\n      <fwc-table-cell>North Sea</fwc-table-cell>\n      <fwc-table-cell>Operational</fwc-table-cell>\n      <fwc-table-cell align="right" numeric>755</fwc-table-cell>\n    </fwc-table-row>\n  </fwc-table-body>\n</fwc-table>`,
+          },
+          {
+            id: 'react',
+            label: 'React (@lit/react)',
+            language: 'tsx',
+            code: `import { Table } from '@equinor/fusion-components-react/table';\n\n<Table${tableDense ? '\n  dense' : ''}${tableStriped ? '\n  striped' : ''}${tableStickyHeader ? '\n  stickyHeader' : ''}${tableBordered ? '\n  bordered' : ''}${tableCaption ? '\n  caption="North Sea Production Overview"' : ''}\n  onSort={(e) => console.log(e.detail)}\n>\n  <Table.Head>\n    <Table.Row>\n      <Table.HeaderCell${tableSortable ? ` sortable column="asset" sortDirection="${tableSortColumn === 'asset' ? tableSortDirection : 'none'}"` : ''}>Asset</Table.HeaderCell>\n      <Table.HeaderCell${tableSortable ? ` sortable column="region" sortDirection="${tableSortColumn === 'region' ? tableSortDirection : 'none'}"` : ''}>Region</Table.HeaderCell>\n      <Table.HeaderCell>Status</Table.HeaderCell>\n      <Table.HeaderCell align="right"${tableSortable ? ` sortable column="output" sortDirection="${tableSortColumn === 'output' ? tableSortDirection : 'none'}"` : ''}>Output (kboe/d)</Table.HeaderCell>\n    </Table.Row>\n  </Table.Head>\n  <Table.Body>\n    <Table.Row interactive selected>\n      <Table.Cell>Johan Sverdrup</Table.Cell>\n      <Table.Cell>North Sea</Table.Cell>\n      <Table.Cell>Operational</Table.Cell>\n      <Table.Cell align="right" numeric>755</Table.Cell>\n    </Table.Row>\n  </Table.Body>\n</Table>`,
+          },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>\n\n<fwc-theme>\n  <fwc-table${tableDense ? ' dense' : ''}${tableStriped ? ' striped' : ''}${tableBordered ? ' bordered' : ''}>\n    <fwc-table-head>\n      <fwc-table-row>\n        <fwc-table-header-cell sortable column="asset">Asset</fwc-table-header-cell>\n        <fwc-table-header-cell align="right">Output (kboe/d)</fwc-table-header-cell>\n      </fwc-table-row>\n    </fwc-table-head>\n    <fwc-table-body>\n      <fwc-table-row>\n        <fwc-table-cell>Johan Sverdrup</fwc-table-cell>\n        <fwc-table-cell align="right" numeric>755</fwc-table-cell>\n      </fwc-table-row>\n    </fwc-table-body>\n  </fwc-table>\n</fwc-theme>`,
+          },
+        ];
+
       default:
         return [
           {
@@ -2660,6 +2700,145 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
           </div>
         );
 
+      case 'table': {
+        const rawRows = [
+          {
+            asset: 'Johan Sverdrup',
+            region: 'North Sea',
+            status: 'Operational',
+            tone: 'success' as const,
+            output: 755,
+          },
+          {
+            asset: 'Troll A',
+            region: 'North Sea',
+            status: 'Operational',
+            tone: 'success' as const,
+            output: 420,
+          },
+          {
+            asset: 'Snorre B',
+            region: 'Tampen',
+            status: 'Maintenance',
+            tone: 'warning' as const,
+            output: 185,
+          },
+          {
+            asset: 'Dogger Bank A',
+            region: 'UK Offshore',
+            status: 'Commissioning',
+            tone: 'info' as const,
+            output: 310,
+          },
+          {
+            asset: 'Northern Lights',
+            region: 'Øygarden',
+            status: 'Operational',
+            tone: 'success' as const,
+            output: 95,
+          },
+          {
+            asset: 'Hywind Tampen',
+            region: 'Tampen',
+            status: 'Operational',
+            tone: 'success' as const,
+            output: 88,
+          },
+        ];
+
+        const sortedRows = [...rawRows].sort((a, b) => {
+          const factor = tableSortDirection === 'ascending' ? 1 : -1;
+          if (tableSortColumn === 'output') {
+            return (a.output - b.output) * factor;
+          }
+          return a[tableSortColumn].localeCompare(b[tableSortColumn]) * factor;
+        });
+
+        const getSortDir = (
+          col: 'asset' | 'region' | 'status' | 'output',
+        ): FusionTableSortDirection =>
+          tableSortable && tableSortColumn === col ? tableSortDirection : 'none';
+
+        const handleTableSort = (e: CustomEvent<FusionTableSortDetail>) => {
+          const col = e.detail.column as 'asset' | 'region' | 'status' | 'output';
+          setTableSortColumn(col);
+          setTableSortDirection(e.detail.direction);
+          pushEvent('table:sort', e.detail);
+        };
+
+        return (
+          <div style={{ width: '100%' }}>
+            <Table
+              dense={tableDense}
+              striped={tableStriped}
+              stickyHeader={tableStickyHeader}
+              bordered={tableBordered}
+              caption={tableCaption ? 'North Sea & Low-Carbon Operational Assets' : ''}
+              style={tableStickyHeader ? { maxHeight: '260px' } : undefined}
+              onSort={handleTableSort}
+            >
+              <Table.Head>
+                <Table.Row>
+                  <Table.HeaderCell
+                    sortable={tableSortable}
+                    column="asset"
+                    sortDirection={getSortDir('asset')}
+                  >
+                    Asset
+                  </Table.HeaderCell>
+                  <Table.HeaderCell
+                    sortable={tableSortable}
+                    column="region"
+                    sortDirection={getSortDir('region')}
+                  >
+                    Region
+                  </Table.HeaderCell>
+                  <Table.HeaderCell
+                    sortable={tableSortable}
+                    column="status"
+                    sortDirection={getSortDir('status')}
+                  >
+                    Status
+                  </Table.HeaderCell>
+                  <Table.HeaderCell
+                    align="right"
+                    sortable={tableSortable}
+                    column="output"
+                    sortDirection={getSortDir('output')}
+                  >
+                    Output (kboe/d)
+                  </Table.HeaderCell>
+                </Table.Row>
+              </Table.Head>
+              <Table.Body>
+                {sortedRows.map((row) => (
+                  <Table.Row
+                    key={row.asset}
+                    interactive
+                    selected={tableSelectedAsset === row.asset}
+                    onClick={() => {
+                      setTableSelectedAsset(row.asset);
+                      pushEvent('table:row-select', { asset: row.asset });
+                    }}
+                  >
+                    <Table.Cell>{row.asset}</Table.Cell>
+                    <Table.Cell>{row.region}</Table.Cell>
+                    <Table.Cell>
+                      <Badge tone={row.tone} size="sm">
+                        {row.status}
+                      </Badge>
+                    </Table.Cell>
+                    <Table.Cell align="right" numeric>
+                      {row.output.toLocaleString('en-US')}
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table>
+          </div>
+        );
+      }
+
       case 'layout-page':
         return (
           <div
@@ -3461,6 +3640,22 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
               checked={stepperFirstDone}
               onChange={setStepperFirstDone}
             />
+          </>
+        );
+
+      case 'table':
+        return (
+          <>
+            <ToggleKnob label="Dense" checked={tableDense} onChange={setTableDense} />
+            <ToggleKnob label="Striped" checked={tableStriped} onChange={setTableStriped} />
+            <ToggleKnob
+              label="Sticky header"
+              checked={tableStickyHeader}
+              onChange={setTableStickyHeader}
+            />
+            <ToggleKnob label="Bordered" checked={tableBordered} onChange={setTableBordered} />
+            <ToggleKnob label="Sortable" checked={tableSortable} onChange={setTableSortable} />
+            <ToggleKnob label="Caption" checked={tableCaption} onChange={setTableCaption} />
           </>
         );
 

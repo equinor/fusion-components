@@ -24,6 +24,12 @@ import {
   Stepper,
   Switch,
   Tab,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
   TabProvider,
   Tabs,
   TextInput,
@@ -492,5 +498,76 @@ describe('Fusion React wrappers', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange.mock.calls[0]?.[0]).toBe('s2');
     expect(onChange.mock.calls[0]?.[1]).toHaveLength(3);
+  });
+
+  it('renders compound Table wrapper and forwards sort CustomEvents', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    activeUnmount = () => {
+      act(() => root.unmount());
+    };
+
+    const onTableSort = vi.fn();
+    const onHeaderSort = vi.fn();
+
+    expect(Table.Head).toBe(TableHead);
+    expect(Table.Body).toBe(TableBody);
+    expect(Table.Row).toBe(TableRow);
+    expect(Table.HeaderCell).toBe(TableHeaderCell);
+    expect(Table.Cell).toBe(TableCell);
+
+    await act(async () => {
+      root.render(
+        <Table dense striped stickyHeader bordered caption="Field Status" onSort={onTableSort}>
+          <Table.Head>
+            <Table.Row>
+              <Table.HeaderCell sortable column="asset" onSort={onHeaderSort}>
+                Asset
+              </Table.HeaderCell>
+              <Table.HeaderCell align="right">Output (kboe/d)</Table.HeaderCell>
+            </Table.Row>
+          </Table.Head>
+          <Table.Body>
+            <Table.Row selected interactive>
+              <Table.Cell>Johan Sverdrup</Table.Cell>
+              <Table.Cell align="right" numeric>
+                755
+              </Table.Cell>
+            </Table.Row>
+          </Table.Body>
+        </Table>,
+      );
+    });
+
+    const tableEl = container.querySelector('fwc-table');
+    const headerEl = container.querySelector('fwc-table-header-cell');
+    const cellEl = container.querySelectorAll('fwc-table-cell')[1];
+    expect(tableEl).not.toBeNull();
+    expect(headerEl).not.toBeNull();
+    await Promise.all([tableEl?.updateComplete, headerEl?.updateComplete, cellEl?.updateComplete]);
+
+    expect(tableEl?.dense).toBe(true);
+    expect(tableEl?.striped).toBe(true);
+    expect(tableEl?.stickyHeader).toBe(true);
+    expect(tableEl?.bordered).toBe(true);
+    expect(cellEl?.numeric).toBe(true);
+
+    const sortBtn = headerEl?.shadowRoot?.querySelector<HTMLButtonElement>('[part="sort-button"]');
+    await act(async () => {
+      sortBtn?.click();
+      await headerEl?.updateComplete;
+    });
+
+    expect(onHeaderSort).toHaveBeenCalledTimes(1);
+    expect(onHeaderSort.mock.calls[0]?.[0].detail).toEqual({
+      column: 'asset',
+      direction: 'ascending',
+    });
+    expect(onTableSort).toHaveBeenCalledTimes(1);
+    expect(onTableSort.mock.calls[0]?.[0].detail).toEqual({
+      column: 'asset',
+      direction: 'ascending',
+    });
   });
 });
