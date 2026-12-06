@@ -109,6 +109,7 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: [package]
+    if: ${{ always() && needs.package.result == 'success' }}
     permissions:
       pages: write
       id-token: write
