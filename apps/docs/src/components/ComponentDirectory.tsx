@@ -402,6 +402,103 @@ function MiniPreview({ href }: { href: string }) {
           <div style={{ width: '100%', height: '1px', background: 'var(--doc-border-default)' }} />
         </div>
       );
+    case '/components/empty-state':
+      return (
+        <div
+          style={{
+            width: '158px',
+            padding: '8px 10px',
+            borderRadius: '6px',
+            border: '1px dashed var(--doc-border-default)',
+            background: 'var(--doc-bg-surface)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '4px',
+          }}
+        >
+          <span
+            style={{
+              width: '20px',
+              height: '20px',
+              borderRadius: '50%',
+              background: 'var(--doc-brand-moss-subtle-bg)',
+              color: 'var(--doc-text-accent)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '0.65rem',
+            }}
+          >
+            ⌕
+          </span>
+          <span style={{ fontSize: '0.66rem', fontWeight: 600, color: 'var(--doc-text-primary)' }}>
+            No matching results
+          </span>
+          <span
+            style={{
+              padding: '2px 7px',
+              borderRadius: '3px',
+              border: '1px solid var(--doc-border-accent)',
+              color: 'var(--doc-text-accent)',
+              fontSize: '0.58rem',
+              fontWeight: 600,
+            }}
+          >
+            Reset filters
+          </span>
+        </div>
+      );
+    case '/components/image-compare':
+      return (
+        <div
+          style={{
+            width: '158px',
+            height: '58px',
+            borderRadius: '6px',
+            border: '1px solid var(--doc-border-default)',
+            position: 'relative',
+            overflow: 'hidden',
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+          }}
+        >
+          <div style={{ background: 'linear-gradient(135deg, #243746, #3e5b6e)' }} />
+          <div style={{ background: 'linear-gradient(135deg, #007079, #3ea8a8)' }} />
+          <div
+            style={{
+              position: 'absolute',
+              top: 0,
+              bottom: 0,
+              left: '50%',
+              width: '2px',
+              background: '#fff',
+              transform: 'translateX(-50%)',
+            }}
+          />
+          <span
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: '20px',
+              height: '20px',
+              borderRadius: '50%',
+              background: '#fff',
+              border: '2px solid var(--doc-brand-moss)',
+              color: 'var(--doc-brand-moss)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '0.56rem',
+              fontWeight: 700,
+            }}
+          >
+            ⇄
+          </span>
+        </div>
+      );
     case '/components/list':
       return (
         <div
@@ -469,6 +566,35 @@ function MiniPreview({ href }: { href: string }) {
             <span style={{ color: 'var(--doc-border-default)' }}>·</span>
             <span style={{ color: '#bc002a' }}>Delete</span>
           </div>
+        </div>
+      );
+    case '/components/tooltip':
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px' }}>
+          <span
+            style={{
+              padding: '3px 8px',
+              borderRadius: '4px',
+              background: 'var(--doc-text-primary)',
+              color: 'var(--doc-bg-surface)',
+              fontSize: '0.62rem',
+              fontWeight: 600,
+            }}
+          >
+            Deploy to prod
+          </span>
+          <span
+            style={{
+              padding: '3px 10px',
+              borderRadius: '4px',
+              border: '1px solid var(--doc-border-accent)',
+              color: 'var(--doc-text-accent)',
+              fontSize: '0.66rem',
+              fontWeight: 600,
+            }}
+          >
+            Hover me
+          </span>
         </div>
       );
     case '/components/dialog':

@@ -62,6 +62,10 @@
       "types": "./dist/divider/index.d.ts",
       "import": "./dist/divider/index.js"
     },
+    "./empty-state": {
+      "types": "./dist/empty-state/index.d.ts",
+      "import": "./dist/empty-state/index.js"
+    },
     "./filter": {
       "types": "./dist/filter/index.d.ts",
       "import": "./dist/filter/index.js"
@@ -77,6 +81,10 @@
     "./icon-button": {
       "types": "./dist/icon-button/index.d.ts",
       "import": "./dist/icon-button/index.js"
+    },
+    "./image-compare": {
+      "types": "./dist/image-compare/index.d.ts",
+      "import": "./dist/image-compare/index.js"
     },
     "./intersection": {
       "types": "./dist/intersection/index.d.ts",
@@ -169,6 +177,10 @@
     "./theme": {
       "types": "./dist/theme/index.d.ts",
       "import": "./dist/theme/index.js"
+    },
+    "./tooltip": {
+      "types": "./dist/tooltip/index.d.ts",
+      "import": "./dist/tooltip/index.js"
     },
     "./typography": {
       "types": "./dist/typography/index.d.ts",

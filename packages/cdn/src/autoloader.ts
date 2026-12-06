@@ -19,10 +19,12 @@ export const TAG_MODULE_MAP: Readonly<Record<string, string>> = {
   'fwc-chip': './chip.js',
   'fwc-dialog': './dialog.js',
   'fwc-divider': './divider.js',
+  'fwc-empty-state': './empty-state.js',
   'fwc-formfield': './formfield.js',
   'fwc-icon': './icon.js',
   'fwc-icon-button': './icon-button.js',
   'fwc-icon-button-toggle': './icon-button.js',
+  'fwc-image-compare': './image-compare.js',
   'fwc-list': './list.js',
   'fwc-list-item': './list.js',
   'fwc-check-list-item': './list.js',
@@ -52,6 +54,7 @@ export const TAG_MODULE_MAP: Readonly<Record<string, string>> = {
   'fwc-tabs': './tabs.js',
   'fwc-textarea': './textarea.js',
   'fwc-textinput': './textinput.js',
+  'fwc-tooltip': './tooltip.js',
   'fwc-typography': './typography.js',
 
   // Fusion custom & domain components

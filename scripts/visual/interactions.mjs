@@ -880,6 +880,130 @@ const TARGET_INTERACTIONS = {
       }),
     ];
   },
+
+  async tooltip(page) {
+    return [
+      await runCheck('tooltip: opens on hover/focus and closes on Escape', async () => {
+        const tooltip = page.locator('.doc-stage fwc-tooltip').first();
+        const triggerBtn = tooltip.locator('fwc-button button').first();
+
+        // Focus opens tooltip immediately
+        await triggerBtn.focus();
+        await page.waitForFunction(() => {
+          const el = document.querySelector('.doc-stage fwc-tooltip');
+          const surface = el?.shadowRoot?.querySelector('[role="tooltip"]');
+          return Boolean(el?.open && surface?.classList.contains('open'));
+        });
+
+        // Escape dismisses open tooltip
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => {
+          const el = document.querySelector('.doc-stage fwc-tooltip');
+          return !el?.open;
+        });
+
+        // Hover opens after enterDelay
+        await triggerBtn.hover();
+        await page.waitForFunction(
+          () => Boolean(document.querySelector('.doc-stage fwc-tooltip')?.open),
+          undefined,
+          { timeout: 4000 },
+        );
+
+        // Escape dismisses again cleanly
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => !document.querySelector('.doc-stage fwc-tooltip')?.open);
+
+        return 'Verified <fwc-tooltip> opens on focus and hover, and closes on Escape.';
+      }),
+    ];
+  },
+
+  async 'empty-state'(page) {
+    return [
+      await runCheck(
+        'empty-state: renders heading, description, and clickable actions',
+        async () => {
+          const heading = await page.evaluate(() => {
+            const el = document.querySelector('.doc-stage fwc-empty-state');
+            return el?.shadowRoot?.querySelector('.heading')?.textContent?.trim() ?? '';
+          });
+          if (!heading) {
+            throw new Error('Expected non-empty heading inside <fwc-empty-state>');
+          }
+
+          const before = await readEventLogCount(page);
+          const actionBtn = page
+            .locator('.doc-stage fwc-empty-state fwc-button[slot="actions"]')
+            .first();
+          await actionBtn.click();
+          await page.waitForFunction(
+            (prev) => {
+              const el = document.querySelector('.doc-events__head .doc-pill');
+              return Number.parseInt(el?.textContent?.trim() || '0', 10) > prev;
+            },
+            before,
+            { timeout: 4000 },
+          );
+
+          return `Verified <fwc-empty-state> rendered "${heading}" and fired action button event.`;
+        },
+      ),
+    ];
+  },
+
+  async 'image-compare'(page) {
+    return [
+      await runCheck(
+        'image-compare: keyboard ArrowRight and pointer drag update position',
+        async () => {
+          const slider = page.locator('.doc-stage fwc-image-compare [role="slider"]').first();
+          await slider.focus();
+          const initialPos = await page.evaluate(
+            () => document.querySelector('.doc-stage fwc-image-compare')?.position ?? 50,
+          );
+
+          await page.keyboard.press('ArrowRight');
+          await page.waitForFunction(
+            (prev) => {
+              const el = document.querySelector('.doc-stage fwc-image-compare');
+              return typeof el?.position === 'number' && el.position > prev;
+            },
+            initialPos,
+            { timeout: 4000 },
+          );
+          const afterKeyPos = await page.evaluate(
+            () => document.querySelector('.doc-stage fwc-image-compare')?.position,
+          );
+
+          const stage = page.locator('.doc-stage fwc-image-compare [part="stage"]').first();
+          const box = await stage.boundingBox();
+          if (!box || box.width <= 0) {
+            throw new Error('Missing bounding box for <fwc-image-compare> stage');
+          }
+
+          await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+          await page.mouse.down();
+          await page.mouse.move(box.x + box.width * 0.78, box.y + box.height * 0.5, { steps: 4 });
+          await page.mouse.up();
+
+          await page.waitForFunction(
+            (prev) => {
+              const el = document.querySelector('.doc-stage fwc-image-compare');
+              return typeof el?.position === 'number' && el.position > prev;
+            },
+            afterKeyPos,
+            { timeout: 4000 },
+          );
+          const afterDragPos = await page.evaluate(
+            () => document.querySelector('.doc-stage fwc-image-compare')?.position,
+          );
+
+          return `Verified <fwc-image-compare> position updated via ArrowRight (${initialPos}% -> ${afterKeyPos}%) and pointer drag (-> ${afterDragPos}%).`;
+        },
+      ),
+    ];
+  },
 };
 
 const OVERLAY_CLOSED_BY_DEFAULT_TAGS = new Set(['fwc-dialog', 'fwc-side-sheet']);

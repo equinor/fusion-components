@@ -14,8 +14,11 @@ export type WorkbenchSlug =
   | 'avatar'
   | 'progress'
   | 'utilities'
+  | 'empty-state'
+  | 'image-compare'
   | 'list'
   | 'overlays'
+  | 'tooltip'
   | 'dialog'
   | 'side-sheet'
   | 'tabs'
@@ -770,6 +773,128 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
     },
   },
   {
+    slug: 'empty-state',
+    title: 'EmptyState',
+    category: 'Display & Feedback',
+    description:
+      'Structured zero-results, empty workspace, and error state card with EDS v2 Light/Dark surface tokens, semantic icon tints, compact mode, and flexible slots.',
+    tags: ['fwc-empty-state'],
+    webSubpath: '@equinor/fusion-components-web/empty-state',
+    reactSubpath: '@equinor/fusion-components-react/empty-state',
+    stretchStage: true,
+    api: {
+      props: [
+        {
+          prop: 'heading',
+          attr: 'heading',
+          type: 'string',
+          defaultValue: "''",
+          description: 'Primary empty-state title.',
+        },
+        {
+          prop: 'description',
+          attr: 'description',
+          type: 'string',
+          defaultValue: "''",
+          description: 'Secondary explanatory message.',
+        },
+        {
+          prop: 'icon',
+          attr: 'icon',
+          type: 'string',
+          description: 'Optional EDS icon name rendered inside <fwc-icon>.',
+        },
+        {
+          prop: 'variant',
+          attr: 'variant',
+          type: "'neutral' | 'info' | 'warning' | 'danger'",
+          defaultValue: "'neutral'",
+          description: 'Semantic border and icon medallion tint.',
+        },
+        {
+          prop: 'compact',
+          attr: 'compact',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Tighter padding, spacing, and medallion scale for inline panels.',
+        },
+      ],
+      slots: [
+        { slot: 'icon', description: 'Custom leading icon or illustration.' },
+        { slot: '(default)', description: 'Optional extra body copy below description.' },
+        { slot: 'actions', description: 'Buttons or links row rendered below the message.' },
+      ],
+    },
+  },
+  {
+    slug: 'image-compare',
+    title: 'ImageCompare',
+    category: 'Display & Feedback',
+    description:
+      'Interactive before/after visual comparison curtain with Pointer Events dragging, keyboard slider navigation, optional transparency checkerboard, and property or slot content.',
+    tags: ['fwc-image-compare'],
+    webSubpath: '@equinor/fusion-components-web/image-compare',
+    reactSubpath: '@equinor/fusion-components-react/image-compare',
+    stretchStage: true,
+    api: {
+      props: [
+        {
+          prop: 'beforeSrc / afterSrc',
+          attr: 'before-src / after-src',
+          type: 'string',
+          description: 'Image URLs for left and right comparison layers (when slots are unused).',
+        },
+        {
+          prop: 'beforeAlt / afterAlt',
+          attr: 'before-alt / after-alt',
+          type: 'string',
+          defaultValue: "'Before' / 'After'",
+          description: 'Accessible image alt text for beforeSrc / afterSrc.',
+        },
+        {
+          prop: 'beforeLabel / afterLabel',
+          attr: 'before-label / after-label',
+          type: 'string',
+          defaultValue: "'Before' / 'After'",
+          description: 'Corner badge labels overlaid on top-left and top-right corners.',
+        },
+        {
+          prop: 'position',
+          attr: 'position',
+          type: 'number',
+          defaultValue: '50',
+          description: 'Curtain split percentage from 0 to 100.',
+        },
+        {
+          prop: 'checkerboard',
+          attr: 'checkerboard',
+          type: 'boolean',
+          defaultValue: 'true',
+          description: 'Displays a subtle EDS neutral transparency grid behind images.',
+        },
+        {
+          prop: 'disabled',
+          attr: 'disabled',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Disables pointer dragging and keyboard stepping.',
+        },
+      ],
+      events: [
+        {
+          event: 'change',
+          reactProp: 'onChange',
+          payload: '{ position: number }',
+          description: 'Dispatched whenever the user drags or keyboard-steps the divider.',
+        },
+      ],
+      slots: [
+        { slot: 'before', description: 'Custom visual content for the left layer.' },
+        { slot: 'after', description: 'Custom visual content for the right layer.' },
+      ],
+    },
+  },
+  {
     slug: 'list',
     title: 'List & List Items',
     category: 'Overlays & Lists',
@@ -872,6 +997,75 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           description: 'Trigger element on <fwc-popover>; list items on <fwc-menu>.',
         },
         { slot: 'popover', description: 'Floating popover content (hidden cleanly until opened).' },
+      ],
+    },
+  },
+  {
+    slug: 'tooltip',
+    title: 'Tooltip',
+    category: 'Overlays & Lists',
+    description:
+      'Accessible hover and keyboard focus tooltip powered by Floating UI (offset, flip, shift, arrow) with high-contrast EDS v2 Light/Dark tokens and zero native browser title tooltips.',
+    tags: ['fwc-tooltip'],
+    webSubpath: '@equinor/fusion-components-web/tooltip',
+    reactSubpath: '@equinor/fusion-components-react/tooltip',
+    api: {
+      props: [
+        {
+          prop: 'content',
+          attr: 'content',
+          type: 'string',
+          defaultValue: "''",
+          description: 'Primary tooltip text.',
+        },
+        {
+          prop: 'title',
+          attr: 'title',
+          type: 'string',
+          defaultValue: "''",
+          description:
+            'Fallback tooltip text (strips native title DOM attribute to prevent duplicate OS tooltips).',
+        },
+        {
+          prop: 'placement',
+          attr: 'placement',
+          type: "'top' | 'bottom' | 'left' | 'right'",
+          defaultValue: "'top'",
+          description: 'Preferred Floating UI side with automatic flip/shift.',
+        },
+        {
+          prop: 'enterDelay',
+          attr: 'enter-delay',
+          type: 'number',
+          defaultValue: '250',
+          description: 'Hover open delay in milliseconds.',
+        },
+        {
+          prop: 'disabled',
+          attr: 'disabled',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Disables opening on hover or focus.',
+        },
+        {
+          prop: 'open',
+          attr: 'open',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Reflected open state.',
+        },
+      ],
+      events: [
+        {
+          event: 'toggle',
+          reactProp: 'onToggle',
+          payload: '{ open: boolean }',
+          description: 'Dispatched when user interaction opens or dismisses the tooltip.',
+        },
+      ],
+      slots: [
+        { slot: '(default)', description: 'Trigger element wrapped by the tooltip.' },
+        { slot: 'content', description: 'Optional rich tooltip content.' },
       ],
     },
   },

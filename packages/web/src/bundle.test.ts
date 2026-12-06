@@ -21,9 +21,11 @@ const BUNDLE_FILES = [
   'date.js',
   'dialog.js',
   'divider.js',
+  'empty-state.js',
   'formfield.js',
   'icon.js',
   'icon-button.js',
+  'image-compare.js',
   'intersection.js',
   'layout.js',
   'list.js',
@@ -46,6 +48,7 @@ const BUNDLE_FILES = [
   'tabs.js',
   'textarea.js',
   'textinput.js',
+  'tooltip.js',
   'typography.js',
 ] as const;
 
@@ -102,10 +105,12 @@ describe('direct-DOM browser ESM bundles', () => {
       'fwc-dialog',
       'fwc-divider',
       'fwc-dots-progress',
+      'fwc-empty-state',
       'fwc-formfield',
       'fwc-icon',
       'fwc-icon-button',
       'fwc-icon-button-toggle',
+      'fwc-image-compare',
       'fwc-intersection',
       'fwc-layout',
       'fwc-link-button',
@@ -147,6 +152,7 @@ describe('direct-DOM browser ESM bundles', () => {
       'fwc-tabs',
       'fwc-textarea',
       'fwc-textinput',
+      'fwc-tooltip',
       'fwc-typography',
     ];
     for (const tag of expectedTags) {

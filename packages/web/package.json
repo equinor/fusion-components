@@ -22,9 +22,11 @@
     "./dist/lib/chip/index.js",
     "./dist/lib/dialog/index.js",
     "./dist/lib/divider/index.js",
+    "./dist/lib/empty-state/index.js",
     "./dist/lib/formfield/index.js",
     "./dist/lib/icon/index.js",
     "./dist/lib/icon-button/index.js",
+    "./dist/lib/image-compare/index.js",
     "./dist/lib/list/index.js",
     "./dist/lib/menu/index.js",
     "./dist/lib/popover/index.js",
@@ -41,6 +43,7 @@
     "./dist/lib/textarea/index.js",
     "./dist/lib/textinput/index.js",
     "./dist/lib/theme/index.js",
+    "./dist/lib/tooltip/index.js",
     "./dist/lib/typography/index.js",
     "./dist/custom/context-selector/index.js",
     "./dist/custom/date/index.js",
@@ -112,6 +115,10 @@
       "types": "./dist/lib/divider/index.d.ts",
       "import": "./dist/lib/divider/index.js"
     },
+    "./empty-state": {
+      "types": "./dist/lib/empty-state/index.d.ts",
+      "import": "./dist/lib/empty-state/index.js"
+    },
     "./formfield": {
       "types": "./dist/lib/formfield/index.d.ts",
       "import": "./dist/lib/formfield/index.js"
@@ -123,6 +130,10 @@
     "./icon-button": {
       "types": "./dist/lib/icon-button/index.d.ts",
       "import": "./dist/lib/icon-button/index.js"
+    },
+    "./image-compare": {
+      "types": "./dist/lib/image-compare/index.d.ts",
+      "import": "./dist/lib/image-compare/index.js"
     },
     "./intersection": {
       "types": "./dist/custom/intersection/index.d.ts",
@@ -224,6 +235,10 @@
       "types": "./dist/lib/theme/index.d.ts",
       "import": "./dist/lib/theme/index.js"
     },
+    "./tooltip": {
+      "types": "./dist/lib/tooltip/index.d.ts",
+      "import": "./dist/lib/tooltip/index.js"
+    },
     "./typography": {
       "types": "./dist/lib/typography/index.d.ts",
       "import": "./dist/lib/typography/index.js"
@@ -285,6 +300,10 @@
       "types": "./dist/lib/divider/index.d.ts",
       "import": "./dist/bundle/divider.js"
     },
+    "./bundle/empty-state": {
+      "types": "./dist/lib/empty-state/index.d.ts",
+      "import": "./dist/bundle/empty-state.js"
+    },
     "./bundle/formfield": {
       "types": "./dist/lib/formfield/index.d.ts",
       "import": "./dist/bundle/formfield.js"
@@ -296,6 +315,10 @@
     "./bundle/icon-button": {
       "types": "./dist/lib/icon-button/index.d.ts",
       "import": "./dist/bundle/icon-button.js"
+    },
+    "./bundle/image-compare": {
+      "types": "./dist/lib/image-compare/index.d.ts",
+      "import": "./dist/bundle/image-compare.js"
     },
     "./bundle/intersection": {
       "types": "./dist/custom/intersection/index.d.ts",
@@ -396,6 +419,10 @@
     "./bundle/theme": {
       "types": "./dist/lib/theme/index.d.ts",
       "import": "./dist/bundle/theme.js"
+    },
+    "./bundle/tooltip": {
+      "types": "./dist/lib/tooltip/index.d.ts",
+      "import": "./dist/bundle/tooltip.js"
     },
     "./bundle/typography": {
       "types": "./dist/lib/typography/index.d.ts",

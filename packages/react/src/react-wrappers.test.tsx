@@ -14,9 +14,11 @@ import {
   CircularProgress,
   Dialog,
   Divider,
+  EmptyState,
   FormField,
   Icon,
   IconButton,
+  ImageCompare,
   SideSheet,
   Skeleton,
   StarProgress,
@@ -33,6 +35,7 @@ import {
   TabProvider,
   Tabs,
   TextInput,
+  Tooltip,
   Typography,
   useActiveTab,
 } from './index.js';
@@ -569,5 +572,85 @@ describe('Fusion React wrappers', () => {
       column: 'asset',
       direction: 'ascending',
     });
+  });
+
+  it('renders Tooltip, EmptyState, and ImageCompare wrappers and forwards events', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    activeUnmount = () => {
+      act(() => root.unmount());
+    };
+
+    const onTooltipToggle = vi.fn();
+    const onCompareChange = vi.fn();
+
+    await act(async () => {
+      root.render(
+        <div>
+          <Tooltip title="Save workspace" placement="bottom" onToggle={onTooltipToggle}>
+            <Button>Save</Button>
+          </Tooltip>
+          <EmptyState
+            heading="No alerts"
+            description="Everything looks healthy."
+            variant="info"
+            compact
+          >
+            <Button slot="actions" variant="outlined">
+              Refresh
+            </Button>
+          </EmptyState>
+          <ImageCompare
+            beforeLabel="Baseline"
+            afterLabel="Current"
+            position={40}
+            onChange={onCompareChange}
+          >
+            <div slot="before">Before</div>
+            <div slot="after">After</div>
+          </ImageCompare>
+        </div>,
+      );
+    });
+
+    const tooltipEl = container.querySelector('fwc-tooltip');
+    const emptyEl = container.querySelector('fwc-empty-state');
+    const compareEl = container.querySelector('fwc-image-compare');
+
+    expect(tooltipEl).not.toBeNull();
+    expect(emptyEl).not.toBeNull();
+    expect(compareEl).not.toBeNull();
+
+    await Promise.all([
+      tooltipEl?.updateComplete,
+      emptyEl?.updateComplete,
+      compareEl?.updateComplete,
+    ]);
+
+    expect(tooltipEl?.title).toBe('Save workspace');
+    expect(tooltipEl?.hasAttribute('title')).toBe(false);
+    tooltipEl?.shadowRoot
+      ?.querySelector<HTMLElement>('.trigger')
+      ?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    await tooltipEl?.updateComplete;
+    expect(tooltipEl?.open).toBe(true);
+    expect(onTooltipToggle).toHaveBeenCalledTimes(1);
+    expect(onTooltipToggle.mock.calls[0]?.[0].detail.open).toBe(true);
+
+    expect(emptyEl?.shadowRoot?.querySelector('.heading')?.textContent).toBe('No alerts');
+    expect(emptyEl?.shadowRoot?.querySelector('.container')?.getAttribute('data-variant')).toBe(
+      'info',
+    );
+    expect(emptyEl?.shadowRoot?.querySelector('.actions')?.hasAttribute('hidden')).toBe(false);
+
+    expect(compareEl?.position).toBe(40);
+    compareEl?.shadowRoot
+      ?.querySelector<HTMLElement>('[role="slider"]')
+      ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await compareEl?.updateComplete;
+    expect(compareEl?.position).toBe(42);
+    expect(onCompareChange).toHaveBeenCalledTimes(1);
+    expect(onCompareChange.mock.calls[0]?.[0].detail.position).toBe(42);
   });
 });
