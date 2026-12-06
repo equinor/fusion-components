@@ -17,34 +17,63 @@ interface A2uiPreset {
 
 const PRESETS: A2uiPreset[] = [
   {
-    id: 'release-gate',
-    label: 'Release Gate',
+    id: 'release-readiness',
+    label: 'Release Readiness',
     messages: [
       {
         version: '1.0',
         createSurface: {
-          surfaceId: 'release-gate',
+          surfaceId: 'release-readiness',
           catalogId: FUSION_A2UI_CATALOG_ID,
           dataModel: {
             service: 'Fusion Portal Telemetry',
             status: 'Ready for Production',
             version: 'v2.4.0',
-            changeNote: 'Validated EDS v2 color tokens across all 44 components.',
+            bannerMessage: 'All automated EDS v2 light/dark visual gates passed for v2.4.0.',
+            changeNote:
+              'Expanded A2UI v1.0 catalog with Card, Tabs, Modal, Slider, Banner, Switch, Table, and EmptyState.',
+            canaryPercent: 25,
+            autoRollback: true,
             confirmed: true,
+            services: [
+              { service: 'Portal API', region: 'Norway East', p95Ms: 42, status: 'Healthy' },
+              { service: 'Telemetry Ingest', region: 'Norway East', p95Ms: 88, status: 'Healthy' },
+              { service: 'People Search', region: 'West Europe', p95Ms: 64, status: 'Healthy' },
+              { service: 'Context Registry', region: 'Norway East', p95Ms: 31, status: 'Healthy' },
+            ],
           },
           components: [
             {
               id: 'root',
               component: 'Column',
-              children: ['header_row', 'sep1', 'note_field', 'confirm_box', 'actions_row'],
+              children: ['status_banner', 'summary_card'],
+            },
+            {
+              id: 'status_banner',
+              component: 'Banner',
+              variant: 'success',
+              icon: 'checkCircle',
+              message: { '@path': '/bannerMessage' },
+            },
+            {
+              id: 'summary_card',
+              component: 'Card',
+              elevation: 'raised',
+              child: 'card_body',
+            },
+            {
+              id: 'card_body',
+              component: 'Column',
+              children: ['header_row', 'subtitle_txt', 'sep1', 'release_tabs'],
             },
             {
               id: 'header_row',
               component: 'Row',
+              align: 'center',
               children: ['hdr_icon', 'hdr_title', 'hdr_badge'],
             },
             { id: 'hdr_icon', component: 'Icon', name: 'checkCircle' },
-            { id: 'hdr_title', component: 'Text', text: { '@path': '/service' }, variant: 'body' },
+            { id: 'hdr_title', component: 'Text', text: { '@path': '/service' }, variant: 'h4' },
             {
               id: 'hdr_badge',
               component: 'Badge',
@@ -52,7 +81,48 @@ const PRESETS: A2uiPreset[] = [
               tone: 'success',
               emphasis: 'subtle',
             },
+            {
+              id: 'subtitle_txt',
+              component: 'Text',
+              variant: 'caption',
+              text: 'Release candidate v2.4.0 · Norway East',
+            },
             { id: 'sep1', component: 'Divider', axis: 'horizontal' },
+            {
+              id: 'release_tabs',
+              component: 'Tabs',
+              tabs: [
+                { title: 'Rollout Controls', child: 'tab_controls' },
+                { title: 'Services', child: 'tab_services' },
+                { title: 'Incidents', child: 'tab_incidents' },
+              ],
+            },
+            {
+              id: 'tab_controls',
+              component: 'Column',
+              children: [
+                'canary_slider',
+                'rollback_switch',
+                'note_field',
+                'confirm_box',
+                'actions_row',
+              ],
+            },
+            {
+              id: 'canary_slider',
+              component: 'Slider',
+              label: 'Canary rollout traffic (%)',
+              min: 0,
+              max: 100,
+              steps: 20,
+              value: { '@path': '/canaryPercent' },
+            },
+            {
+              id: 'rollback_switch',
+              component: 'Switch',
+              label: 'Enable automatic SLO rollback',
+              value: { '@path': '/autoRollback' },
+            },
             {
               id: 'note_field',
               component: 'TextField',
@@ -63,13 +133,13 @@ const PRESETS: A2uiPreset[] = [
             {
               id: 'confirm_box',
               component: 'CheckBox',
-              label: 'All quality gates passed',
+              label: 'All quality gates verified',
               value: { '@path': '/confirmed' },
             },
             {
               id: 'actions_row',
               component: 'Row',
-              children: ['approve_btn', 'hold_btn'],
+              children: ['approve_btn', 'checklist_modal', 'hold_btn'],
             },
             { id: 'approve_txt', component: 'Text', text: 'Approve release' },
             {
@@ -82,10 +152,44 @@ const PRESETS: A2uiPreset[] = [
                   name: 'approve_release',
                   context: {
                     version: { '@path': '/version' },
+                    canaryPercent: { '@path': '/canaryPercent' },
+                    autoRollback: { '@path': '/autoRollback' },
                     confirmed: { '@path': '/confirmed' },
                   },
                 },
               },
+            },
+            { id: 'modal_trigger_txt', component: 'Text', text: 'Inspect checklist' },
+            {
+              id: 'modal_trigger_btn',
+              component: 'Button',
+              variant: 'secondary',
+              child: 'modal_trigger_txt',
+              action: { event: { name: 'open_checklist' } },
+            },
+            {
+              id: 'modal_content',
+              component: 'Column',
+              children: ['modal_banner', 'modal_desc'],
+            },
+            {
+              id: 'modal_banner',
+              component: 'Banner',
+              variant: 'info',
+              message: 'Pre-flight checks verified across 4 cluster services.',
+            },
+            {
+              id: 'modal_desc',
+              component: 'Text',
+              variant: 'body',
+              text: 'Canary pods will monitor error budgets for 15 minutes before promoting to 100% traffic.',
+            },
+            {
+              id: 'checklist_modal',
+              component: 'Modal',
+              heading: 'Release Verification Checklist',
+              trigger: 'modal_trigger_btn',
+              content: 'modal_content',
             },
             { id: 'hold_txt', component: 'Text', text: 'Hold deployment' },
             {
@@ -100,36 +204,153 @@ const PRESETS: A2uiPreset[] = [
                 },
               },
             },
+            {
+              id: 'tab_services',
+              component: 'Table',
+              caption: 'Production Service Latencies',
+              dense: true,
+              striped: true,
+              columns: [
+                { key: 'service', label: 'Service', sortable: true },
+                { key: 'region', label: 'Region', sortable: true },
+                { key: 'p95Ms', label: 'p95 (ms)', numeric: true, sortable: true },
+                { key: 'status', label: 'Status' },
+              ],
+              rows: { '@path': '/services' },
+            },
+            {
+              id: 'tab_incidents',
+              component: 'EmptyState',
+              heading: 'No active incidents',
+              description: 'All production services are operating within error budget targets.',
+              icon: 'checkCircle',
+              variant: 'info',
+            },
           ],
         },
       },
     ],
   },
   {
-    id: 'support-ticket',
-    label: 'Support Ticket',
+    id: 'tabbed-dashboard',
+    label: 'Tabbed Dashboard',
     messages: [
       {
         version: '1.0',
         createSurface: {
-          surfaceId: 'support-ticket',
+          surfaceId: 'tabbed-dashboard',
           catalogId: FUSION_A2UI_CATALOG_ID,
           dataModel: {
-            summary: 'Subsea sensor latency spike',
-            priority: ['high'],
-            notifyTeam: true,
+            region: 'Norway East',
+            nodes: [
+              { node: 'aks-prod-01', cpuPct: 48, memoryPct: 62, state: 'Ready' },
+              { node: 'aks-prod-02', cpuPct: 71, memoryPct: 78, state: 'Busy' },
+              { node: 'aks-prod-03', cpuPct: 35, memoryPct: 54, state: 'Ready' },
+            ],
           },
           components: [
             {
               id: 'root',
               component: 'Column',
-              children: ['title', 'summary_field', 'priority_picker', 'notify_check', 'submit_btn'],
+              children: ['dash_heading', 'dash_banner', 'dash_tabs'],
             },
             {
-              id: 'title',
+              id: 'dash_heading',
               component: 'Text',
-              text: '**Create Operational Ticket**',
-              variant: 'body',
+              variant: 'h3',
+              text: 'Platform Operations — Norway East',
+            },
+            {
+              id: 'dash_banner',
+              component: 'Banner',
+              variant: 'warning',
+              message: 'Ingress certificate rotation scheduled for 02:00 UTC.',
+            },
+            {
+              id: 'dash_tabs',
+              component: 'Tabs',
+              tabs: [
+                { title: 'Cluster Nodes', child: 'nodes_table' },
+                { title: 'Health Badges', child: 'health_card' },
+                { title: 'Pending Alerts', child: 'alerts_empty' },
+              ],
+            },
+            {
+              id: 'nodes_table',
+              component: 'Table',
+              caption: 'AKS Worker Pool',
+              striped: true,
+              columns: [
+                { key: 'node', label: 'Node', sortable: true },
+                { key: 'cpuPct', label: 'CPU (%)', numeric: true, sortable: true },
+                { key: 'memoryPct', label: 'Memory (%)', numeric: true, sortable: true },
+                { key: 'state', label: 'State' },
+              ],
+              rows: { '@path': '/nodes' },
+            },
+            {
+              id: 'health_card',
+              component: 'Card',
+              variant: 'info',
+              heading: 'Subsystem Status',
+              child: 'badges_row',
+            },
+            {
+              id: 'badges_row',
+              component: 'Row',
+              children: ['b1', 'b2', 'b3', 'b4'],
+            },
+            { id: 'b1', component: 'Badge', text: 'API: Healthy', tone: 'success' },
+            { id: 'b2', component: 'Badge', text: 'Ingest: 180ms', tone: 'info' },
+            { id: 'b3', component: 'Badge', text: 'Queue: Elevated', tone: 'warning' },
+            { id: 'b4', component: 'Badge', text: 'Legacy Sync: Paused', tone: 'danger' },
+            {
+              id: 'alerts_empty',
+              component: 'EmptyState',
+              heading: 'No unacknowledged alerts',
+              description: 'You are caught up on all cluster alerts in Norway East.',
+              variant: 'neutral',
+            },
+          ],
+        },
+      },
+    ],
+  },
+  {
+    id: 'interactive-form',
+    label: 'Interactive Form',
+    messages: [
+      {
+        version: '1.0',
+        createSurface: {
+          surfaceId: 'interactive-form',
+          catalogId: FUSION_A2UI_CATALOG_ID,
+          dataModel: {
+            summary: 'Subsea sensor latency spike',
+            priority: ['high'],
+            thresholdMs: 250,
+            escalate: true,
+            notifyTeam: true,
+          },
+          components: [
+            {
+              id: 'root',
+              component: 'Card',
+              heading: 'Create Operational Ticket',
+              subheading: 'All bindings update the A2UI dataModel reactively',
+              child: 'form_col',
+            },
+            {
+              id: 'form_col',
+              component: 'Column',
+              children: [
+                'summary_field',
+                'priority_picker',
+                'threshold_slider',
+                'escalate_switch',
+                'notify_check',
+                'submit_btn',
+              ],
             },
             {
               id: 'summary_field',
@@ -150,6 +371,21 @@ const PRESETS: A2uiPreset[] = [
               ],
             },
             {
+              id: 'threshold_slider',
+              component: 'Slider',
+              label: 'Alert latency threshold (ms)',
+              min: 50,
+              max: 500,
+              steps: 9,
+              value: { '@path': '/thresholdMs' },
+            },
+            {
+              id: 'escalate_switch',
+              component: 'Switch',
+              label: 'Auto-escalate if unresolved in 30m',
+              value: { '@path': '/escalate' },
+            },
+            {
               id: 'notify_check',
               component: 'CheckBox',
               label: 'Notify on-call channel',
@@ -167,6 +403,8 @@ const PRESETS: A2uiPreset[] = [
                   context: {
                     summary: { '@path': '/summary' },
                     priority: { '@path': '/priority' },
+                    thresholdMs: { '@path': '/thresholdMs' },
+                    escalate: { '@path': '/escalate' },
                   },
                 },
               },
@@ -177,105 +415,46 @@ const PRESETS: A2uiPreset[] = [
     ],
   },
   {
-    id: 'service-health',
-    label: 'Service Health',
+    id: 'status-states',
+    label: 'Banners & Empty States',
     messages: [
       {
         version: '1.0',
         createSurface: {
-          surfaceId: 'service-health',
-          catalogId: FUSION_A2UI_CATALOG_ID,
-          dataModel: { region: 'Norway East' },
-          components: [
-            {
-              id: 'root',
-              component: 'Column',
-              children: ['heading', 'badges', 'sep', 'refresh_btn'],
-            },
-            {
-              id: 'heading',
-              component: 'Text',
-              text: '**Platform Health — Norway East**',
-              variant: 'body',
-            },
-            {
-              id: 'badges',
-              component: 'Row',
-              children: ['b1', 'b2', 'b3', 'b4'],
-            },
-            {
-              id: 'b1',
-              component: 'Badge',
-              text: 'API: Healthy',
-              tone: 'success',
-              emphasis: 'subtle',
-            },
-            {
-              id: 'b2',
-              component: 'Badge',
-              text: 'Ingest: 180ms',
-              tone: 'info',
-              emphasis: 'subtle',
-            },
-            {
-              id: 'b3',
-              component: 'Badge',
-              text: 'Queue: Elevated',
-              tone: 'warning',
-              emphasis: 'subtle',
-            },
-            {
-              id: 'b4',
-              component: 'Badge',
-              text: 'Legacy Sync: Paused',
-              tone: 'danger',
-              emphasis: 'subtle',
-            },
-            { id: 'sep', component: 'Divider', axis: 'horizontal' },
-            { id: 'ref_lbl', component: 'Text', text: 'Run diagnostics' },
-            {
-              id: 'refresh_btn',
-              component: 'Button',
-              variant: 'secondary',
-              child: 'ref_lbl',
-              action: {
-                event: { name: 'run_diagnostics', context: { region: { '@path': '/region' } } },
-              },
-            },
-          ],
-        },
-      },
-    ],
-  },
-  {
-    id: 'alert-banner',
-    label: 'Alert Banner',
-    messages: [
-      {
-        version: '1.0',
-        createSurface: {
-          surfaceId: 'alert-banner',
+          surfaceId: 'status-states',
           catalogId: FUSION_A2UI_CATALOG_ID,
           dataModel: { cluster: 'aks-fusion-prod-01' },
           components: [
             {
               id: 'root',
               component: 'Column',
-              children: ['top', 'msg', 'ack_btn'],
-            },
-            { id: 'top', component: 'Row', children: ['warn_icon', 'warn_badge'] },
-            { id: 'warn_icon', component: 'Icon', name: 'warning' },
-            {
-              id: 'warn_badge',
-              component: 'Badge',
-              text: 'Maintenance Window',
-              tone: 'warning',
-              emphasis: 'strong',
+              children: ['b_info', 'b_warn', 'b_danger', 'empty_err', 'ack_btn'],
             },
             {
-              id: 'msg',
-              component: 'Text',
-              text: 'Cluster aks-fusion-prod-01 will rotate ingress certificates at 02:00 UTC.',
+              id: 'b_info',
+              component: 'Banner',
+              variant: 'info',
+              message: 'Telemetry retention window is set to 90 days.',
+            },
+            {
+              id: 'b_warn',
+              component: 'Banner',
+              variant: 'warning',
+              message: 'Cluster aks-fusion-prod-01 will rotate ingress certificates at 02:00 UTC.',
+            },
+            {
+              id: 'b_danger',
+              component: 'Banner',
+              variant: 'danger',
+              message: 'Secondary replica lag exceeded 15 seconds.',
+            },
+            {
+              id: 'empty_err',
+              component: 'EmptyState',
+              heading: 'Replication stream paused',
+              description: 'Resume sync after verifying certificate chain integrity.',
+              variant: 'danger',
+              compact: true,
             },
             { id: 'ack_lbl', component: 'Text', text: 'Acknowledge alert' },
             {
@@ -284,7 +463,10 @@ const PRESETS: A2uiPreset[] = [
               variant: 'primary',
               child: 'ack_lbl',
               action: {
-                event: { name: 'acknowledge_alert', context: { cluster: { '@path': '/cluster' } } },
+                event: {
+                  name: 'acknowledge_alert',
+                  context: { cluster: { '@path': '/cluster' } },
+                },
               },
             },
           ],
@@ -294,8 +476,36 @@ const PRESETS: A2uiPreset[] = [
   },
 ];
 
-const OVERRIDES = ['Button', 'Badge', 'CheckBox', 'ChoicePicker', 'TextField', 'Divider', 'Icon'];
-type QuickAddKind = 'Badge' | 'TextField' | 'ChoicePicker' | 'CheckBox' | 'Button' | 'Divider';
+const OVERRIDES = [
+  'Text',
+  'Card',
+  'Tabs',
+  'Modal',
+  'Slider',
+  'Button',
+  'CheckBox',
+  'ChoicePicker',
+  'TextField',
+  'Divider',
+  'Icon',
+];
+const EXTENSIONS = ['Badge', 'Banner', 'EmptyState', 'Switch', 'Table'];
+type QuickAddKind =
+  | 'Banner'
+  | 'Card'
+  | 'Text'
+  | 'Tabs'
+  | 'Modal'
+  | 'Slider'
+  | 'Switch'
+  | 'Table'
+  | 'EmptyState'
+  | 'Badge'
+  | 'TextField'
+  | 'ChoicePicker'
+  | 'CheckBox'
+  | 'Button'
+  | 'Divider';
 
 export function A2uiPlayground() {
   const [presetId, setPresetId] = useState(PRESETS[0].id);
@@ -374,10 +584,133 @@ export function A2uiPlayground() {
     const suffix = String(surface.components.length + 1);
     const id = `${kind.toLowerCase()}_${suffix}`;
     const root = surface.components.find((c) => c.id === 'root') as
-      | { children?: string[] }
+      | { children?: string[]; child?: string }
       | undefined;
+    const container =
+      root && Array.isArray(root.children)
+        ? root
+        : root?.child
+          ? (surface.components.find((c) => c.id === root.child) as
+              | { children?: string[] }
+              | undefined)
+          : undefined;
 
-    if (kind === 'Badge') {
+    if (kind === 'Banner') {
+      surface.components.push({
+        id,
+        component: 'Banner',
+        variant: 'info',
+        message: `Status update ${suffix}`,
+      });
+    } else if (kind === 'Card') {
+      const bodyId = `${id}_body`;
+      surface.components.push({
+        id: bodyId,
+        component: 'Text',
+        variant: 'body',
+        text: `Card content ${suffix}`,
+      });
+      surface.components.push({
+        id,
+        component: 'Card',
+        heading: `Card ${suffix}`,
+        elevation: 'raised',
+        child: bodyId,
+      });
+    } else if (kind === 'Text') {
+      surface.components.push({
+        id,
+        component: 'Text',
+        variant: 'h4',
+        text: `Heading ${suffix}`,
+      });
+    } else if (kind === 'Tabs') {
+      const p1 = `${id}_p1`;
+      const p2 = `${id}_p2`;
+      surface.components.push(
+        { id: p1, component: 'Text', text: `First tab content (${suffix})` },
+        { id: p2, component: 'Text', text: `Second tab content (${suffix})` },
+        {
+          id,
+          component: 'Tabs',
+          tabs: [
+            { title: 'Tab A', child: p1 },
+            { title: 'Tab B', child: p2 },
+          ],
+        },
+      );
+    } else if (kind === 'Modal') {
+      const triggerLbl = `${id}_trigger_lbl`;
+      const triggerBtn = `${id}_trigger`;
+      const contentTxt = `${id}_content`;
+      surface.components.push(
+        { id: triggerLbl, component: 'Text', text: `Open modal ${suffix}` },
+        {
+          id: triggerBtn,
+          component: 'Button',
+          variant: 'secondary',
+          child: triggerLbl,
+          action: { event: { name: `open_modal_${suffix}` } },
+        },
+        { id: contentTxt, component: 'Text', text: `Modal body content ${suffix}.` },
+        {
+          id,
+          component: 'Modal',
+          heading: `Dialog ${suffix}`,
+          trigger: triggerBtn,
+          content: contentTxt,
+        },
+      );
+    } else if (kind === 'Slider') {
+      surface.dataModel = { ...(surface.dataModel ?? {}), [`slider_${suffix}`]: 50 };
+      surface.components.push({
+        id,
+        component: 'Slider',
+        label: `Threshold ${suffix}`,
+        min: 0,
+        max: 100,
+        steps: 10,
+        value: { '@path': `/slider_${suffix}` },
+      });
+    } else if (kind === 'Switch') {
+      surface.dataModel = { ...(surface.dataModel ?? {}), [`switch_${suffix}`]: true };
+      surface.components.push({
+        id,
+        component: 'Switch',
+        label: `Feature toggle ${suffix}`,
+        value: { '@path': `/switch_${suffix}` },
+      });
+    } else if (kind === 'Table') {
+      const dataKey = `table_rows_${suffix}`;
+      surface.dataModel = {
+        ...(surface.dataModel ?? {}),
+        [dataKey]: [
+          { item: 'Alpha', score: 94 },
+          { item: 'Beta', score: 87 },
+        ],
+      };
+      surface.components.push({
+        id,
+        component: 'Table',
+        caption: `Metrics ${suffix}`,
+        dense: true,
+        striped: true,
+        columns: [
+          { key: 'item', label: 'Item', sortable: true },
+          { key: 'score', label: 'Score', numeric: true, sortable: true },
+        ],
+        rows: { '@path': `/${dataKey}` },
+      });
+    } else if (kind === 'EmptyState') {
+      surface.components.push({
+        id,
+        component: 'EmptyState',
+        heading: `No records yet (${suffix})`,
+        description: 'Connect a data source to populate this panel.',
+        variant: 'neutral',
+        compact: true,
+      });
+    } else if (kind === 'Badge') {
       surface.components.push({
         id,
         component: 'Badge',
@@ -428,8 +761,8 @@ export function A2uiPlayground() {
       });
     }
 
-    if (root && Array.isArray(root.children)) {
-      root.children.push(id);
+    if (container && Array.isArray(container.children)) {
+      container.children.push(id);
     }
     setJsonText(JSON.stringify(clone, null, 2));
   };
@@ -478,10 +811,25 @@ export function A2uiPlayground() {
 
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
           <span style={{ fontSize: '0.75rem', color: 'var(--doc-text-muted)', fontWeight: 600 }}>
-            Catalog overrides:
+            EDS v2 overrides:
           </span>
           {OVERRIDES.map((name) => (
             <span key={name} className="doc-pill doc-pill--accent">
+              {name}
+            </span>
+          ))}
+          <span
+            style={{
+              fontSize: '0.75rem',
+              color: 'var(--doc-text-muted)',
+              fontWeight: 600,
+              marginLeft: '6px',
+            }}
+          >
+            Extensions:
+          </span>
+          {EXTENSIONS.map((name) => (
+            <span key={name} className="doc-pill">
               {name}
             </span>
           ))}
@@ -541,6 +889,15 @@ export function A2uiPlayground() {
             <span className="doc-presets__label">Quick Add</span>
             {(
               [
+                'Banner',
+                'Card',
+                'Text',
+                'Tabs',
+                'Modal',
+                'Slider',
+                'Switch',
+                'Table',
+                'EmptyState',
                 'Badge',
                 'TextField',
                 'ChoicePicker',

@@ -368,9 +368,66 @@ const TARGET_INTERACTIONS: Record<string, TargetInteractionHandler> = {
 
   async a2ui(page) {
     return [
-      await runCheck('a2ui: surface renders Fusion controls and handles action click', async () => {
+      await runCheck('a2ui: surface renders expanded EDS v2 catalog controls', async () => {
         const surface = page.locator('fwc-a2ui-surface').first();
         await surface.waitFor({ state: 'visible', timeout: 5000 });
+        for (const tag of [
+          'fwc-banner',
+          'fwc-card',
+          'fwc-tabs',
+          'fwc-typography',
+          'fwc-slider',
+          'fwc-switch',
+        ]) {
+          await page.locator(`fwc-a2ui-surface ${tag}`).first().waitFor({
+            state: 'visible',
+            timeout: 5000,
+          });
+        }
+        return 'Verified Banner, Card, Tabs, Typography, Slider, and Switch inside <fwc-a2ui-surface>.';
+      }),
+      await runCheck('a2ui: switches tabs to reveal Table and EmptyState', async () => {
+        const servicesTab = page
+          .locator('fwc-a2ui-surface fwc-tab', { hasText: 'Services' })
+          .first();
+        await servicesTab.click();
+        await page.locator('fwc-a2ui-surface fwc-table').first().waitFor({
+          state: 'visible',
+          timeout: 5000,
+        });
+
+        const incidentsTab = page
+          .locator('fwc-a2ui-surface fwc-tab', { hasText: 'Incidents' })
+          .first();
+        await incidentsTab.click();
+        await page.locator('fwc-a2ui-surface fwc-empty-state').first().waitFor({
+          state: 'visible',
+          timeout: 5000,
+        });
+
+        const controlsTab = page
+          .locator('fwc-a2ui-surface fwc-tab', { hasText: 'Rollout Controls' })
+          .first();
+        await controlsTab.click();
+        return 'Switched tabs inside <fwc-a2ui-surface> and verified <fwc-table> and <fwc-empty-state>.';
+      }),
+      await runCheck('a2ui: opens Modal dialog and handles Approve release action', async () => {
+        const modalTrigger = page
+          .locator('fwc-a2ui-surface fwc-button', { hasText: 'Inspect checklist' })
+          .first();
+        await modalTrigger.waitFor({ state: 'visible', timeout: 5000 });
+        await modalTrigger.click();
+        const dialog = page.locator('fwc-a2ui-surface fwc-dialog').first();
+        await page
+          .locator('fwc-a2ui-surface fwc-dialog[open]')
+          .first()
+          .waitFor({ state: 'attached', timeout: 5000 });
+        await dialog.locator('fwc-icon-button[part="close-button"]').first().click();
+        await page
+          .locator('fwc-a2ui-surface fwc-dialog[open]')
+          .first()
+          .waitFor({ state: 'detached', timeout: 5000 });
+
         const approveBtn = page
           .locator('fwc-a2ui-surface fwc-button', { hasText: 'Approve release' })
           .first();
@@ -384,7 +441,7 @@ const TARGET_INTERACTIONS: Record<string, TargetInteractionHandler> = {
           undefined,
           { timeout: 5000 },
         );
-        return 'Clicked Approve release inside <fwc-a2ui-surface> and observed approve_release action.';
+        return 'Opened/closed Modal <fwc-dialog> and verified approve_release action dispatch.';
       }),
     ];
   },
