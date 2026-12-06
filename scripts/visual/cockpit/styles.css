@@ -86,6 +86,11 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: HTML hidden attribute must override component display rules */
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;

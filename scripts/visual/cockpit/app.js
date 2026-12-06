@@ -33,8 +33,7 @@ const els = {
   reviewProgressPill: document.getElementById('review-progress-pill'),
   approvalBannerTitle: document.getElementById('approval-banner-title'),
   approvalBannerText: document.getElementById('approval-banner-text'),
-  approvePrLink: document.getElementById('approve-pr-link'),
-  prConversationLink: document.getElementById('pr-conversation-link'),
+  approvalBannerActions: document.getElementById('approval-banner-actions'),
   searchInput: document.getElementById('search-input'),
   filterPills: document.getElementById('filter-pills'),
   componentList: document.getElementById('component-list'),
@@ -229,6 +228,21 @@ function toggleReviewed(slug) {
   renderTabs();
 }
 
+function ensureBannerLink(id, className, label, href) {
+  let link = document.getElementById(id);
+  if (!link) {
+    link = document.createElement('a');
+    link.id = id;
+    link.className = className;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = label;
+    els.approvalBannerActions.appendChild(link);
+  }
+  link.href = href;
+  return link;
+}
+
 function renderHeader() {
   const m = state.manifest;
   const s = m.summary;
@@ -270,8 +284,32 @@ function renderHeader() {
   els.overallStatus.className = 'vc-status-badge';
   els.approvalBanner.classList.remove('vc-approval-banner--danger', 'vc-approval-banner--ready');
   els.reviewProgressPill.hidden = true;
-  els.approvePrLink.hidden = true;
-  els.prConversationLink.hidden = true;
+
+  let prConversationLink = null;
+  let approvePrLink = null;
+  if (hasPrLink) {
+    prConversationLink = ensureBannerLink(
+      'pr-conversation-link',
+      'vc-btn vc-btn--sm',
+      'PR Conversation ↗',
+      prUrl,
+    );
+    approvePrLink = ensureBannerLink(
+      'approve-pr-link',
+      'vc-btn vc-btn--sm vc-btn--primary',
+      'Approve PR on GitHub ↗',
+      approveUrl,
+    );
+    prConversationLink.hidden = true;
+    approvePrLink.hidden = true;
+  } else {
+    els.approvalBannerActions.innerHTML = '';
+  }
+
+  if (totalReviewable === 0) {
+    els.markReviewedBtn.hidden = true;
+    els.nextUnreviewedBtn.hidden = true;
+  }
 
   if (s.interactionsFailed > 0) {
     els.overallStatus.classList.add('vc-status-badge--fail');
@@ -281,9 +319,8 @@ function renderHeader() {
     els.approvalBannerTitle.textContent = 'Functional failure detected';
     els.approvalBannerText.innerHTML =
       'One or more automated Playwright interaction checks failed. Fix the regression before approving.';
-    if (hasPrLink) {
-      els.prConversationLink.href = prUrl;
-      els.prConversationLink.hidden = false;
+    if (prConversationLink) {
+      prConversationLink.hidden = false;
     }
   } else if (visualDelta > 0) {
     els.approvalBanner.hidden = false;
@@ -312,11 +349,9 @@ function renderHeader() {
         'Inspect diffs and mark components reviewed, then approve the PR on GitHub to pass the visual check (or add <code>visual:approved</code> on self-authored PRs).';
     }
 
-    if (hasPrLink) {
-      els.approvePrLink.href = approveUrl;
-      els.approvePrLink.hidden = false;
-      els.prConversationLink.href = prUrl;
-      els.prConversationLink.hidden = false;
+    if (approvePrLink && prConversationLink) {
+      approvePrLink.hidden = false;
+      prConversationLink.hidden = false;
     }
   } else {
     els.overallStatus.classList.add('vc-status-badge--pass');
@@ -383,8 +418,9 @@ function renderTabs() {
     els.activeGroup.textContent = entry.group;
     els.activeRoute.textContent = `/${entry.route}`;
 
-    const isReviewed = state.reviewed.has(entry.slug);
-    els.markReviewedBtn.hidden = false;
+    const canReview = entryHasVisualChange(entry);
+    const isReviewed = canReview && state.reviewed.has(entry.slug);
+    els.markReviewedBtn.hidden = !canReview;
     els.markReviewedBtn.setAttribute('aria-pressed', String(isReviewed));
     els.markReviewedBtn.classList.toggle('vc-btn--reviewed', isReviewed);
     els.markReviewedBtn.textContent = isReviewed ? 'Reviewed ✓' : 'Mark reviewed';
@@ -829,8 +865,11 @@ function bindEvents() {
       return;
     }
     if (event.key.toLowerCase() === 'r' && state.selectedSlug) {
-      event.preventDefault();
-      toggleReviewed(state.selectedSlug);
+      const entry = getSelectedEntry();
+      if (entry && entryHasVisualChange(entry)) {
+        event.preventDefault();
+        toggleReviewed(state.selectedSlug);
+      }
     }
   });
 
