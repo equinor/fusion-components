@@ -34,10 +34,24 @@ const nextPage =
     <script is:inline>
       (() => {
         try {
+          const params = new URLSearchParams(window.location.search);
+          const embedParam = params.get('embed');
+          if (embedParam === '1' || embedParam === 'true') {
+            document.documentElement.setAttribute('data-embed', 'true');
+          }
+
+          const themeParam = params.get('theme');
           const saved = localStorage.getItem('fusion-docs-theme');
           const prefersDark =
             window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          const scheme = saved === 'dark' || saved === 'light' ? saved : prefersDark ? 'dark' : 'light';
+          const scheme =
+            themeParam === 'dark' || themeParam === 'light'
+              ? themeParam
+              : saved === 'dark' || saved === 'light'
+                ? saved
+                : prefersDark
+                  ? 'dark'
+                  : 'light';
           document.documentElement.setAttribute('data-color-scheme', scheme);
         } catch {
           document.documentElement.setAttribute('data-color-scheme', 'light');
@@ -219,6 +233,20 @@ const nextPage =
             localStorage.setItem('fusion-docs-theme', next);
           } catch {}
           syncThemeButton();
+        });
+
+        window.addEventListener('message', (event) => {
+          if (event.origin !== window.location.origin) return;
+          const data = event.data;
+          if (
+            data &&
+            typeof data === 'object' &&
+            data.type === 'fusion-docs-set-theme' &&
+            (data.theme === 'light' || data.theme === 'dark')
+          ) {
+            document.documentElement.setAttribute('data-color-scheme', data.theme);
+            syncThemeButton();
+          }
         });
 
         const sidebarToggle = document.getElementById('sidebar-toggle');

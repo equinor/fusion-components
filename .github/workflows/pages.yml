@@ -3,10 +3,15 @@ name: 📚 Deploy Docs
 on:
   push:
     branches: [main]
+  workflow_run:
+    workflows:
+      - 🎨 Visual & Interactive Review
+      - 🧹 Cleanup PR Preview
+    types: [completed]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -15,8 +20,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    name: Build Astro docs
+  publish-main:
+    name: Build main docs & refresh baselines
+    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -42,22 +48,60 @@ jobs:
           ASTRO_BASE: /fusion-components
         run: pnpm build:docs
 
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Capture visual baselines & run interactive checks
+        run: |
+          node scripts/visual/run.mjs \
+            --mode baseline \
+            --docs-dir apps/docs/dist \
+            --base-path /fusion-components \
+            --out-dir .visual-review/baselines \
+            --repo "${GITHUB_REPOSITORY}" \
+            --head-sha "${GITHUB_SHA}"
+
+      - name: Sync main docs & baselines to gh-pages
+        run: bash scripts/visual/gh-pages-sync.sh publish-main apps/docs/dist .visual-review/baselines
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: [publish-main]
+    if: >-
+      ${{
+        always() && (
+          needs.publish-main.result == 'success' ||
+          (
+            github.event_name == 'workflow_run' &&
+            (
+              github.event.workflow_run.conclusion == 'success' ||
+              github.event.workflow_run.conclusion == 'failure'
+            )
+          )
+        )
+      }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout gh-pages site tree
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: _site
+
+      - name: Ensure .nojekyll marker exists
+        run: touch _site/.nojekyll
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: apps/docs/dist
+          path: _site
 
-  deploy:
-    name: Deploy to GitHub Pages
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

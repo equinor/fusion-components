@@ -12,6 +12,7 @@ dist/
 
 # Test & coverage
 coverage/
+.visual-review/
 
 # OS & editor
 .DS_Store

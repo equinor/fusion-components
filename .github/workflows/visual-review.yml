@@ -1,0 +1,169 @@
+name: 🎨 Visual & Interactive Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  statuses: write
+
+concurrency:
+  group: visual-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Capture, diff & publish PR preview
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      PAGES_BASE_URL: https://equinor.github.io/fusion-components
+    steps:
+      - name: Clear stale visual approval on synchronize
+        if: ${{ github.event.action == 'synchronize' }}
+        run: |
+          gh api \
+            -X DELETE \
+            "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/labels/visual:approved" \
+            >/dev/null 2>&1 || true
+
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build workspace packages
+        run: pnpm build:packages
+
+      - name: Build PR Astro docs preview
+        env:
+          ASTRO_BASE: /fusion-components/previews/pr-${{ github.event.pull_request.number }}
+        run: pnpm build:docs
+
+      - name: Fetch main visual baselines from gh-pages
+        run: |
+          mkdir -p .visual-review/baselines
+          if git fetch --depth=1 origin gh-pages 2>/dev/null; then
+            if [ -n "$(git ls-tree -d FETCH_HEAD baselines)" ]; then
+              git archive FETCH_HEAD baselines | tar -x -C .visual-review
+            fi
+          fi
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Playwright visual diff & interaction checks
+        id: visual
+        run: |
+          set +e
+          node scripts/visual/run.mjs \
+            --mode review \
+            --docs-dir apps/docs/dist \
+            --base-path "/fusion-components/previews/pr-${PR_NUMBER}" \
+            --baseline-dir .visual-review/baselines \
+            --out-dir .visual-review/review \
+            --repo "${GITHUB_REPOSITORY}" \
+            --pr-number "${PR_NUMBER}" \
+            --head-sha "${HEAD_SHA}" \
+            --base-sha "${BASE_SHA}" \
+            --pr-preview-base-url ".." \
+            --main-preview-base-url "../../.." \
+            --json-summary .visual-review/summary.json
+          exit_code=$?
+          set -e
+          echo "runner_exit=${exit_code}" >> "${GITHUB_OUTPUT}"
+
+      - name: Publish PR preview & Review Cockpit to gh-pages
+        run: |
+          bash scripts/visual/gh-pages-sync.sh \
+            publish-pr \
+            "${PR_NUMBER}" \
+            apps/docs/dist \
+            .visual-review/review
+
+      - name: Post or update sticky PR review comment
+        run: |
+          REVIEW_URL="${PAGES_BASE_URL}/previews/pr-${PR_NUMBER}/review/"
+          DOCS_URL="${PAGES_BASE_URL}/previews/pr-${PR_NUMBER}/"
+
+          HAS_APPROVED="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/labels" --jq 'any(.[]; .name == "visual:approved")')"
+          APPROVE_FLAG=""
+          if [ "${HAS_APPROVED}" = "true" ]; then
+            APPROVE_FLAG="--approved"
+          fi
+
+          node scripts/visual/comment.mjs \
+            --manifest .visual-review/review/manifest.json \
+            --review-url "${REVIEW_URL}" \
+            --docs-url "${DOCS_URL}" \
+            --out .visual-review/comment.md \
+            ${APPROVE_FLAG}
+
+          EXISTING_ID="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments?per_page=100" \
+            --jq '.[] | select(.body | contains("<!-- fusion-visual-review -->")) | .id' | head -n 1)"
+
+          if [ -n "${EXISTING_ID}" ]; then
+            gh api \
+              -X PATCH \
+              "repos/${GITHUB_REPOSITORY}/issues/comments/${EXISTING_ID}" \
+              -F "body=@.visual-review/comment.md" >/dev/null
+          else
+            gh api \
+              -X POST \
+              "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+              -F "body=@.visual-review/comment.md" >/dev/null
+          fi
+
+      - name: Set visual & interactive commit status
+        run: |
+          REVIEW_URL="${PAGES_BASE_URL}/previews/pr-${PR_NUMBER}/review/"
+          HAS_APPROVED="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/labels" --jq 'any(.[]; .name == "visual:approved")')"
+
+          read -r TOTAL CHANGED ADDED REMOVED FAILED <<< "$(node -e "
+            const s = JSON.parse(require('node:fs').readFileSync('.visual-review/summary.json', 'utf8'));
+            console.log([s.total, s.changed, s.added, s.removed, s.interactionsFailed].join(' '));
+          ")"
+
+          DELTAS=$((CHANGED + ADDED + REMOVED))
+
+          if [ "${FAILED}" -gt 0 ]; then
+            STATE="failure"
+            DESC="${FAILED} Playwright interaction check(s) failed — inspect Review Cockpit"
+          elif [ "${DELTAS}" -gt 0 ] && [ "${HAS_APPROVED}" != "true" ]; then
+            STATE="failure"
+            DESC="${CHANGED} changed, ${ADDED} new, ${REMOVED} removed — inspect & /visual-approve"
+          else
+            STATE="success"
+            DESC="Visual & interactive review clean (${TOTAL} components)"
+          fi
+
+          gh api \
+            -X POST \
+            "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" \
+            -f state="${STATE}" \
+            -f context="Visual & Interactive Review" \
+            -f description="${DESC}" \
+            -f target_url="${REVIEW_URL}" >/dev/null
+
+      - name: Fail job on interaction check regressions
+        if: ${{ steps.visual.outputs.runner_exit != '0' }}
+        run: |
+          echo "One or more automated Playwright interaction checks failed. See the Review Cockpit for details." >&2
+          exit 1

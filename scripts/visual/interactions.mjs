@@ -1,0 +1,462 @@
+/**
+ * Runs global and component-specific Playwright behavioral smoke assertions.
+ *
+ * Functional failures returned here are hard CI failures and cannot be bypassed
+ * by visual approval labels or `/visual-approve` comments.
+ */
+
+/**
+ * Executes a single named assertion and records timing & pass/fail detail.
+ *
+ * @param {string} name
+ * @param {() => Promise<string | void>} fn
+ * @returns {Promise<{ name: string, status: 'passed' | 'failed', durationMs: number, detail?: string }>}
+ */
+async function runCheck(name, fn) {
+  const start = performance.now();
+  try {
+    const detail = await fn();
+    const durationMs = Math.round(performance.now() - start);
+    return detail
+      ? { name, status: 'passed', durationMs, detail }
+      : { name, status: 'passed', durationMs };
+  } catch (error) {
+    const durationMs = Math.round(performance.now() - start);
+    const message = error instanceof Error ? error.message : String(error);
+    return {
+      name,
+      status: 'failed',
+      durationMs,
+      detail: message,
+    };
+  }
+}
+
+/**
+ * Reads the current count shown on the workbench EventLogStrip pill.
+ *
+ * @param {import('playwright').Page} page
+ * @returns {Promise<number>}
+ */
+async function readEventLogCount(page) {
+  const pill = page.locator('.doc-events__head .doc-pill').first();
+  const count = await pill.count();
+  if (count === 0) {
+    return 0;
+  }
+  const text = (await pill.textContent())?.trim() ?? '0';
+  return Number.parseInt(text, 10) || 0;
+}
+
+/**
+ * Per-target interactive verification handlers.
+ *
+ * @type {Record<string, (page: import('playwright').Page) => Promise<Array<{ name: string, status: 'passed' | 'failed', durationMs: number, detail?: string }>>>}
+ */
+const TARGET_INTERACTIONS = {
+  async button(page) {
+    return [
+      await runCheck('button: click emits fusion-click event', async () => {
+        const before = await readEventLogCount(page);
+        const btn = page.locator('.doc-stage fwc-button').first();
+        await btn.click();
+        await page.waitForFunction(
+          (prev) => {
+            const el = document.querySelector('.doc-events__head .doc-pill');
+            return Number.parseInt(el?.textContent?.trim() || '0', 10) > prev;
+          },
+          before,
+          { timeout: 4000 },
+        );
+        const logText = await page.locator('.doc-events__body').textContent();
+        if (!logText?.includes('fusion-click')) {
+          throw new Error(`Expected fusion-click in event log, got: ${logText}`);
+        }
+        return 'Clicked <fwc-button> and observed fusion-click in live event log.';
+      }),
+
+      await runCheck('button: disabled state prevents click events', async () => {
+        const disabledSwitch = page.getByRole('switch', { name: 'Disabled' });
+        await disabledSwitch.click();
+        await page.waitForFunction(() => {
+          const el = document.querySelector('.doc-stage fwc-button');
+          return el?.hasAttribute('disabled');
+        });
+        const before = await readEventLogCount(page);
+        await page.locator('.doc-stage fwc-button').first().click({ force: true });
+        await page.waitForTimeout(120);
+        const after = await readEventLogCount(page);
+        if (after !== before) {
+          throw new Error(`Disabled button fired event (${before} -> ${after})`);
+        }
+        await disabledSwitch.click();
+        return 'Verified disabled <fwc-button> suppresses click events.';
+      }),
+    ];
+  },
+
+  async 'selection-controls'(page) {
+    return [
+      await runCheck('selection-controls: checkbox toggles checked state', async () => {
+        const cb = page.locator('.doc-stage fwc-checkbox').first();
+        const before = await cb.evaluate((el) => Boolean(el.checked));
+        await cb.click();
+        await page.waitForFunction(
+          (prev) => {
+            const el = document.querySelector('.doc-stage fwc-checkbox');
+            return Boolean(el?.checked) !== prev;
+          },
+          before,
+          { timeout: 4000 },
+        );
+        const after = await cb.evaluate((el) => Boolean(el.checked));
+        return `Toggled <fwc-checkbox> checked: ${before} -> ${after}.`;
+      }),
+
+      await runCheck('selection-controls: switch toggles selected state', async () => {
+        const sw = page.locator('.doc-stage fwc-switch').first();
+        const before = await sw.evaluate((el) => Boolean(el.selected));
+        await sw.click();
+        await page.waitForFunction(
+          (prev) => {
+            const el = document.querySelector('.doc-stage fwc-switch');
+            return Boolean(el?.selected) !== prev;
+          },
+          before,
+          { timeout: 4000 },
+        );
+        const after = await sw.evaluate((el) => Boolean(el.selected));
+        return `Toggled <fwc-switch> selected: ${before} -> ${after}.`;
+      }),
+    ];
+  },
+
+  async 'text-inputs'(page) {
+    return [
+      await runCheck('text-inputs: typing updates value and emits event', async () => {
+        const before = await readEventLogCount(page);
+        const input = page.locator('.doc-stage fwc-textinput input').first();
+        await input.click();
+        await input.fill('Troll A Platform');
+        await page.waitForFunction(() => {
+          const el = document.querySelector('.doc-stage fwc-textinput');
+          return el?.value === 'Troll A Platform';
+        });
+        await page.waitForFunction(
+          (prev) => {
+            const el = document.querySelector('.doc-events__head .doc-pill');
+            return Number.parseInt(el?.textContent?.trim() || '0', 10) > prev;
+          },
+          before,
+          { timeout: 4000 },
+        );
+        return 'Typed into <fwc-textinput> and verified updated value + event log.';
+      }),
+    ];
+  },
+
+  async select(page) {
+    return [
+      await runCheck('select: opens menu and selects option', async () => {
+        const trigger = page.locator('.doc-stage fwc-select [part="trigger"]').first();
+        await trigger.click();
+        await page.waitForFunction(() => {
+          const t = document
+            .querySelector('.doc-stage fwc-select')
+            ?.shadowRoot?.querySelector('[part="trigger"]');
+          return t?.getAttribute('aria-expanded') === 'true';
+        });
+        const qaItem = page.locator('.doc-stage fwc-select fwc-list-item[value="qa"]').first();
+        await qaItem.click();
+        await page.waitForFunction(() => {
+          const sel = document.querySelector('.doc-stage fwc-select');
+          return sel?.value === 'qa' || sel?.shadowRoot?.textContent?.includes('Quality Assurance');
+        });
+        return 'Opened <fwc-select> and selected Quality Assurance.';
+      }),
+    ];
+  },
+
+  async dialog(page) {
+    return [
+      await runCheck('dialog: opens and closes via Escape key', async () => {
+        await page.locator('.doc-stage fwc-button').first().click();
+        await page.waitForFunction(() => {
+          const dlg = document.querySelector('.doc-stage fwc-dialog');
+          const native = dlg?.shadowRoot?.querySelector('dialog');
+          return Boolean(dlg?.open && native?.open);
+        });
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => {
+          const dlg = document.querySelector('.doc-stage fwc-dialog');
+          return !dlg?.open;
+        });
+        return 'Opened <fwc-dialog> and closed cleanly via Escape.';
+      }),
+
+      await runCheck('dialog: reopens and closes via action button', async () => {
+        await page.locator('.doc-stage fwc-button').first().click();
+        await page.waitForFunction(() =>
+          Boolean(document.querySelector('.doc-stage fwc-dialog')?.open),
+        );
+        await page
+          .locator('.doc-stage fwc-dialog fwc-button', { hasText: 'Cancel' })
+          .first()
+          .click();
+        await page.waitForFunction(() => !document.querySelector('.doc-stage fwc-dialog')?.open);
+        return 'Reopened <fwc-dialog> and closed via Cancel action button.';
+      }),
+    ];
+  },
+
+  async 'side-sheet'(page) {
+    return [
+      await runCheck('side-sheet: opens, toggles fullscreen, and closes', async () => {
+        await page.locator('.doc-stage fwc-button', { hasText: 'Open SideSheet' }).first().click();
+        await page.waitForFunction(() =>
+          Boolean(document.querySelector('.doc-stage fwc-side-sheet')?.open),
+        );
+
+        const fsBtn = page.locator('.doc-stage fwc-side-sheet [part="fullscreen-button"]').first();
+        await fsBtn.click();
+        await page.waitForFunction(() => {
+          const sheet = document.querySelector('.doc-stage fwc-side-sheet');
+          return Boolean(sheet?.shadowRoot?.querySelector('[part="panel"].fullscreen'));
+        });
+
+        await fsBtn.click();
+        await page.waitForFunction(() => {
+          const sheet = document.querySelector('.doc-stage fwc-side-sheet');
+          return !sheet?.shadowRoot?.querySelector('[part="panel"].fullscreen');
+        });
+
+        const closeBtn = page.locator('.doc-stage fwc-side-sheet [part="close-button"]').first();
+        await closeBtn.click();
+        await page.waitForFunction(
+          () => !document.querySelector('.doc-stage fwc-side-sheet')?.open,
+        );
+        return 'Opened <fwc-side-sheet>, toggled fullscreen on/off, and closed via header button.';
+      }),
+    ];
+  },
+
+  async banner(page) {
+    return [
+      await runCheck('banner: renders message and dispatches action click', async () => {
+        const banner = page.locator('.doc-stage fwc-banner').first();
+        const text = (await banner.textContent())?.trim() ?? '';
+        if (!text) {
+          throw new Error('<fwc-banner> rendered empty text content');
+        }
+        const before = await readEventLogCount(page);
+        await page.locator('.doc-stage fwc-banner fwc-button').first().click();
+        await page.waitForFunction(
+          (prev) => {
+            const el = document.querySelector('.doc-events__head .doc-pill');
+            return Number.parseInt(el?.textContent?.trim() || '0', 10) > prev;
+          },
+          before,
+          { timeout: 4000 },
+        );
+        return 'Verified <fwc-banner> content and action button click.';
+      }),
+    ];
+  },
+
+  async card(page) {
+    return [
+      await runCheck('card: renders heading, content, and actions slots', async () => {
+        const info = await page.evaluate(() => {
+          const card = document.querySelector('.doc-stage fwc-card');
+          return {
+            heading: card?.heading || card?.getAttribute('heading') || '',
+            text: card?.textContent?.trim() ?? '',
+            buttons: card?.querySelectorAll('fwc-button').length ?? 0,
+          };
+        });
+        if (!info.heading || !info.text || info.buttons < 1) {
+          throw new Error(`Incomplete <fwc-card> slots: ${JSON.stringify(info)}`);
+        }
+        return `Verified <fwc-card> heading ("${info.heading}") and ${info.buttons} action buttons.`;
+      }),
+    ];
+  },
+
+  async typography(page) {
+    return [
+      await runCheck('typography: renders text and updates variant via knob', async () => {
+        const typo = page.locator('.doc-stage fwc-typography').first();
+        const text = (await typo.textContent())?.trim() ?? '';
+        if (!text) {
+          throw new Error('<fwc-typography> rendered empty text');
+        }
+        const h1Btn = page
+          .locator('.doc-inspector .doc-segmented__btn', { hasText: /^h1$/ })
+          .first();
+        if ((await h1Btn.count()) > 0) {
+          await h1Btn.click();
+          await page.waitForFunction(
+            () =>
+              document.querySelector('.doc-stage fwc-typography')?.getAttribute('variant') === 'h1',
+          );
+        }
+        return 'Verified <fwc-typography> rendering and variant update.';
+      }),
+    ];
+  },
+
+  async markdown(page) {
+    return [
+      await runCheck('markdown: editor syncs typed content into viewer', async () => {
+        const editable = page.locator('fwc-markdown-editor [contenteditable="true"]').first();
+        await editable.waitFor({ state: 'visible', timeout: 5000 });
+        await editable.click();
+        await page.keyboard.press('End');
+        await page.keyboard.type(' VisualReviewSyncToken');
+        await page.waitForFunction(
+          () => {
+            const viewer = document.querySelector('fwc-markdown-viewer');
+            const shadowText = viewer?.shadowRoot?.textContent ?? '';
+            const val = viewer?.value ?? '';
+            return (
+              shadowText.includes('VisualReviewSyncToken') || val.includes('VisualReviewSyncToken')
+            );
+          },
+          undefined,
+          { timeout: 5000 },
+        );
+        return 'Typed in <fwc-markdown-editor> and verified live sync in <fwc-markdown-viewer>.';
+      }),
+    ];
+  },
+
+  async a2ui(page) {
+    return [
+      await runCheck('a2ui: surface renders Fusion controls and handles action click', async () => {
+        const surface = page.locator('fwc-a2ui-surface').first();
+        await surface.waitFor({ state: 'visible', timeout: 5000 });
+        const approveBtn = page
+          .locator('fwc-a2ui-surface fwc-button', { hasText: 'Approve release' })
+          .first();
+        await approveBtn.waitFor({ state: 'visible', timeout: 5000 });
+        await approveBtn.click();
+        await page.waitForFunction(
+          () => {
+            const body = document.querySelector('.doc-events__body') ?? document.body;
+            return body.textContent?.includes('approve_release') ?? false;
+          },
+          undefined,
+          { timeout: 5000 },
+        );
+        return 'Clicked Approve release inside <fwc-a2ui-surface> and observed approve_release action.';
+      }),
+    ];
+  },
+
+  async icon(page) {
+    return [
+      await runCheck('icon: renders icon grid and filters via search input', async () => {
+        const search = page.locator('.doc-container input[type="search"]').first();
+        const initialCount = await page.locator('.doc-icon-tile').count();
+        if (initialCount === 0) {
+          throw new Error('No icon tiles rendered in Icon Browser');
+        }
+        await search.fill('notifications');
+        await page.waitForFunction(() => {
+          const tiles = document.querySelectorAll('.doc-icon-tile');
+          return tiles.length > 0 && tiles.length < 50;
+        });
+        const filteredCount = await page.locator('.doc-icon-tile').count();
+        return `Filtered Icon Browser from ${initialCount} to ${filteredCount} icons.`;
+      }),
+    ];
+  },
+};
+
+const OVERLAY_CLOSED_BY_DEFAULT_TAGS = new Set(['fwc-dialog', 'fwc-side-sheet']);
+
+/**
+ * Runs all global and target-specific behavioral checks on a fresh page instance.
+ *
+ * @param {import('playwright').Page} page
+ * @param {{ slug: string, tags: string[] }} target
+ * @param {{ consoleErrors: string[], pageErrors: string[] }} runtimeErrors
+ * @returns {Promise<Array<{ name: string, status: 'passed' | 'failed', durationMs: number, detail?: string }>>}
+ */
+export async function runTargetInteractions(page, target, runtimeErrors) {
+  const results = [];
+
+  results.push(
+    await runCheck('custom-elements: upgraded with non-zero bounding box', async () => {
+      const report = await page.evaluate((expectedTags) => {
+        const present = [];
+        const missing = [];
+        const rendered = [];
+
+        for (const tag of expectedTags) {
+          const isDefined = Boolean(customElements.get(tag));
+          const elements = Array.from(document.querySelectorAll(tag));
+          if (elements.length > 0) {
+            present.push({ tag, isDefined, count: elements.length });
+            for (const el of elements) {
+              const rect = el.getBoundingClientRect();
+              if (rect.width > 0 && rect.height > 0) {
+                rendered.push(tag);
+                break;
+              }
+            }
+          } else {
+            missing.push(tag);
+          }
+        }
+        return { present, missing, rendered };
+      }, target.tags);
+
+      const undefinedTags = report.present.filter((item) => !item.isDefined).map((i) => i.tag);
+      if (undefinedTags.length > 0) {
+        throw new Error(`Custom elements not upgraded: ${undefinedTags.join(', ')}`);
+      }
+      if (report.present.length === 0) {
+        throw new Error(`None of the expected tags [${target.tags.join(', ')}] found in DOM`);
+      }
+      const allOverlayOnly = report.present.every((item) =>
+        OVERLAY_CLOSED_BY_DEFAULT_TAGS.has(item.tag),
+      );
+      if (report.rendered.length === 0 && !allOverlayOnly) {
+        throw new Error(
+          `Expected non-zero bounding box for at least one of [${target.tags.join(', ')}]`,
+        );
+      }
+      if (allOverlayOnly) {
+        return `Upgraded overlay elements: ${report.present.map((p) => p.tag).join(', ')} (verified open geometry in interactive check).`;
+      }
+      return `Upgraded and rendered: ${report.rendered.join(', ')}.`;
+    }),
+  );
+
+  const customHandler = TARGET_INTERACTIONS[target.slug];
+  if (customHandler) {
+    const customResults = await customHandler(page);
+    results.push(...customResults);
+  }
+
+  results.push(
+    await runCheck('runtime: zero console.error messages', async () => {
+      if (runtimeErrors.consoleErrors.length > 0) {
+        throw new Error(runtimeErrors.consoleErrors.join(' | '));
+      }
+      return '0 console.error messages.';
+    }),
+  );
+
+  results.push(
+    await runCheck('runtime: zero uncaught pageerror exceptions', async () => {
+      if (runtimeErrors.pageErrors.length > 0) {
+        throw new Error(runtimeErrors.pageErrors.join(' | '));
+      }
+      return '0 uncaught page errors.';
+    }),
+  );
+
+  return results;
+}

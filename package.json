@@ -20,6 +20,9 @@
     "lint:biome": "biome lint .",
     "lint:fusion": "fusion-lint lint packages apps",
     "format": "biome format --write .",
+    "visual:baseline": "node scripts/visual/run.mjs --mode baseline --out-dir .visual-review/baselines",
+    "visual:review": "node scripts/visual/run.mjs --mode review --baseline-dir .visual-review/baselines --out-dir .visual-review/review",
+    "visual:capture": "node scripts/visual/run.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "pnpm build:packages && changeset publish"
@@ -30,6 +33,9 @@
     "@equinor/fusion-lint": "^1.0.2",
     "@types/node": "^26.6.11",
     "happy-dom": "^21.0.4",
+    "pixelmatch": "^8.0.0",
+    "playwright": "^1.65.2",
+    "pngjs": "^7.0.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

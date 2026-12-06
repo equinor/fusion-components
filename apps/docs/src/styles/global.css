@@ -1831,3 +1831,28 @@ code.doc-code-type,
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ── Embedded Review Mode (?embed=1) ─────────────────────────────────── */
+html[data-embed="true"] .doc-topbar,
+html[data-embed="true"] .doc-sidebar,
+html[data-embed="true"] .doc-sidebar__backdrop,
+html[data-embed="true"] body.sidebar-open .doc-sidebar__backdrop,
+html[data-embed="true"] .doc-breadcrumb,
+html[data-embed="true"] .doc-page-header,
+html[data-embed="true"] .doc-pager,
+html[data-embed="true"] .doc-footer {
+  display: none;
+}
+
+html[data-embed="true"] .doc-shell {
+  min-height: 100vh;
+}
+
+html[data-embed="true"] .doc-main {
+  padding: 16px 20px 28px;
+}
+
+html[data-embed="true"] .doc-container {
+  max-width: none;
+  gap: 16px;
+}
