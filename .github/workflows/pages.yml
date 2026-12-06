@@ -19,6 +19,9 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  TURBO_CACHE: local:rw
+
 jobs:
   publish-main:
     name: Build main docs & refresh baselines

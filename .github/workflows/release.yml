@@ -25,6 +25,9 @@ concurrency:
 # Every job declares its own permissions; only publishing jobs receive id-token.
 permissions: {}
 
+env:
+  TURBO_CACHE: local:rw
+
 jobs:
   select-mode:
     name: Select release mode
