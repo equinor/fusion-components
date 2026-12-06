@@ -1,0 +1,1 @@
+var e=`/fusion-components/previews/pr-26`.replace(/\/+$/,``);function t(t){return!t||t===`/`?e?`${e}/`:`/`:t.startsWith(`/#`)?e?`${e}/${t.slice(1)}`:t:t.startsWith(`/`)?`${e}${t}`:t}export{t};
