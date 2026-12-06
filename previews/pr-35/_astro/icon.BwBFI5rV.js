@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime.BLXQ4ufn.js";import{n as t,t as n}from"./fusion-icon.CHFsTmc7.js";import"./icon.DQuU9NDY.js";import{t as r}from"./create-component.WATJux6N.js";import{t as i}from"./react.CV8pkG9t.js";var a=e(i(),1),o=r({tagName:n,elementClass:t,react:a});export{o as t};
