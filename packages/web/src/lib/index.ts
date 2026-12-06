@@ -172,6 +172,16 @@ export {
   FusionRipple,
 } from './ripple/index.js';
 export {
+  defineFusionSegmentedControl,
+  defineFusionSegmentedControlItem,
+  FUSION_SEGMENTED_CONTROL_ITEM_TAG,
+  FUSION_SEGMENTED_CONTROL_TAG,
+  FusionSegmentedControl,
+  type FusionSegmentedControlChangeDetail,
+  FusionSegmentedControlItem,
+  type FusionSegmentedControlSize,
+} from './segmented-control/index.js';
+export {
   defineFusionSelect,
   FUSION_SELECT_TAG,
   FusionSelect,
@@ -191,6 +201,20 @@ export {
   type FusionSkeletonSize,
   type FusionSkeletonVariant,
 } from './skeleton/index.js';
+export {
+  defineFusionSlider,
+  FUSION_SLIDER_TAG,
+  FusionSlider,
+  type FusionSliderChangeDetail,
+  type FusionSliderOutputFormatter,
+} from './slider/index.js';
+export {
+  defineFusionSplitPanel,
+  FUSION_SPLIT_PANEL_TAG,
+  FusionSplitPanel,
+  type FusionSplitPanelOrientation,
+  type FusionSplitPanelRepositionDetail,
+} from './split-panel/index.js';
 export {
   defineFusionStep,
   defineFusionStepper,

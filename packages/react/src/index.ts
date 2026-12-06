@@ -212,6 +212,12 @@ export {
   type SearchableDropdownResult,
   type SearchableDropdownResultItem,
 } from './searchable-dropdown/index.js';
+export {
+  type FusionSegmentedControlChangeDetail,
+  type FusionSegmentedControlSize,
+  SegmentedControl,
+  SegmentedControlItem,
+} from './segmented-control/index.js';
 export { Select } from './select/index.js';
 export {
   type FusionSideSheetCloseDetail,
@@ -233,6 +239,16 @@ export {
   type FusionSkeletonVariant,
   Skeleton,
 } from './skeleton/index.js';
+export {
+  type FusionSliderChangeDetail,
+  type FusionSliderOutputFormatter,
+  Slider,
+} from './slider/index.js';
+export {
+  type FusionSplitPanelOrientation,
+  type FusionSplitPanelRepositionDetail,
+  SplitPanel,
+} from './split-panel/index.js';
 export {
   type FusionStepperChangeDetail,
   Step,

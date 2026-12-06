@@ -92,6 +92,22 @@ export const NAV_GROUPS: NavGroup[] = [
         tags: ['fwc-select', 'fwc-searchable-dropdown', 'fwc-searchable-dropdown-provider'],
         badge: 'A2UI',
       },
+      {
+        label: 'Segmented Control',
+        href: '/components/segmented-control',
+        category: 'Form Controls',
+        description:
+          'Compact, mutually exclusive pill option group with radiogroup keyboard navigation.',
+        tags: ['fwc-segmented-control', 'fwc-segmented-control-item'],
+      },
+      {
+        label: 'Slider',
+        href: '/components/slider',
+        category: 'Form Controls',
+        description:
+          'Accessible native range slider with accent track fill, units, and EDS v2 tokens.',
+        tags: ['fwc-slider'],
+      },
     ],
   },
   {
@@ -237,6 +253,14 @@ export const NAV_GROUPS: NavGroup[] = [
         description:
           'Resizable slide-over panel with pointer-event drag handle, fullscreen toggle, and EDS v2 tokens.',
         tags: ['fwc-side-sheet'],
+      },
+      {
+        label: 'SplitPanel',
+        href: '/components/split-panel',
+        category: 'Overlays & Lists',
+        description:
+          'Resizable two-pane horizontal and vertical split layout with drag, snap, and keyboard support.',
+        tags: ['fwc-split-panel'],
       },
       {
         label: 'Tabs',

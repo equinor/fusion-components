@@ -33,9 +33,12 @@
     "./dist/lib/progress-indicator/index.js",
     "./dist/lib/radio/index.js",
     "./dist/lib/ripple/index.js",
+    "./dist/lib/segmented-control/index.js",
     "./dist/lib/select/index.js",
     "./dist/lib/side-sheet/index.js",
     "./dist/lib/skeleton/index.js",
+    "./dist/lib/slider/index.js",
+    "./dist/lib/split-panel/index.js",
     "./dist/lib/stepper/index.js",
     "./dist/lib/switch/index.js",
     "./dist/lib/table/index.js",
@@ -195,6 +198,10 @@
       "types": "./dist/custom/searchable-dropdown/mock.d.ts",
       "import": "./dist/custom/searchable-dropdown/mock.js"
     },
+    "./segmented-control": {
+      "types": "./dist/lib/segmented-control/index.d.ts",
+      "import": "./dist/lib/segmented-control/index.js"
+    },
     "./select": {
       "types": "./dist/lib/select/index.d.ts",
       "import": "./dist/lib/select/index.js"
@@ -206,6 +213,14 @@
     "./skeleton": {
       "types": "./dist/lib/skeleton/index.d.ts",
       "import": "./dist/lib/skeleton/index.js"
+    },
+    "./slider": {
+      "types": "./dist/lib/slider/index.d.ts",
+      "import": "./dist/lib/slider/index.js"
+    },
+    "./split-panel": {
+      "types": "./dist/lib/split-panel/index.d.ts",
+      "import": "./dist/lib/split-panel/index.js"
     },
     "./stepper": {
       "types": "./dist/lib/stepper/index.d.ts",
@@ -380,6 +395,10 @@
       "types": "./dist/custom/searchable-dropdown/mock.d.ts",
       "import": "./dist/bundle/searchable-dropdown-mock.js"
     },
+    "./bundle/segmented-control": {
+      "types": "./dist/lib/segmented-control/index.d.ts",
+      "import": "./dist/bundle/segmented-control.js"
+    },
     "./bundle/select": {
       "types": "./dist/lib/select/index.d.ts",
       "import": "./dist/bundle/select.js"
@@ -391,6 +410,14 @@
     "./bundle/skeleton": {
       "types": "./dist/lib/skeleton/index.d.ts",
       "import": "./dist/bundle/skeleton.js"
+    },
+    "./bundle/slider": {
+      "types": "./dist/lib/slider/index.d.ts",
+      "import": "./dist/bundle/slider.js"
+    },
+    "./bundle/split-panel": {
+      "types": "./dist/lib/split-panel/index.d.ts",
+      "import": "./dist/bundle/split-panel.js"
     },
     "./bundle/stepper": {
       "types": "./dist/lib/stepper/index.d.ts",
