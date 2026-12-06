@@ -1,7 +1,9 @@
 import {
   Avatar,
   Badge,
+  Banner,
   Button,
+  Card,
   Checkbox,
   CheckListItem,
   Chip,
@@ -16,8 +18,12 @@ import {
   type FusionBadgeEmphasis,
   type FusionBadgeSize,
   type FusionBadgeTone,
+  type FusionBannerTone,
   type FusionButtonSize,
   type FusionButtonVariant,
+  type FusionCardElevation,
+  type FusionCardPadding,
+  type FusionCardVariant,
   type FusionChipColor,
   type FusionChipSize,
   type FusionChipVariant,
@@ -26,6 +32,8 @@ import {
   type FusionPopoverPlacement,
   type FusionProgressColor,
   type FusionProgressSize,
+  type FusionTypographyTone,
+  type FusionTypographyVariant,
   Icon,
   IconButton,
   IconButtonToggle,
@@ -50,6 +58,7 @@ import {
   Switch,
   TextArea,
   TextInput,
+  Typography,
 } from '@equinor/fusion-components-react';
 import { createMockSearchableDropdownResolver } from '@equinor/fusion-components-web/searchable-dropdown/mock';
 import { type CSSProperties, useCallback, useEffect, useMemo, useState } from 'react';
@@ -181,6 +190,29 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
   const [sddIcon, setSddIcon] = useState<'search' | 'list'>('search');
   const sddResolver = useMemo(() => createMockSearchableDropdownResolver(), []);
 
+  // Typography
+  const [typoVariant, setTypoVariant] = useState<FusionTypographyVariant>('h3');
+  const [typoTone, setTypoTone] = useState<FusionTypographyTone>('default');
+  const [typoBold, setTypoBold] = useState(false);
+  const [typoItalic, setTypoItalic] = useState(false);
+  const [typoNoWrap, setTypoNoWrap] = useState(false);
+  const [typoText, setTypoText] = useState('Johan Sverdrup Phase 2 Operations');
+
+  // Banner
+  const [bannerTone, setBannerTone] = useState<FusionBannerTone>('info');
+  const [bannerDismissible, setBannerDismissible] = useState(true);
+  const [bannerMessage, setBannerMessage] = useState(
+    'Telemetry pipeline synced 14 assets with zero warnings.',
+  );
+
+  // Card
+  const [cardVariant, setCardVariant] = useState<FusionCardVariant>('default');
+  const [cardElevation, setCardElevation] = useState<FusionCardElevation>('raised');
+  const [cardPadding, setCardPadding] = useState<FusionCardPadding>('md');
+  const [cardInteractive, setCardInteractive] = useState(true);
+  const [cardHeading, setCardHeading] = useState('Johan Sverdrup');
+  const [cardSubheading, setCardSubheading] = useState('North Sea · Production Active');
+
   // Badge & Chip
   const [badgeTone, setBadgeTone] = useState<FusionBadgeTone>('success');
   const [badgeEmphasis, setBadgeEmphasis] = useState<FusionBadgeEmphasis>('subtle');
@@ -267,6 +299,21 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
     setTiCounter(true);
     setSelectOutlined(false);
     setSelectDisabled(false);
+    setTypoVariant('h3');
+    setTypoTone('default');
+    setTypoBold(false);
+    setTypoItalic(false);
+    setTypoNoWrap(false);
+    setTypoText('Johan Sverdrup Phase 2 Operations');
+    setBannerTone('info');
+    setBannerDismissible(true);
+    setBannerMessage('Telemetry pipeline synced 14 assets with zero warnings.');
+    setCardVariant('default');
+    setCardElevation('raised');
+    setCardPadding('md');
+    setCardInteractive(true);
+    setCardHeading('Johan Sverdrup');
+    setCardSubheading('North Sea · Production Active');
     setBadgeTone('success');
     setBadgeEmphasis('subtle');
     setBadgeSize('md');
@@ -696,6 +743,110 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             apply: () => setSelectDisabled(true),
           },
         ];
+      case 'typography':
+        return [
+          {
+            id: 'heading',
+            label: 'Section Heading',
+            apply: () => {
+              setTypoVariant('h3');
+              setTypoTone('default');
+              setTypoBold(false);
+              setTypoItalic(false);
+              setTypoNoWrap(false);
+            },
+          },
+          {
+            id: 'accent-overline',
+            label: 'Accent Overline',
+            apply: () => {
+              setTypoVariant('overline');
+              setTypoTone('accent');
+              setTypoBold(false);
+              setTypoItalic(false);
+              setTypoNoWrap(false);
+            },
+          },
+          {
+            id: 'danger-caption',
+            label: 'Danger Caption',
+            apply: () => {
+              setTypoVariant('caption');
+              setTypoTone('danger');
+              setTypoBold(false);
+              setTypoItalic(false);
+              setTypoNoWrap(false);
+            },
+          },
+        ];
+      case 'banner':
+        return [
+          {
+            id: 'info',
+            label: 'Info Notice',
+            apply: () => {
+              setBannerTone('info');
+              setBannerDismissible(true);
+            },
+          },
+          {
+            id: 'warning',
+            label: 'Warning Alert',
+            apply: () => {
+              setBannerTone('warning');
+              setBannerDismissible(true);
+            },
+          },
+          {
+            id: 'danger',
+            label: 'Danger Alert',
+            apply: () => {
+              setBannerTone('danger');
+              setBannerDismissible(true);
+            },
+          },
+          {
+            id: 'success',
+            label: 'Success Confirmation',
+            apply: () => {
+              setBannerTone('success');
+              setBannerDismissible(false);
+            },
+          },
+        ];
+      case 'card':
+        return [
+          {
+            id: 'raised',
+            label: 'Raised Interactive',
+            apply: () => {
+              setCardVariant('default');
+              setCardElevation('raised');
+              setCardPadding('md');
+              setCardInteractive(true);
+            },
+          },
+          {
+            id: 'info',
+            label: 'Info Surface',
+            apply: () => {
+              setCardVariant('info');
+              setCardElevation('none');
+              setCardPadding('md');
+              setCardInteractive(false);
+            },
+          },
+          {
+            id: 'overlay',
+            label: 'Overlay Large',
+            apply: () => {
+              setCardVariant('default');
+              setCardElevation('overlay');
+              setCardPadding('lg');
+              setCardInteractive(true);
+            },
+          },
+        ];
       case 'badge-chip':
         return [
           {
@@ -1044,6 +1195,72 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
           },
         ];
 
+      case 'typography':
+        return [
+          {
+            id: 'html',
+            label: 'HTML / Lit',
+            language: 'html',
+            code: `import '@equinor/fusion-components-web/typography';\n\n<fwc-typography variant="${typoVariant}"${typoTone !== 'default' ? ` tone="${typoTone}"` : ''}${typoBold ? ' bold' : ''}${typoItalic ? ' italic' : ''}${typoNoWrap ? ' no-wrap' : ''}>${typoText}</fwc-typography>`,
+          },
+          {
+            id: 'react',
+            label: 'React (@lit/react)',
+            language: 'tsx',
+            code: `import { Typography } from '@equinor/fusion-components-react/typography';\n\n<Typography variant="${typoVariant}"${typoTone !== 'default' ? ` tone="${typoTone}"` : ''}${typoBold ? ' bold' : ''}${typoItalic ? ' italic' : ''}${typoNoWrap ? ' noWrap' : ''}>\n  ${typoText}\n</Typography>`,
+          },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/theme.js"></script>\n<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/typography.js"></script>\n\n<fwc-theme>\n  <fwc-typography variant="${typoVariant}">${typoText}</fwc-typography>\n</fwc-theme>`,
+          },
+        ];
+
+      case 'banner':
+        return [
+          {
+            id: 'html',
+            label: 'HTML / Lit',
+            language: 'html',
+            code: `import '@equinor/fusion-components-web/banner';\n\n<fwc-banner tone="${bannerTone}"${bannerDismissible ? ' dismissible' : ''}>\n  ${bannerMessage}\n  <fwc-button slot="actions" variant="outlined" size="sm">Inspect</fwc-button>\n</fwc-banner>`,
+          },
+          {
+            id: 'react',
+            label: 'React (@lit/react)',
+            language: 'tsx',
+            code: `import { Banner } from '@equinor/fusion-components-react/banner';\nimport { Button } from '@equinor/fusion-components-react/button';\n\n<Banner tone="${bannerTone}"${bannerDismissible ? ' dismissible onClose={(e) => console.log(e.detail)}' : ''}>\n  <Banner.Message>${bannerMessage}</Banner.Message>\n  <Banner.Actions>\n    <Button variant="outlined" size="sm">Inspect</Button>\n  </Banner.Actions>\n</Banner>`,
+          },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/theme.js"></script>\n<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/banner.js"></script>\n\n<fwc-theme>\n  <fwc-banner tone="${bannerTone}"${bannerDismissible ? ' dismissible' : ''}>${bannerMessage}</fwc-banner>\n</fwc-theme>`,
+          },
+        ];
+
+      case 'card':
+        return [
+          {
+            id: 'html',
+            label: 'HTML / Lit',
+            language: 'html',
+            code: `import '@equinor/fusion-components-web/card';\n\n<fwc-card variant="${cardVariant}" elevation="${cardElevation}" padding="${cardPadding}"${cardInteractive ? ' interactive' : ''} heading="${cardHeading}" subheading="${cardSubheading}">\n  <p>Structured EDS v2 card surface with slots for media, header, body, and actions.</p>\n  <div slot="actions">\n    <fwc-button variant="outlined" size="sm">Open</fwc-button>\n  </div>\n</fwc-card>`,
+          },
+          {
+            id: 'react',
+            label: 'React (@lit/react)',
+            language: 'tsx',
+            code: `import { Card } from '@equinor/fusion-components-react/card';\nimport { Button } from '@equinor/fusion-components-react/button';\n\n<Card variant="${cardVariant}" elevation="${cardElevation}" padding="${cardPadding}"${cardInteractive ? ' interactive onFusionClick={(e) => console.log(e.detail)}' : ''} heading="${cardHeading}" subheading="${cardSubheading}">\n  <Card.Content>Structured EDS v2 card surface.</Card.Content>\n  <Card.Actions>\n    <Button variant="outlined" size="sm">Open</Button>\n  </Card.Actions>\n</Card>`,
+          },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/theme.js"></script>\n<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/card.js"></script>\n\n<fwc-theme>\n  <fwc-card variant="${cardVariant}" elevation="${cardElevation}" heading="${cardHeading}">Card body</fwc-card>\n</fwc-theme>`,
+          },
+        ];
+
       case 'badge-chip':
         return [
           {
@@ -1351,6 +1568,84 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
                 />
               </SearchableDropdownProvider>
             </div>
+          </div>
+        );
+
+      case 'typography':
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '12px',
+              width: '100%',
+              maxWidth: '560px',
+            }}
+          >
+            <Typography
+              variant={typoVariant}
+              tone={typoTone}
+              bold={typoBold}
+              italic={typoItalic}
+              noWrap={typoNoWrap}
+            >
+              {typoText}
+            </Typography>
+            <Typography variant="body_short" tone="subtle">
+              EDS v2 semantic tokens adapt automatically between Light and Dark color schemes.
+            </Typography>
+          </div>
+        );
+
+      case 'banner':
+        return (
+          <div style={{ width: '100%', maxWidth: '640px' }}>
+            <Banner
+              tone={bannerTone}
+              dismissible={bannerDismissible}
+              onClose={(e) => pushEvent('banner:close', e.detail)}
+            >
+              <Banner.Message>{bannerMessage}</Banner.Message>
+              <Banner.Actions>
+                <Button
+                  variant="outlined"
+                  size="sm"
+                  onFusionClick={() => pushEvent('banner:action', { tone: bannerTone })}
+                >
+                  Inspect
+                </Button>
+              </Banner.Actions>
+            </Banner>
+          </div>
+        );
+
+      case 'card':
+        return (
+          <div style={{ width: '100%', maxWidth: '420px' }}>
+            <Card
+              variant={cardVariant}
+              elevation={cardElevation}
+              padding={cardPadding}
+              interactive={cardInteractive}
+              heading={cardHeading}
+              subheading={cardSubheading}
+              onFusionClick={(e) => pushEvent('card:fusion-click', { variant: e.detail?.variant })}
+            >
+              <Card.Content>
+                <Typography variant="body_long" tone="subtle">
+                  Structured EDS v2 card container supporting semantic surfaces, elevation tokens,
+                  and keyboard-accessible interactions.
+                </Typography>
+              </Card.Content>
+              <Card.Actions>
+                <Button variant="outlined" size="sm">
+                  Details
+                </Button>
+                <Button variant="ghost" size="sm">
+                  Share
+                </Button>
+              </Card.Actions>
+            </Card>
           </div>
         );
 
@@ -1785,6 +2080,206 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
               value={sddIcon}
               options={['search', 'list'] as const}
               onChange={setSddIcon}
+            />
+          </>
+        );
+
+      case 'typography':
+        return (
+          <>
+            <div className="doc-knob">
+              <label className="doc-knob__label" htmlFor="typo-text">
+                Text
+              </label>
+              <input
+                id="typo-text"
+                className="doc-knob__input"
+                value={typoText}
+                onChange={(e) => setTypoText(e.target.value)}
+              />
+            </div>
+            <div className="doc-knob">
+              <label className="doc-knob__label" htmlFor="typo-variant">
+                Variant
+              </label>
+              <select
+                id="typo-variant"
+                className="doc-knob__select"
+                value={typoVariant}
+                onChange={(e) => {
+                  // Select options strictly match FusionTypographyVariant literals
+                  setTypoVariant(e.target.value as FusionTypographyVariant);
+                }}
+              >
+                {(
+                  [
+                    'h1',
+                    'h2',
+                    'h3',
+                    'h4',
+                    'h5',
+                    'h6',
+                    'ingress',
+                    'body_short',
+                    'body_long',
+                    'caption',
+                    'overline',
+                    'meta',
+                    'body_short_bold',
+                    'body_short_italic',
+                    'body_short_link',
+                    'body_long_bold',
+                    'body_long_italic',
+                    'body_long_link',
+                  ] as const
+                ).map((v) => (
+                  <option key={v} value={v}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="doc-knob">
+              <label className="doc-knob__label" htmlFor="typo-tone">
+                Tone / Color
+              </label>
+              <select
+                id="typo-tone"
+                className="doc-knob__select"
+                value={typoTone}
+                onChange={(e) => {
+                  // Select options strictly match FusionTypographyTone literals
+                  setTypoTone(e.target.value as FusionTypographyTone);
+                }}
+              >
+                {(
+                  [
+                    'default',
+                    'strong',
+                    'subtle',
+                    'primary',
+                    'accent',
+                    'danger',
+                    'warning',
+                    'success',
+                    'disabled',
+                  ] as const
+                ).map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <ToggleKnob label="Bold" checked={typoBold} onChange={setTypoBold} />
+            <ToggleKnob label="Italic" checked={typoItalic} onChange={setTypoItalic} />
+            <ToggleKnob label="No wrap" checked={typoNoWrap} onChange={setTypoNoWrap} />
+          </>
+        );
+
+      case 'banner':
+        return (
+          <>
+            <div className="doc-knob">
+              <label className="doc-knob__label" htmlFor="banner-msg">
+                Message
+              </label>
+              <input
+                id="banner-msg"
+                className="doc-knob__input"
+                value={bannerMessage}
+                onChange={(e) => setBannerMessage(e.target.value)}
+              />
+            </div>
+            <div className="doc-knob">
+              <label className="doc-knob__label" htmlFor="banner-tone">
+                Tone
+              </label>
+              <select
+                id="banner-tone"
+                className="doc-knob__select"
+                value={bannerTone}
+                onChange={(e) => {
+                  // Select options strictly match FusionBannerTone literals
+                  setBannerTone(e.target.value as FusionBannerTone);
+                }}
+              >
+                {(['info', 'warning', 'danger', 'success', 'neutral'] as const).map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <ToggleKnob
+              label="Dismissible"
+              checked={bannerDismissible}
+              onChange={setBannerDismissible}
+            />
+          </>
+        );
+
+      case 'card':
+        return (
+          <>
+            <div className="doc-knob">
+              <label className="doc-knob__label" htmlFor="card-heading">
+                Heading
+              </label>
+              <input
+                id="card-heading"
+                className="doc-knob__input"
+                value={cardHeading}
+                onChange={(e) => setCardHeading(e.target.value)}
+              />
+            </div>
+            <div className="doc-knob">
+              <label className="doc-knob__label" htmlFor="card-sub">
+                Subheading
+              </label>
+              <input
+                id="card-sub"
+                className="doc-knob__input"
+                value={cardSubheading}
+                onChange={(e) => setCardSubheading(e.target.value)}
+              />
+            </div>
+            <div className="doc-knob">
+              <label className="doc-knob__label" htmlFor="card-variant">
+                Variant
+              </label>
+              <select
+                id="card-variant"
+                className="doc-knob__select"
+                value={cardVariant}
+                onChange={(e) => {
+                  // Select options strictly match FusionCardVariant literals
+                  setCardVariant(e.target.value as FusionCardVariant);
+                }}
+              >
+                {(['default', 'info', 'warning', 'danger', 'success'] as const).map((v) => (
+                  <option key={v} value={v}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <SegmentedKnob
+              label="Elevation"
+              value={cardElevation}
+              options={['none', 'raised', 'overlay'] as const}
+              onChange={setCardElevation}
+            />
+            <SegmentedKnob
+              label="Padding"
+              value={cardPadding}
+              options={['none', 'sm', 'md', 'lg'] as const}
+              onChange={setCardPadding}
+            />
+            <ToggleKnob
+              label="Interactive"
+              checked={cardInteractive}
+              onChange={setCardInteractive}
             />
           </>
         );

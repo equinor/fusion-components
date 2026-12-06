@@ -11,7 +11,9 @@ await mkdir(outDir, { recursive: true });
 const LIB_COMPONENTS = [
   'avatar',
   'badge',
+  'banner',
   'button',
+  'card',
   'checkbox',
   'chip',
   'divider',
@@ -30,6 +32,7 @@ const LIB_COMPONENTS = [
   'textarea',
   'textinput',
   'theme',
+  'typography',
 ];
 
 const CUSTOM_COMPONENTS = [

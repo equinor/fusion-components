@@ -12,7 +12,9 @@ const BUNDLE_FILES = [
   'custom.js',
   'avatar.js',
   'badge.js',
+  'banner.js',
   'button.js',
+  'card.js',
   'checkbox.js',
   'chip.js',
   'date.js',
@@ -38,6 +40,7 @@ const BUNDLE_FILES = [
   'switch.js',
   'textarea.js',
   'textinput.js',
+  'typography.js',
 ] as const;
 
 /** Matches static import/export module specifiers and dynamic import() string literals. */
@@ -80,7 +83,9 @@ describe('direct-DOM browser ESM bundles', () => {
     const expectedTags = [
       'fwc-avatar',
       'fwc-badge',
+      'fwc-banner',
       'fwc-button',
+      'fwc-card',
       'fwc-check-list-item',
       'fwc-checkbox',
       'fwc-chip',
@@ -122,6 +127,7 @@ describe('direct-DOM browser ESM bundles', () => {
       'fwc-switch',
       'fwc-textarea',
       'fwc-textinput',
+      'fwc-typography',
     ];
     for (const tag of expectedTags) {
       expect(customElements.get(tag), `${tag} should be registered`).toBeDefined();

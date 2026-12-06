@@ -6,7 +6,9 @@ import * as rootExports from './index.js';
 import {
   Avatar,
   Badge,
+  Banner,
   Button,
+  Card,
   Checkbox,
   Chip,
   CircularProgress,
@@ -18,6 +20,7 @@ import {
   StarProgress,
   Switch,
   TextInput,
+  Typography,
 } from './index.js';
 
 declare global {
@@ -206,5 +209,80 @@ describe('Fusion React wrappers', () => {
     expect(container.querySelector('fwc-skeleton')).not.toBeNull();
     expect(container.querySelector('fwc-circular-progress')).not.toBeNull();
     expect(container.querySelector('fwc-star-progress')).not.toBeNull();
+  });
+
+  it('renders Typography, Banner with compound helpers, and Card with compound helpers', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    activeUnmount = () => {
+      act(() => root.unmount());
+    };
+
+    const onBannerClose = vi.fn();
+    const onCardClick = vi.fn();
+
+    await act(async () => {
+      root.render(
+        <div>
+          <Typography variant="h3" tone="accent" bold>
+            North Sea Operations
+          </Typography>
+          <Banner tone="warning" dismissible onClose={onBannerClose}>
+            <Banner.Icon variant="warning">
+              <Icon name="warning_outlined" />
+            </Banner.Icon>
+            <Banner.Message>Scheduled maintenance tonight</Banner.Message>
+            <Banner.Actions>
+              <Button variant="outlined" size="sm">
+                Details
+              </Button>
+            </Banner.Actions>
+          </Banner>
+          <Card variant="info" elevation="raised" interactive onFusionClick={onCardClick}>
+            <Card.Media>
+              <span>Hero</span>
+            </Card.Media>
+            <Card.Header>
+              <Card.HeaderTitle>
+                <Typography variant="h5">Johan Sverdrup</Typography>
+              </Card.HeaderTitle>
+            </Card.Header>
+            <Card.Content>All systems nominal.</Card.Content>
+            <Card.Actions>
+              <Button variant="ghost" size="sm">
+                Open
+              </Button>
+            </Card.Actions>
+          </Card>
+        </div>,
+      );
+    });
+
+    const typo = container.querySelector('fwc-typography');
+    const banner = container.querySelector('fwc-banner');
+    const card = container.querySelector('fwc-card');
+
+    expect(typo).not.toBeNull();
+    expect(banner).not.toBeNull();
+    expect(card).not.toBeNull();
+    await Promise.all([typo?.updateComplete, banner?.updateComplete, card?.updateComplete]);
+
+    expect(typo?.shadowRoot?.querySelector('h3.text')?.getAttribute('data-tone')).toBe('accent');
+    expect(banner?.querySelector('[slot="icon"]')).not.toBeNull();
+    expect(banner?.querySelector('[slot="actions"]')).not.toBeNull();
+    expect(card?.querySelector('[slot="media"]')).not.toBeNull();
+    expect(card?.querySelector('[slot="header"]')).not.toBeNull();
+    expect(card?.querySelector('[slot="actions"]')).not.toBeNull();
+
+    const dismiss = banner?.shadowRoot?.querySelector('fwc-icon-button');
+    await dismiss?.updateComplete;
+    dismiss?.shadowRoot?.querySelector('button')?.click();
+    expect(onBannerClose).toHaveBeenCalledTimes(1);
+    expect(onBannerClose.mock.calls[0]?.[0].detail.tone).toBe('warning');
+
+    card?.shadowRoot?.querySelector<HTMLElement>('.card')?.click();
+    expect(onCardClick).toHaveBeenCalledTimes(1);
+    expect(onCardClick.mock.calls[0]?.[0].detail.variant).toBe('info');
   });
 });
