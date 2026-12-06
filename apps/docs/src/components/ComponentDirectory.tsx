@@ -165,6 +165,80 @@ function MiniPreview({ href }: { href: string }) {
           <span style={{ color: 'var(--doc-text-muted)' }}>▾</span>
         </div>
       );
+    case '/components/typography':
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', width: '150px' }}>
+          <span
+            style={{
+              fontSize: '0.95rem',
+              fontWeight: 600,
+              color: 'var(--doc-text-primary)',
+              lineHeight: 1.15,
+            }}
+          >
+            Heading Aa
+          </span>
+          <span style={{ fontSize: '0.7rem', color: 'var(--doc-text-secondary)' }}>
+            EDS v2 body copy
+          </span>
+          <span
+            style={{
+              fontSize: '0.58rem',
+              textTransform: 'uppercase',
+              letterSpacing: '0.08em',
+              color: 'var(--doc-text-accent)',
+              fontWeight: 600,
+            }}
+          >
+            OVERLINE
+          </span>
+        </div>
+      );
+    case '/components/banner':
+      return (
+        <div
+          style={{
+            width: '164px',
+            padding: '6px 9px',
+            borderRadius: '4px',
+            background: '#d5eaf4',
+            border: '1px solid #0084c4',
+            color: '#004f75',
+            fontSize: '0.68rem',
+            fontWeight: 500,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '6px',
+          }}
+        >
+          <span>ⓘ Sync completed</span>
+          <span style={{ opacity: 0.7 }}>×</span>
+        </div>
+      );
+    case '/components/card':
+      return (
+        <div
+          style={{
+            width: '154px',
+            padding: '8px 10px',
+            borderRadius: '4px',
+            border: '1px solid var(--doc-border-default)',
+            background: 'var(--doc-bg-surface)',
+            boxShadow: 'var(--doc-shadow-sm)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '4px',
+          }}
+        >
+          <span style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--doc-text-primary)' }}>
+            Asset Card
+          </span>
+          <span style={{ fontSize: '0.64rem', color: 'var(--doc-text-secondary)' }}>
+            Header, content &amp; actions
+          </span>
+        </div>
+      );
     case '/components/badge-chip':
       return (
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>

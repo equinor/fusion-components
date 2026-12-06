@@ -6,6 +6,9 @@ export type WorkbenchSlug =
   | 'selection-controls'
   | 'text-inputs'
   | 'select'
+  | 'typography'
+  | 'banner'
+  | 'card'
   | 'badge-chip'
   | 'avatar'
   | 'progress'
@@ -366,6 +369,182 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           payload: '{ selected: SearchableDropdownResult }',
           description: 'Fired when a <fwc-searchable-dropdown> item is chosen.',
         },
+      ],
+    },
+  },
+  {
+    slug: 'typography',
+    title: 'Typography',
+    category: 'Display & Feedback',
+    description:
+      'EDS v2 typography scale covering headings, ingress, body variants, captions, overlines, semantic colors, and line clamping.',
+    tags: ['fwc-typography'],
+    webSubpath: '@equinor/fusion-components-web/typography',
+    reactSubpath: '@equinor/fusion-components-react/typography',
+    a2uiComponent: 'Text',
+    api: {
+      props: [
+        {
+          prop: 'variant',
+          attr: 'variant',
+          type: "'h1'–'h6' | 'ingress' | 'body_short' | 'body_long' | 'caption' | 'overline' | 'meta' | '*_bold' | '*_italic' | '*_link'",
+          defaultValue: "'body_short'",
+          description: 'EDS v2 typographic preset.',
+        },
+        {
+          prop: 'as',
+          attr: 'as',
+          type: "'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'span' | 'div'",
+          description: 'Optional semantic HTML element override.',
+        },
+        {
+          prop: 'tone / color',
+          attr: 'tone / color',
+          type: "'default' | 'strong' | 'subtle' | 'primary' | 'accent' | 'danger' | 'warning' | 'success' | 'disabled'",
+          defaultValue: "'default'",
+          description: 'EDS v2 semantic ink color.',
+        },
+        {
+          prop: 'bold / italic',
+          attr: 'bold / italic',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Force bold weight or italic style.',
+        },
+        {
+          prop: 'lines',
+          attr: 'lines',
+          type: 'number',
+          description: 'Clamp text to a maximum number of lines with ellipsis.',
+        },
+        {
+          prop: 'noWrap / nowrap',
+          attr: 'no-wrap / nowrap',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Single-line truncation with ellipsis.',
+        },
+      ],
+      slots: [
+        { slot: 'default', description: 'Text content rendered inside the semantic element.' },
+      ],
+    },
+  },
+  {
+    slug: 'banner',
+    title: 'Banner',
+    category: 'Display & Feedback',
+    description:
+      'Accessible status and alert banners with EDS v2 semantic surfaces, default per-tone icons, actions slot, and optional dismiss control.',
+    tags: ['fwc-banner'],
+    webSubpath: '@equinor/fusion-components-web/banner',
+    reactSubpath: '@equinor/fusion-components-react/banner',
+    stretchStage: true,
+    api: {
+      props: [
+        {
+          prop: 'tone / variant',
+          attr: 'tone / variant',
+          type: "'info' | 'warning' | 'danger' | 'success' | 'neutral'",
+          defaultValue: "'info'",
+          description: 'Semantic tone controlling surface, border, icon, and ARIA role.',
+        },
+        {
+          prop: 'icon',
+          attr: 'icon',
+          type: 'string',
+          description: 'Optional EDS icon name override (auto-defaults per tone).',
+        },
+        {
+          prop: 'message',
+          attr: 'message',
+          type: 'string',
+          description: 'Fallback message text when no default slot content is supplied.',
+        },
+        {
+          prop: 'dismissible',
+          attr: 'dismissible',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Render a dismiss icon button.',
+        },
+      ],
+      events: [
+        {
+          event: 'close / fusion-close',
+          reactProp: 'onClose / onFusionClose',
+          payload: '{ tone }',
+          description: 'Fired when the dismiss button is clicked.',
+        },
+      ],
+      slots: [
+        { slot: 'icon', description: 'Custom leading icon (Banner.Icon in React).' },
+        { slot: 'default', description: 'Banner message content (Banner.Message in React).' },
+        { slot: 'actions', description: 'Trailing action buttons (Banner.Actions in React).' },
+      ],
+    },
+  },
+  {
+    slug: 'card',
+    title: 'Card',
+    category: 'Display & Feedback',
+    description:
+      'Structured EDS v2 surface container with semantic variants, elevation levels, inset padding, interactive keyboard/hover affordance, and header/media/actions slots.',
+    tags: ['fwc-card'],
+    webSubpath: '@equinor/fusion-components-web/card',
+    reactSubpath: '@equinor/fusion-components-react/card',
+    a2uiComponent: 'Card',
+    stretchStage: true,
+    api: {
+      props: [
+        {
+          prop: 'variant',
+          attr: 'variant',
+          type: "'default' | 'info' | 'warning' | 'danger' | 'success'",
+          defaultValue: "'default'",
+          description: 'EDS v2 surface and border palette.',
+        },
+        {
+          prop: 'elevation',
+          attr: 'elevation',
+          type: "'none' | 'raised' | 'overlay'",
+          defaultValue: "'none'",
+          description: 'Surface shadow elevation level.',
+        },
+        {
+          prop: 'padding',
+          attr: 'padding',
+          type: "'none' | 'sm' | 'md' | 'lg'",
+          defaultValue: "'md'",
+          description: 'Internal inset padding scale.',
+        },
+        {
+          prop: 'interactive / clickable',
+          attr: 'interactive / clickable',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Enable hover border highlight, focus ring, and Enter/Space activation.',
+        },
+        {
+          prop: 'heading / subheading',
+          attr: 'heading / subheading',
+          type: 'string',
+          description: 'Built-in header title and subtitle when slot="header" is omitted.',
+        },
+      ],
+      events: [
+        {
+          event: 'fusion-click',
+          reactProp: 'onFusionClick',
+          payload: '{ variant, originalEvent }',
+          description: 'Fired when an interactive card is clicked or activated via keyboard.',
+        },
+      ],
+      slots: [
+        { slot: 'media', description: 'Full-bleed top media region (Card.Media).' },
+        { slot: 'header', description: 'Header row (Card.Header / Card.HeaderTitle).' },
+        { slot: 'default', description: 'Body content (Card.Content).' },
+        { slot: 'actions', description: 'Footer actions row (Card.Actions).' },
       ],
     },
   },

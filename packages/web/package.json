@@ -15,7 +15,9 @@
   "sideEffects": [
     "./dist/lib/avatar/index.js",
     "./dist/lib/badge/index.js",
+    "./dist/lib/banner/index.js",
     "./dist/lib/button/index.js",
+    "./dist/lib/card/index.js",
     "./dist/lib/checkbox/index.js",
     "./dist/lib/chip/index.js",
     "./dist/lib/divider/index.js",
@@ -34,6 +36,7 @@
     "./dist/lib/textarea/index.js",
     "./dist/lib/textinput/index.js",
     "./dist/lib/theme/index.js",
+    "./dist/lib/typography/index.js",
     "./dist/custom/date/index.js",
     "./dist/custom/intersection/index.js",
     "./dist/custom/layout/index.js",
@@ -67,9 +70,17 @@
       "types": "./dist/lib/badge/index.d.ts",
       "import": "./dist/lib/badge/index.js"
     },
+    "./banner": {
+      "types": "./dist/lib/banner/index.d.ts",
+      "import": "./dist/lib/banner/index.js"
+    },
     "./button": {
       "types": "./dist/lib/button/index.d.ts",
       "import": "./dist/lib/button/index.js"
+    },
+    "./card": {
+      "types": "./dist/lib/card/index.d.ts",
+      "import": "./dist/lib/card/index.js"
     },
     "./checkbox": {
       "types": "./dist/lib/checkbox/index.d.ts",
@@ -183,6 +194,10 @@
       "types": "./dist/lib/theme/index.d.ts",
       "import": "./dist/lib/theme/index.js"
     },
+    "./typography": {
+      "types": "./dist/lib/typography/index.d.ts",
+      "import": "./dist/lib/typography/index.js"
+    },
     "./tokens.css": "./dist/tokens.css",
     "./bundle": {
       "types": "./dist/index.d.ts",
@@ -204,9 +219,17 @@
       "types": "./dist/lib/badge/index.d.ts",
       "import": "./dist/bundle/badge.js"
     },
+    "./bundle/banner": {
+      "types": "./dist/lib/banner/index.d.ts",
+      "import": "./dist/bundle/banner.js"
+    },
     "./bundle/button": {
       "types": "./dist/lib/button/index.d.ts",
       "import": "./dist/bundle/button.js"
+    },
+    "./bundle/card": {
+      "types": "./dist/lib/card/index.d.ts",
+      "import": "./dist/bundle/card.js"
     },
     "./bundle/checkbox": {
       "types": "./dist/lib/checkbox/index.d.ts",
@@ -319,6 +342,10 @@
     "./bundle/theme": {
       "types": "./dist/lib/theme/index.d.ts",
       "import": "./dist/bundle/theme.js"
+    },
+    "./bundle/typography": {
+      "types": "./dist/lib/typography/index.d.ts",
+      "import": "./dist/bundle/typography.js"
     },
     "./bundle/tokens.css": "./dist/bundle/tokens.css"
   },

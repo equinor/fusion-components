@@ -13,7 +13,9 @@ await mkdir(outDir, { recursive: true });
 const WEB_LIB_MODULES = [
   'avatar',
   'badge',
+  'banner',
   'button',
+  'card',
   'checkbox',
   'chip',
   'divider',
@@ -32,6 +34,7 @@ const WEB_LIB_MODULES = [
   'textarea',
   'textinput',
   'theme',
+  'typography',
 ];
 
 const WEB_CUSTOM_MODULES = [

@@ -11,8 +11,10 @@ export const TAG_MODULE_MAP: Readonly<Record<string, string>> = {
   'fwc-theme': './theme.js',
   'fwc-avatar': './avatar.js',
   'fwc-badge': './badge.js',
+  'fwc-banner': './banner.js',
   'fwc-button': './button.js',
   'fwc-link-button': './button.js',
+  'fwc-card': './card.js',
   'fwc-checkbox': './checkbox.js',
   'fwc-chip': './chip.js',
   'fwc-divider': './divider.js',
@@ -37,6 +39,7 @@ export const TAG_MODULE_MAP: Readonly<Record<string, string>> = {
   'fwc-switch': './switch.js',
   'fwc-textarea': './textarea.js',
   'fwc-textinput': './textinput.js',
+  'fwc-typography': './typography.js',
 
   // Fusion custom & domain components
   'fwc-datetime': './date.js',

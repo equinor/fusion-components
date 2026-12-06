@@ -98,6 +98,29 @@ export const NAV_GROUPS: NavGroup[] = [
     title: 'Display & Feedback',
     items: [
       {
+        label: 'Typography',
+        href: '/components/typography',
+        category: 'Display & Feedback',
+        description: 'EDS v2 type scale headings, body copy, captions, and semantic tones.',
+        tags: ['fwc-typography'],
+        badge: 'A2UI',
+      },
+      {
+        label: 'Banner',
+        href: '/components/banner',
+        category: 'Display & Feedback',
+        description: 'Semantic status and alert banners with icons, actions, and dismiss.',
+        tags: ['fwc-banner'],
+      },
+      {
+        label: 'Card',
+        href: '/components/card',
+        category: 'Display & Feedback',
+        description: 'Structured EDS v2 surface cards with header, media, actions, and elevation.',
+        tags: ['fwc-card'],
+        badge: 'A2UI',
+      },
+      {
         label: 'Badge & Chip',
         href: '/components/badge-chip',
         category: 'Display & Feedback',

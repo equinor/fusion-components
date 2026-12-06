@@ -16,6 +16,14 @@ export {
   type FusionBadgeTone,
 } from './badge/index.js';
 export {
+  defineFusionBanner,
+  FUSION_BANNER_TAG,
+  FusionBanner,
+  type FusionBannerCloseDetail,
+  type FusionBannerTone,
+  type FusionBannerVariant,
+} from './banner/index.js';
+export {
   defineFusionButton,
   defineFusionLinkButton,
   FUSION_BUTTON_TAG,
@@ -30,6 +38,15 @@ export {
   type FusionLinkButtonTarget,
   type FusionLinkButtonVariant,
 } from './button/index.js';
+export {
+  defineFusionCard,
+  FUSION_CARD_TAG,
+  FusionCard,
+  type FusionCardClickDetail,
+  type FusionCardElevation,
+  type FusionCardPadding,
+  type FusionCardVariant,
+} from './card/index.js';
 export {
   defineFusionCheckbox,
   FUSION_CHECKBOX_TAG,
@@ -175,3 +192,12 @@ export {
   FusionTheme,
   type FusionThemeDensity,
 } from './theme/index.js';
+export {
+  defineFusionTypography,
+  FUSION_TYPOGRAPHY_TAG,
+  FusionTypography,
+  type FusionTypographyAs,
+  type FusionTypographyColor,
+  type FusionTypographyTone,
+  type FusionTypographyVariant,
+} from './typography/index.js';
