@@ -1,14 +1,14 @@
-# RFC: Declarative Fusion Framework Web Components (`@equinor/fusion-components-framework`)
+# RFC: Declarative Fusion Framework Web Components (`@equinor/fusion-components-web-framework`)
 
 - **Status**: Working Draft
-- **Target Package**: `packages/framework` (`@equinor/fusion-components-framework`)
-- **Related Packages**: `@equinor/fusion-components-web`, `@equinor/fusion-components-react`, `@equinor/fusion-components-a2ui`, `@equinor/fusion-components-markdown`
+- **Target Package**: `packages/framework` (`@equinor/fusion-components-web-framework`)
+- **Related Packages**: `@equinor/fusion-components-web`, `@equinor/fusion-components-react`, `@equinor/fusion-components-web-a2ui`, `@equinor/fusion-components-web-markdown`
 
 ---
 
 ## Summary
 
-This working document specifies a dedicated package, **`@equinor/fusion-components-framework`** (`packages/framework`), providing declarative `<fwc-framework>` and `<fwc-framework-*>` web components that bootstrap, compose, and distribute `@equinor/fusion-framework` module instances across any web host — Fusion Portal, standalone web apps, Foundry bot UIs, Copilot Cowork / Teams / MCP Apps, and zero-compile HTML pages — without introducing Fusion Framework runtime dependencies into the core UI component packages.
+This working document specifies a dedicated package, **`@equinor/fusion-components-web-framework`** (`packages/framework`), providing declarative `<fwc-framework>` and `<fwc-framework-*>` web components that bootstrap, compose, and distribute `@equinor/fusion-framework` module instances across any web host — Fusion Portal, standalone web apps, Foundry bot UIs, Copilot Cowork / Teams / MCP Apps, and zero-compile HTML pages — without introducing Fusion Framework runtime dependencies into the core UI component packages.
 
 ---
 
@@ -28,9 +28,9 @@ To keep portal continuity, dependency isolation, and trust boundaries immediatel
 
 Core UI packages (`packages/web`, `packages/react`, `packages/a2ui`, `packages/markdown`) MUST remain free of `@equinor/fusion-framework*` runtime dependencies.
 
-`packages/framework` (`@equinor/fusion-components-framework`) is introduced as an opt-in layer with strict pay-for-what-you-load boundaries aligned with `@equinor/fusion-framework`'s `FrameworkConfigurator`:
+`packages/framework` (`@equinor/fusion-components-web-framework`) is introduced as an opt-in layer with strict pay-for-what-you-load boundaries aligned with `@equinor/fusion-framework`'s `FrameworkConfigurator`:
 
-- **Core host (`@equinor/fusion-components-framework` / `./framework`)**: Wraps `FrameworkConfigurator`, which registers Fusion's **7 default core modules** (`event`, `auth`, `http`, `serviceDiscovery`, `services`, `context`, and `telemetry`), plus `lit` and `@lit/context`. Hosts configure those core modules directly on `<fwc-framework>` with zero extra boilerplate elements.
+- **Core host (`@equinor/fusion-components-web-framework` / `./framework`)**: Wraps `FrameworkConfigurator`, which registers Fusion's **7 default core modules** (`event`, `auth`, `http`, `serviceDiscovery`, `services`, `context`, and `telemetry`), plus `lit` and `@lit/context`. Hosts configure those core modules directly on `<fwc-framework>` with zero extra boilerplate elements.
 - **Optional module subpath exports**: Additional, non-default Fusion modules (and extra named HTTP clients) live behind dedicated subpath exports (for example `./http`, `./feature-flag`, `./bookmark`, `./signalr`, `./analytics`, `./navigation`, `./ai`, `./person-provider`, `./a2ui-host`) with explicit `sideEffects` metadata so bundlers include only the optional modules imported by the host.
 - **Zero-compile direct-DOM bundles (`dist/bundle/*.js`)**: Mirrors `packages/web` so non-bundled HTML shells, micro-frontends, or bot webviews can load `<fwc-framework>` plus only the optional `<fwc-framework-*>` module elements they need via `<script type="module">`.
 
@@ -150,7 +150,7 @@ Enforced separation of privileges:
 ## 6. Open Questions & Next Steps
 
 1. **POC Scope for `packages/framework`**:
-   - Scaffold `packages/framework` (`@equinor/fusion-components-framework`) with `<fwc-framework>` (configuring `FrameworkConfigurator`'s 7 default modules including `auth-mode` `inherit` / `popup` / `token-provider` / `mock`), `<fwc-framework-http>`, `<fwc-framework-feature-flag>`, and `<fwc-framework-person-provider>`.
+   - Scaffold `packages/framework` (`@equinor/fusion-components-web-framework`) with `<fwc-framework>` (configuring `FrameworkConfigurator`'s 7 default modules including `auth-mode` `inherit` / `popup` / `token-provider` / `mock`), `<fwc-framework-http>`, `<fwc-framework-feature-flag>`, and `<fwc-framework-person-provider>`.
    - Verify direct-DOM bundle sizes (`dist/bundle/framework.js` plus optional module bundles) and `@lit/context` resolution across separate module bundles.
 2. **Lean-Host Option (`ModulesConfigurator` vs Full `FrameworkConfigurator`)**:
    - The primary recommended design uses `FrameworkConfigurator` directly so `<fwc-framework>` configures all 7 default Fusion core modules out of the box and `slot="modules"` stays focused on optional/additional modules.

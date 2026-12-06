@@ -4,7 +4,7 @@ import { withBase } from '../utils/url.js';
 
 interface ImportBarProps {
   webImport: string;
-  reactImport: string;
+  reactImport?: string;
   bundleSrc: string;
   a2uiComponent?: string;
 }
@@ -18,7 +18,7 @@ export function ImportBar({ webImport, reactImport, bundleSrc, a2uiComponent }: 
   const snippet =
     mode === 'lit'
       ? `import '${webImport}';`
-      : mode === 'react'
+      : mode === 'react' && reactImport
         ? reactImport
         : `<script type="module" src="${bundleSrc}"></script>`;
 
@@ -42,15 +42,17 @@ export function ImportBar({ webImport, reactImport, bundleSrc, a2uiComponent }: 
         >
           Lit
         </button>
-        <button
-          type="button"
-          role="tab"
-          className="doc-segmented__btn"
-          aria-selected={mode === 'react'}
-          onClick={() => setMode('react')}
-        >
-          React
-        </button>
+        {reactImport && (
+          <button
+            type="button"
+            role="tab"
+            className="doc-segmented__btn"
+            aria-selected={mode === 'react'}
+            onClick={() => setMode('react')}
+          >
+            React
+          </button>
+        )}
         <button
           type="button"
           role="tab"

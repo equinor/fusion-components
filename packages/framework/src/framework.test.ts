@@ -1,5 +1,5 @@
-import type { ProcessableMessage } from '@equinor/fusion-components-a2ui';
-import { FUSION_A2UI_CATALOG_ID } from '@equinor/fusion-components-a2ui';
+import type { ProcessableMessage } from '@equinor/fusion-components-web-a2ui';
+import { FUSION_A2UI_CATALOG_ID } from '@equinor/fusion-components-web-a2ui';
 import type { Fusion } from '@equinor/fusion-framework';
 import { AppConfig, type AppManifest } from '@equinor/fusion-framework-module-app';
 import { LitElement } from 'lit';
@@ -89,7 +89,7 @@ afterEach(() => {
     undefined;
 });
 
-describe('@equinor/fusion-components-framework', () => {
+describe('@equinor/fusion-components-web-framework', () => {
   it('boots <fwc-framework auth-mode="mock"> and delivers Fusion via @lit/context', async () => {
     const host = document.createElement('fwc-framework') as FwcFrameworkElement;
     host.authMode = 'mock';

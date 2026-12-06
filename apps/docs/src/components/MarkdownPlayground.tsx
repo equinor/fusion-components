@@ -1,6 +1,6 @@
-import '@equinor/fusion-components-markdown';
-import type { FusionMarkdownEditor } from '@equinor/fusion-components-markdown/editor';
-import type { FusionMarkdownViewer } from '@equinor/fusion-components-markdown/viewer';
+import '@equinor/fusion-components-web-markdown';
+import type { FusionMarkdownEditor } from '@equinor/fusion-components-web-markdown/editor';
+import type { FusionMarkdownViewer } from '@equinor/fusion-components-web-markdown/viewer';
 import type { DetailedHTMLProps, HTMLAttributes } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { ApiReference, type ApiSpec } from './ApiReference.tsx';
@@ -33,7 +33,7 @@ Dedicated, isolated package for rich Markdown authoring and safe syntax-highligh
 - **Marked + Prism viewer** with DOM-based HTML sanitization (never corrupts code blocks!)
 
 \`\`\`tsx
-import '@equinor/fusion-components-markdown/viewer';
+import '@equinor/fusion-components-web-markdown/viewer';
 
 export function ReleaseNotes({ body }: { body: string }) {
   return <button onClick={() => console.log(body)}>Publish</button>;
@@ -180,13 +180,7 @@ export function MarkdownPlayground() {
             id: 'html',
             label: 'HTML / Lit',
             language: 'html',
-            code: `import '@equinor/fusion-components-markdown/editor';\nimport '@equinor/fusion-components-markdown/viewer';\n\n<fwc-markdown-editor\n  menu-size="${menuSize}"\n  min-height="320px"\n  menu-items="strong,em,bullet_list,ordered_list,blockquote,h1,h2,tx"\n></fwc-markdown-editor>\n\n<fwc-markdown-viewer></fwc-markdown-viewer>`,
-          },
-          {
-            id: 'react',
-            label: 'React (@equinor/fusion-components-markdown/react)',
-            language: 'tsx',
-            code: `import { MarkdownEditor, MarkdownViewer } from '@equinor/fusion-components-markdown/react';\n\nexport function NotesStudio({ value, onChange }) {\n  return (\n    <>\n      <MarkdownEditor value={value} menuSize="${menuSize}" minHeight="320px" onChange={(e) => onChange(e.detail.value)} />\n      <MarkdownViewer value={value} />\n    </>\n  );\n}`,
+            code: `import '@equinor/fusion-components-web-markdown/editor';\nimport '@equinor/fusion-components-web-markdown/viewer';\n\n<fwc-markdown-editor\n  menu-size="${menuSize}"\n  min-height="320px"\n  menu-items="strong,em,bullet_list,ordered_list,blockquote,h1,h2,tx"\n></fwc-markdown-editor>\n\n<fwc-markdown-viewer></fwc-markdown-viewer>`,
           },
           {
             id: 'bundle',

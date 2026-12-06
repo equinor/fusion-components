@@ -152,7 +152,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@equinor/fusion-components-a2ui": "workspace:*",
+    "@equinor/fusion-components-web-a2ui": "workspace:*",
     "@equinor/fusion-components-web": "workspace:*",
     "@lit/react": "^1.0.8"
   },
