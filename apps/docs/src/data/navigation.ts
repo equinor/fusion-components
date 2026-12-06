@@ -183,6 +183,22 @@ export const NAV_GROUPS: NavGroup[] = [
         description: 'Floating UI anchored popovers and dropdown menus.',
         tags: ['fwc-popover', 'fwc-menu'],
       },
+      {
+        label: 'Dialog',
+        href: '/components/dialog',
+        category: 'Overlays & Lists',
+        description:
+          'Native <dialog> modal with responsive sizes, EDS v2 Light/Dark tokens, and compound React helpers.',
+        tags: ['fwc-dialog'],
+      },
+      {
+        label: 'SideSheet',
+        href: '/components/side-sheet',
+        category: 'Overlays & Lists',
+        description:
+          'Resizable slide-over panel with pointer-event drag handle, fullscreen toggle, and EDS v2 tokens.',
+        tags: ['fwc-side-sheet'],
+      },
     ],
   },
   {

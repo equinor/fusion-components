@@ -471,6 +471,125 @@ function MiniPreview({ href }: { href: string }) {
           </div>
         </div>
       );
+    case '/components/dialog':
+      return (
+        <div
+          style={{
+            width: '154px',
+            borderRadius: '6px',
+            border: '1px solid var(--doc-border-default)',
+            background: 'var(--doc-bg-surface)',
+            boxShadow: 'var(--doc-shadow-sm)',
+            overflow: 'hidden',
+          }}
+        >
+          <div
+            style={{
+              padding: '5px 8px',
+              borderBottom: '1px solid var(--doc-border-subtle)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              fontSize: '0.66rem',
+              fontWeight: 600,
+              color: 'var(--doc-text-primary)',
+            }}
+          >
+            <span>Publish plan</span>
+            <span style={{ color: 'var(--doc-text-muted)' }}>✕</span>
+          </div>
+          <div
+            style={{
+              padding: '6px 8px',
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: '5px',
+            }}
+          >
+            <span
+              style={{
+                padding: '2px 7px',
+                borderRadius: '3px',
+                border: '1px solid var(--doc-border-default)',
+                fontSize: '0.6rem',
+                color: 'var(--doc-text-secondary)',
+              }}
+            >
+              Cancel
+            </span>
+            <span
+              style={{
+                padding: '2px 7px',
+                borderRadius: '3px',
+                background: 'var(--doc-brand-moss)',
+                color: 'var(--doc-text-on-accent)',
+                fontSize: '0.6rem',
+                fontWeight: 600,
+              }}
+            >
+              Confirm
+            </span>
+          </div>
+        </div>
+      );
+    case '/components/side-sheet':
+      return (
+        <div
+          style={{
+            width: '154px',
+            height: '58px',
+            borderRadius: '6px',
+            border: '1px solid var(--doc-border-default)',
+            background: 'rgba(0, 0, 0, 0.14)',
+            overflow: 'hidden',
+            display: 'flex',
+            justifyContent: 'flex-end',
+          }}
+        >
+          <div
+            style={{
+              width: '104px',
+              height: '100%',
+              background: 'var(--doc-bg-surface)',
+              borderLeft: '2px solid var(--doc-brand-moss)',
+              padding: '6px 7px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '4px',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                fontSize: '0.64rem',
+                fontWeight: 600,
+                color: 'var(--doc-text-primary)',
+              }}
+            >
+              <span>Inspector</span>
+              <span style={{ color: 'var(--doc-text-muted)' }}>✕</span>
+            </div>
+            <div
+              style={{
+                height: '5px',
+                width: '78%',
+                borderRadius: '2px',
+                background: 'var(--doc-border-subtle)',
+              }}
+            />
+            <div
+              style={{
+                height: '5px',
+                width: '56%',
+                borderRadius: '2px',
+                background: 'var(--doc-border-subtle)',
+              }}
+            />
+          </div>
+        </div>
+      );
     case '/components/layout-page':
       return (
         <div

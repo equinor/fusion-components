@@ -12,10 +12,12 @@ import {
   Checkbox,
   Chip,
   CircularProgress,
+  Dialog,
   Divider,
   FormField,
   Icon,
   IconButton,
+  SideSheet,
   Skeleton,
   StarProgress,
   Switch,
@@ -284,5 +286,96 @@ describe('Fusion React wrappers', () => {
     card?.shadowRoot?.querySelector<HTMLElement>('.card')?.click();
     expect(onCardClick).toHaveBeenCalledTimes(1);
     expect(onCardClick.mock.calls[0]?.[0].detail.variant).toBe('info');
+  });
+
+  it('renders compound Dialog wrapper and forwards onClose', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    activeUnmount = () => {
+      act(() => root.unmount());
+    };
+
+    const onClose = vi.fn();
+    await act(async () => {
+      root.render(
+        <Dialog open isDismissable size="lg" onClose={onClose}>
+          <Dialog.Header>
+            <Dialog.Title>Publish plan</Dialog.Title>
+          </Dialog.Header>
+          <Dialog.CustomContent scrollable>
+            <p>Review before publishing.</p>
+          </Dialog.CustomContent>
+          <Dialog.Actions>
+            <Button variant="outlined">Cancel</Button>
+            <Button variant="contained">Publish</Button>
+          </Dialog.Actions>
+        </Dialog>,
+      );
+    });
+
+    const dialogEl = container.querySelector('fwc-dialog');
+    expect(dialogEl).not.toBeNull();
+    await dialogEl?.updateComplete;
+    expect(dialogEl?.open).toBe(true);
+    expect(dialogEl?.getAttribute('size')).toBe('lg');
+    expect(dialogEl?.querySelector('[slot="header"] h2')?.textContent).toBe('Publish plan');
+    expect(dialogEl?.querySelector('[slot="actions"]')).not.toBeNull();
+
+    dialogEl?.shadowRoot?.querySelector<HTMLElement>('.close-btn')?.click();
+    await dialogEl?.updateComplete;
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose.mock.calls[0]?.[0].detail.reason).toBe('close-button');
+  });
+
+  it('renders compound SideSheet wrapper matching fusion-react-side-sheet API', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    activeUnmount = () => {
+      act(() => root.unmount());
+    };
+
+    const onClose = vi.fn();
+    await act(async () => {
+      root.render(
+        <SideSheet
+          isOpen
+          isDismissable
+          minWidth={520}
+          enableFullscreen
+          animate={false}
+          onClose={onClose}
+        >
+          <SideSheet.Indicator color="#007079" />
+          <SideSheet.Title title="Artifact Inspector" />
+          <SideSheet.SubTitle subTitle="Hindsight memory & graph" />
+          <SideSheet.Actions>
+            <IconButton icon="refresh" label="Refresh" />
+          </SideSheet.Actions>
+          <SideSheet.Content>
+            <p>Details body</p>
+          </SideSheet.Content>
+        </SideSheet>,
+      );
+    });
+
+    const sheetEl = container.querySelector('fwc-side-sheet');
+    expect(sheetEl).not.toBeNull();
+    await sheetEl?.updateComplete;
+    expect(sheetEl?.open).toBe(true);
+    expect(sheetEl?.animated).toBe(false);
+    expect(sheetEl?.currentWidth).toBe(520);
+    expect(sheetEl?.querySelector('[slot="title"]')?.textContent).toBe('Artifact Inspector');
+    expect(sheetEl?.querySelector('[slot="subtitle"]')?.textContent).toBe(
+      'Hindsight memory & graph',
+    );
+    expect(sheetEl?.querySelector('[slot="indicator"]')).not.toBeNull();
+    expect(sheetEl?.querySelector('[slot="actions"]')).not.toBeNull();
+
+    sheetEl?.shadowRoot?.querySelector<HTMLElement>('[part="close-button"]')?.click();
+    await sheetEl?.updateComplete;
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose.mock.calls[0]?.[0].detail.reason).toBe('close-button');
   });
 });

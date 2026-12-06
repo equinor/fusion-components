@@ -63,6 +63,14 @@ export {
   type FusionChipVariant,
 } from './chip/index.js';
 export {
+  defineFusionDialog,
+  FUSION_DIALOG_TAG,
+  FusionDialog,
+  type FusionDialogCloseDetail,
+  type FusionDialogCloseReason,
+  type FusionDialogSize,
+} from './dialog/index.js';
+export {
   defineFusionDivider,
   FUSION_DIVIDER_TAG,
   FusionDivider,
@@ -156,6 +164,14 @@ export {
   FUSION_SELECT_TAG,
   FusionSelect,
 } from './select/index.js';
+export {
+  defineFusionSideSheet,
+  FUSION_SIDE_SHEET_TAG,
+  FusionSideSheet,
+  type FusionSideSheetCloseDetail,
+  type FusionSideSheetCloseReason,
+  type FusionSideSheetResizeDetail,
+} from './side-sheet/index.js';
 export {
   defineFusionSkeleton,
   FUSION_SKELETON_TAG,

@@ -15,6 +15,8 @@ export type WorkbenchSlug =
   | 'utilities'
   | 'list'
   | 'overlays'
+  | 'dialog'
+  | 'side-sheet'
   | 'layout-page'
   | 'dates';
 
@@ -865,6 +867,198 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           description: 'Trigger element on <fwc-popover>; list items on <fwc-menu>.',
         },
         { slot: 'popover', description: 'Floating popover content (hidden cleanly until opened).' },
+      ],
+    },
+  },
+  {
+    slug: 'dialog',
+    title: 'Dialog',
+    category: 'Overlays & Lists',
+    description:
+      'Native HTML <dialog> modal with comfortable responsive sizing (sm/md/lg/full), Escape & backdrop dismissal, EDS v2 Light/Dark tokens, and compound React helpers.',
+    tags: ['fwc-dialog'],
+    webSubpath: '@equinor/fusion-components-web/dialog',
+    reactSubpath: '@equinor/fusion-components-react/dialog',
+    api: {
+      props: [
+        {
+          prop: 'open',
+          attr: 'open',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Controls whether the modal dialog is open.',
+        },
+        {
+          prop: 'size',
+          attr: 'size',
+          type: "'sm' | 'md' | 'lg' | 'full'",
+          defaultValue: "'md'",
+          description:
+            'Responsive width preset (sm: 420px, md: 560px, lg: 780px, full: calc(100vw - 3rem)).',
+        },
+        {
+          prop: 'dismissible / isDismissable',
+          attr: 'dismissible / is-dismissable',
+          type: 'boolean',
+          defaultValue: 'true',
+          description: 'Allows closing via backdrop click and Escape key.',
+        },
+        {
+          prop: 'closable / showClose',
+          attr: 'closable / show-close',
+          type: 'boolean',
+          defaultValue: 'true',
+          description: 'Renders the built-in top-right close icon button.',
+        },
+        {
+          prop: 'heading',
+          attr: 'heading',
+          type: 'string',
+          defaultValue: 'undefined',
+          description: 'Heading text shown when slot="header" is not provided.',
+        },
+      ],
+      events: [
+        {
+          event: 'close / fusion-close',
+          reactProp: 'onClose / onFusionClose',
+          payload: "{ reason: 'escape' | 'backdrop' | 'close-button' | 'api' }",
+          description: 'Emitted whenever the dialog closes.',
+        },
+        {
+          event: 'cancel',
+          reactProp: 'onCancel',
+          payload: 'void',
+          description: 'Cancelable event dispatched before Escape dismissal.',
+        },
+      ],
+      slots: [
+        { slot: 'header', description: 'Custom header content (or Dialog.Header / Dialog.Title).' },
+        { slot: '(default)', description: 'Scrollable main dialog body content.' },
+        { slot: 'actions', description: 'Right-aligned footer action buttons (Dialog.Actions).' },
+      ],
+      tokens: [
+        {
+          token: '--fwc-dialog-width',
+          defaultValue: 'min(560px, calc(100vw - 2rem))',
+          description: 'Override dialog panel width.',
+        },
+        {
+          token: '--fwc-dialog-max-width',
+          defaultValue: 'calc(100vw - 2rem)',
+          description: 'Maximum dialog panel width.',
+        },
+        {
+          token: '--fwc-dialog-backdrop',
+          defaultValue: 'rgba(0, 0, 0, 0.48)',
+          description: 'Native ::backdrop scrim color.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'side-sheet',
+    title: 'SideSheet',
+    category: 'Overlays & Lists',
+    description:
+      'Slide-over right-anchored panel ported from @equinor/fusion-react-side-sheet with native Pointer Events drag resizing, fullscreen toggle, portal header offset, and full EDS v2 Light/Dark support.',
+    tags: ['fwc-side-sheet'],
+    webSubpath: '@equinor/fusion-components-web/side-sheet',
+    reactSubpath: '@equinor/fusion-components-react/side-sheet',
+    api: {
+      props: [
+        {
+          prop: 'open / isOpen',
+          attr: 'open / is-open',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Controls visibility of the side sheet.',
+        },
+        {
+          prop: 'dismissible / isDismissable',
+          attr: 'dismissible / is-dismissable',
+          type: 'boolean',
+          defaultValue: 'true',
+          description: 'Allows closing via scrim click and Escape key.',
+        },
+        {
+          prop: 'modal',
+          attr: 'modal',
+          type: 'boolean',
+          defaultValue: 'true',
+          description: 'Renders backdrop scrim behind the side sheet when true.',
+        },
+        {
+          prop: 'minWidth',
+          attr: 'min-width',
+          type: 'number',
+          defaultValue: '480',
+          description: 'Minimum panel width in pixels.',
+        },
+        {
+          prop: 'width / maxWidth',
+          attr: 'width / max-width',
+          type: 'number',
+          defaultValue: 'minWidth / viewport',
+          description: 'Optional initial width and upper resize bound in pixels.',
+        },
+        {
+          prop: 'enableFullscreen',
+          attr: 'enable-fullscreen',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Shows the built-in fullscreen toggle button in the header.',
+        },
+        {
+          prop: 'animated (React: animate)',
+          attr: 'animate',
+          type: 'boolean',
+          defaultValue: 'true',
+          description: 'Enables slide-in and scrim fade animations.',
+        },
+        {
+          prop: 'heading / subHeading / indicatorColor',
+          attr: 'heading / sub-heading / indicator-color',
+          type: 'string',
+          defaultValue: 'undefined',
+          description: 'Convenience header title, subtitle, and indicator accent bar color.',
+        },
+      ],
+      events: [
+        {
+          event: 'close / fusion-close',
+          reactProp: 'onClose / onFusionClose',
+          payload: "{ reason: 'escape' | 'backdrop' | 'close-button' | 'api' }",
+          description: 'Emitted when the side sheet closes.',
+        },
+        {
+          event: 'resize / fusion-resize',
+          reactProp: 'onResize / onFusionResize',
+          payload: '{ width: number }',
+          description: 'Emitted when left-edge pointer or keyboard resizing completes.',
+        },
+      ],
+      slots: [
+        { slot: 'indicator', description: 'Vertical colored accent bar (SideSheet.Indicator).' },
+        { slot: 'title', description: 'Header title (SideSheet.Title).' },
+        { slot: 'subtitle', description: 'Header subtitle (SideSheet.SubTitle).' },
+        {
+          slot: 'actions',
+          description: 'Header actions left of fullscreen/close (SideSheet.Actions).',
+        },
+        { slot: '(default)', description: 'Scrollable content body (SideSheet.Content).' },
+      ],
+      tokens: [
+        {
+          token: '--fwc-side-sheet-top',
+          defaultValue: 'var(--header-height, 0px)',
+          description: 'Top offset below a Fusion Portal header.',
+        },
+        {
+          token: '--fwc-side-sheet-backdrop',
+          defaultValue: 'rgba(0, 0, 0, 0.48)',
+          description: 'Backdrop scrim color in modal mode.',
+        },
       ],
     },
   },

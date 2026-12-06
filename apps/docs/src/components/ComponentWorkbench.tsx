@@ -10,6 +10,7 @@ import {
   CircularProgress,
   DateRange,
   DateTime,
+  Dialog,
   Divider,
   DotsProgress,
   FormField,
@@ -27,6 +28,7 @@ import {
   type FusionChipColor,
   type FusionChipSize,
   type FusionChipVariant,
+  type FusionDialogSize,
   type FusionIconButtonColor,
   type FusionIconButtonSize,
   type FusionPopoverPlacement,
@@ -53,6 +55,7 @@ import {
   SearchableDropdown,
   SearchableDropdownProvider,
   Select,
+  SideSheet,
   Skeleton,
   StarProgress,
   Switch,
@@ -248,6 +251,22 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
   const [popoverPlacement, setPopoverPlacement] = useState<FusionPopoverPlacement>('bottom-start');
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState<HTMLDivElement | null>(null);
+
+  // Dialog
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogSize, setDialogSize] = useState<FusionDialogSize>('md');
+  const [dialogDismissible, setDialogDismissible] = useState(true);
+  const [dialogClosable, setDialogClosable] = useState(true);
+
+  // SideSheet
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetDismissible, setSheetDismissible] = useState(true);
+  const [sheetModal, setSheetModal] = useState(true);
+  const [sheetFullscreen, setSheetFullscreen] = useState(true);
+  const [sheetAnimate, setSheetAnimate] = useState(true);
+  const [sheetMinWidth, setSheetMinWidth] = useState(480);
+  const [sheetIndicator, setSheetIndicator] = useState('#007079');
+  const [sheetLastWidth, setSheetLastWidth] = useState<number | null>(null);
 
   // Layout & Page
   const [layoutSidebar, setLayoutSidebar] = useState(true);
@@ -969,6 +988,76 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             },
           },
         ];
+      case 'dialog':
+        return [
+          {
+            id: 'dlg-md',
+            label: 'Medium (560px)',
+            apply: () => {
+              setDialogSize('md');
+              setDialogDismissible(true);
+              setDialogClosable(true);
+              setDialogOpen(true);
+            },
+          },
+          {
+            id: 'dlg-lg',
+            label: 'Large Form (780px)',
+            apply: () => {
+              setDialogSize('lg');
+              setDialogDismissible(true);
+              setDialogClosable(true);
+              setDialogOpen(true);
+            },
+          },
+          {
+            id: 'dlg-blocking',
+            label: 'Non-dismissible',
+            apply: () => {
+              setDialogSize('sm');
+              setDialogDismissible(false);
+              setDialogClosable(false);
+              setDialogOpen(true);
+            },
+          },
+        ];
+      case 'side-sheet':
+        return [
+          {
+            id: 'ss-default',
+            label: 'Default (480px + Fullscreen)',
+            apply: () => {
+              setSheetMinWidth(480);
+              setSheetModal(true);
+              setSheetDismissible(true);
+              setSheetFullscreen(true);
+              setSheetIndicator('#007079');
+              setSheetOpen(true);
+            },
+          },
+          {
+            id: 'ss-wide',
+            label: 'Wide Inspector (640px)',
+            apply: () => {
+              setSheetMinWidth(640);
+              setSheetModal(true);
+              setSheetFullscreen(true);
+              setSheetIndicator('#243746');
+              setSheetOpen(true);
+            },
+          },
+          {
+            id: 'ss-nonblocking',
+            label: 'Non-blocking Docked',
+            apply: () => {
+              setSheetMinWidth(420);
+              setSheetModal(false);
+              setSheetDismissible(true);
+              setSheetIndicator('#eb0000');
+              setSheetOpen(true);
+            },
+          },
+        ];
       case 'dates':
         return [
           { id: 'dt', label: 'DateTime', apply: () => setRangeVariant('datetime') },
@@ -1318,6 +1407,50 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             label: 'Zero-Compile HTML',
             language: 'html',
             code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/theme.js"></script>\n<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/popover.js"></script>\n\n<fwc-theme>\n  <fwc-popover placement="${popoverPlacement}">\n    <fwc-button variant="outlined">Toggle popover</fwc-button>\n    <div slot="popover">Anchored via @floating-ui/dom</div>\n  </fwc-popover>\n</fwc-theme>`,
+          },
+        ];
+
+      case 'dialog':
+        return [
+          {
+            id: 'html',
+            label: 'HTML / Lit',
+            language: 'html',
+            code: `import '@equinor/fusion-components-web/dialog';\nimport '@equinor/fusion-components-web/button';\n\n<fwc-dialog\n  size="${dialogSize}"${dialogOpen ? '\n  open' : ''}${dialogDismissible ? '' : '\n  dismissible="false"'}${dialogClosable ? '' : '\n  closable="false"'}\n  heading="Publish delivery plan"\n>\n  <p>Confirm the changes before publishing to GitHub.</p>\n  <div slot="actions">\n    <fwc-button variant="outlined">Cancel</fwc-button>\n    <fwc-button variant="contained">Publish</fwc-button>\n  </div>\n</fwc-dialog>`,
+          },
+          {
+            id: 'react',
+            label: 'React (@lit/react)',
+            language: 'tsx',
+            code: `import { Dialog } from '@equinor/fusion-components-react/dialog';\nimport { Button } from '@equinor/fusion-components-react/button';\n\n<Dialog\n  open={open}\n  size="${dialogSize}"\n  isDismissable={${dialogDismissible}}\n  closable={${dialogClosable}}\n  onClose={() => setOpen(false)}\n>\n  <Dialog.Header>\n    <Dialog.Title>Publish delivery plan</Dialog.Title>\n  </Dialog.Header>\n  <Dialog.CustomContent>\n    <p>Confirm the changes before publishing to GitHub.</p>\n  </Dialog.CustomContent>\n  <Dialog.Actions>\n    <Button variant="outlined" onFusionClick={() => setOpen(false)}>Cancel</Button>\n    <Button variant="contained" onFusionClick={() => setOpen(false)}>Publish</Button>\n  </Dialog.Actions>\n</Dialog>`,
+          },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>\n\n<fwc-theme>\n  <fwc-dialog open size="${dialogSize}" heading="Publish delivery plan">\n    <p>Confirm the changes before publishing to GitHub.</p>\n  </fwc-dialog>\n</fwc-theme>`,
+          },
+        ];
+
+      case 'side-sheet':
+        return [
+          {
+            id: 'html',
+            label: 'HTML / Lit',
+            language: 'html',
+            code: `import '@equinor/fusion-components-web/side-sheet';\n\n<fwc-side-sheet${sheetOpen ? '\n  open' : ''}\n  min-width="${sheetMinWidth}"${sheetDismissible ? '' : '\n  dismissible="false"'}${sheetModal ? '' : '\n  modal="false"'}${sheetFullscreen ? '\n  enable-fullscreen' : ''}${sheetAnimate ? '' : '\n  animate="false"'}\n  indicator-color="${sheetIndicator}"\n  heading="Artifact Inspector"\n  sub-heading="Drag the left edge to resize"\n>\n  <p>Inspect details without leaving the main workspace.</p>\n</fwc-side-sheet>`,
+          },
+          {
+            id: 'react',
+            label: 'React (@lit/react)',
+            language: 'tsx',
+            code: `import { SideSheet } from '@equinor/fusion-components-react/side-sheet';\n\n<SideSheet\n  isOpen={open}\n  isDismissable={${sheetDismissible}}\n  modal={${sheetModal}}\n  minWidth={${sheetMinWidth}}\n  enableFullscreen={${sheetFullscreen}}\n  animate={${sheetAnimate}}\n  onClose={() => setOpen(false)}\n>\n  <SideSheet.Indicator color="${sheetIndicator}" />\n  <SideSheet.Title title="Artifact Inspector" />\n  <SideSheet.SubTitle subTitle="Drag the left edge to resize" />\n  <SideSheet.Content>\n    <p>Inspect details without leaving the main workspace.</p>\n  </SideSheet.Content>\n</SideSheet>`,
+          },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>\n\n<fwc-theme>\n  <fwc-side-sheet open min-width="${sheetMinWidth}" enable-fullscreen heading="Artifact Inspector">\n    <p>Drag the left edge handle to resize.</p>\n  </fwc-side-sheet>\n</fwc-theme>`,
           },
         ];
 
@@ -1869,6 +2002,130 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
                 <ListItem value="archive">Archive item</ListItem>
               </Menu>
             </div>
+          </div>
+        );
+
+      case 'dialog':
+        return (
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+            <Button
+              variant="contained"
+              onFusionClick={() => {
+                setDialogOpen(true);
+                pushEvent('dialog:open', { size: dialogSize });
+              }}
+            >
+              Open {dialogSize.toUpperCase()} dialog
+            </Button>
+            <Dialog
+              open={dialogOpen}
+              size={dialogSize}
+              isDismissable={dialogDismissible}
+              closable={dialogClosable}
+              onClose={(e) => {
+                setDialogOpen(false);
+                pushEvent('dialog:close', e.detail);
+              }}
+            >
+              <Dialog.Header>
+                <Dialog.Title>Publish delivery plan</Dialog.Title>
+              </Dialog.Header>
+              <Dialog.CustomContent>
+                <p style={{ marginTop: 0 }}>
+                  <code>&lt;fwc-dialog&gt;</code> uses the native HTML <code>&lt;dialog&gt;</code>{' '}
+                  element for top-layer stacking, focus trapping, and EDS v2 Light/Dark styling.
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <TextInput label="Release title" value="Fusion Components v0.2" outlined />
+                  <TextArea
+                    label="Summary notes"
+                    value="Added responsive Dialog and resizable SideSheet components."
+                    outlined
+                    rows={3}
+                  />
+                </div>
+              </Dialog.CustomContent>
+              <Dialog.Actions>
+                <Button
+                  variant="outlined"
+                  onFusionClick={() => {
+                    setDialogOpen(false);
+                    pushEvent('dialog:action', { action: 'cancel' });
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="contained"
+                  onFusionClick={() => {
+                    setDialogOpen(false);
+                    pushEvent('dialog:action', { action: 'publish' });
+                  }}
+                >
+                  Publish
+                </Button>
+              </Dialog.Actions>
+            </Dialog>
+          </div>
+        );
+
+      case 'side-sheet':
+        return (
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+            <Button
+              variant="contained"
+              onFusionClick={() => {
+                setSheetOpen(true);
+                pushEvent('side-sheet:open', { minWidth: sheetMinWidth });
+              }}
+            >
+              Open SideSheet
+            </Button>
+            {sheetLastWidth !== null && (
+              <Badge tone="info" emphasis="subtle">
+                Resized: {sheetLastWidth}px
+              </Badge>
+            )}
+            <SideSheet
+              isOpen={sheetOpen}
+              isDismissable={sheetDismissible}
+              modal={sheetModal}
+              minWidth={sheetMinWidth}
+              enableFullscreen={sheetFullscreen}
+              animate={sheetAnimate}
+              onClose={(e) => {
+                setSheetOpen(false);
+                pushEvent('side-sheet:close', e.detail);
+              }}
+              onResize={(e) => {
+                setSheetLastWidth(e.detail.width);
+                pushEvent('side-sheet:resize', e.detail);
+              }}
+            >
+              <SideSheet.Indicator color={sheetIndicator} />
+              <SideSheet.Title title="Artifact Inspector" />
+              <SideSheet.SubTitle subTitle="Drag the left edge handle to resize" />
+              <SideSheet.Actions>
+                <IconButton
+                  icon="refresh"
+                  size="small"
+                  color="neutral"
+                  label="Refresh"
+                  onFusionClick={() => pushEvent('side-sheet:action', { action: 'refresh' })}
+                />
+              </SideSheet.Actions>
+              <SideSheet.Content>
+                <p style={{ marginTop: 0 }}>
+                  Ported from <code>@equinor/fusion-react-side-sheet</code> with native Pointer
+                  Events resizing, fullscreen toggle, and EDS v2 Light &amp; Dark surface tokens.
+                </p>
+                <Divider />
+                <p>
+                  Try dragging the double-bar handle along the left edge or toggling fullscreen from
+                  the header bar.
+                </p>
+              </SideSheet.Content>
+            </SideSheet>
           </div>
         );
 
@@ -2503,6 +2760,60 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
               </select>
             </div>
             <ToggleKnob label="Menu open" checked={menuOpen} onChange={setMenuOpen} />
+          </>
+        );
+
+      case 'dialog':
+        return (
+          <>
+            <ToggleKnob label="Open" checked={dialogOpen} onChange={setDialogOpen} />
+            <SegmentedKnob
+              label="Size"
+              value={dialogSize}
+              options={['sm', 'md', 'lg', 'full'] as const}
+              onChange={setDialogSize}
+            />
+            <ToggleKnob
+              label="Dismissible (Escape/backdrop)"
+              checked={dialogDismissible}
+              onChange={setDialogDismissible}
+            />
+            <ToggleKnob
+              label="Show close button"
+              checked={dialogClosable}
+              onChange={setDialogClosable}
+            />
+          </>
+        );
+
+      case 'side-sheet':
+        return (
+          <>
+            <ToggleKnob label="Open" checked={sheetOpen} onChange={setSheetOpen} />
+            <ToggleKnob
+              label="Dismissible (Escape/scrim)"
+              checked={sheetDismissible}
+              onChange={setSheetDismissible}
+            />
+            <ToggleKnob label="Modal scrim" checked={sheetModal} onChange={setSheetModal} />
+            <ToggleKnob
+              label="Enable fullscreen"
+              checked={sheetFullscreen}
+              onChange={setSheetFullscreen}
+            />
+            <ToggleKnob label="Animate" checked={sheetAnimate} onChange={setSheetAnimate} />
+            <SegmentedKnob
+              label="Min width"
+              value={String(sheetMinWidth)}
+              options={['360', '480', '640'] as const}
+              onChange={(v) => setSheetMinWidth(Number(v))}
+            />
+            <SegmentedKnob
+              label="Indicator"
+              value={sheetIndicator}
+              options={['#007079', '#243746', '#eb0000'] as const}
+              onChange={setSheetIndicator}
+            />
           </>
         );
 
