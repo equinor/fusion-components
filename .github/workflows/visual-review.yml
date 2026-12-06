@@ -61,7 +61,7 @@ jobs:
         run: |
           mkdir -p .visual-review/baselines
           if git fetch --depth=1 origin gh-pages 2>/dev/null; then
-            if git ls-tree -d FETCH_HEAD baselines >/dev/null 2>&1; then
+            if [ -n "$(git ls-tree -d FETCH_HEAD baselines)" ]; then
               git archive FETCH_HEAD baselines | tar -x -C .visual-review
             fi
           fi
