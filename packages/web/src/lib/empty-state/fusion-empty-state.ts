@@ -121,8 +121,8 @@ export class FusionEmptyState extends LitElement {
     .heading {
       margin: 0;
       color: var(--eds-color-text-neutral-strong, #1d1d1d);
-      font-size: var(--eds-typography-heading-sm-font-size, 1.125rem);
-      line-height: var(--eds-typography-heading-sm-line-height, 1.5rem);
+      font-size: var(--eds-typography-header-lg-font-size, 1.125rem);
+      line-height: var(--eds-typography-header-lg-line-height-default, 1.5rem);
       font-weight: 600;
     }
 

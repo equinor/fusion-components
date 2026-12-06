@@ -12,6 +12,7 @@ export type {
 export {
   defineFusionA2uiSurface,
   FUSION_A2UI_SURFACE_TAG,
+  type FusionA2uiDataChangeDetail,
   type FusionA2uiErrorDetail,
   FusionA2uiSurface,
 } from './fusion-a2ui-surface.js';

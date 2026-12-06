@@ -42,6 +42,8 @@ export class FusionTabs extends LitElement {
     :host {
       display: block;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       box-sizing: border-box;
       font-family: inherit;
       color: var(--eds-color-text-neutral-strong, #3d3d3d);
@@ -52,7 +54,12 @@ export class FusionTabs extends LitElement {
       align-items: stretch;
       position: relative;
       box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
       min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
     }
 
     :host([display-line]) .tablist {
@@ -63,13 +70,7 @@ export class FusionTabs extends LitElement {
       margin-bottom: -2px;
     }
 
-    :host([scrollable]) .tablist {
-      overflow-x: auto;
-      overflow-y: hidden;
-      scrollbar-width: thin;
-    }
-
-    :host([scrollable]) ::slotted(fwc-tab) {
+    ::slotted(fwc-tab) {
       flex-shrink: 0;
     }
 
@@ -95,6 +96,8 @@ export class FusionTabs extends LitElement {
 
     .panels {
       display: block;
+      max-width: 100%;
+      min-width: 0;
       box-sizing: border-box;
     }
   `;

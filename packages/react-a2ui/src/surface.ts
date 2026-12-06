@@ -6,6 +6,7 @@ import {
 import {
   type ActionPayload,
   FUSION_A2UI_SURFACE_TAG,
+  type FusionA2uiDataChangeDetail,
   type FusionA2uiErrorDetail,
   FusionA2uiSurface,
   type ProcessableMessage,
@@ -19,9 +20,15 @@ export const A2uiSurface = /* @__PURE__ */ createComponent({
   react: React,
   events: {
     onAction: 'fusion-a2ui-action' as EventName<CustomEvent<ActionPayload>>,
+    onDataChange: 'fusion-a2ui-data-change' as EventName<CustomEvent<FusionA2uiDataChangeDetail>>,
     onError: 'fusion-a2ui-error' as EventName<CustomEvent<FusionA2uiErrorDetail>>,
   },
 });
 
-export type { ActionPayload, FusionA2uiErrorDetail, ProcessableMessage };
+export type {
+  ActionPayload,
+  FusionA2uiDataChangeDetail,
+  FusionA2uiErrorDetail,
+  ProcessableMessage,
+};
 export { createFusionCatalog, FUSION_A2UI_CATALOG_ID, fusionCatalog };

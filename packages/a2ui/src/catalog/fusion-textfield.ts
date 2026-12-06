@@ -8,7 +8,7 @@ import type {
   FusionTextInputDetail,
   FusionTextInputType,
 } from '@equinor/fusion-components-web/textinput';
-import { html, nothing } from 'lit';
+import { css, html, nothing } from 'lit';
 
 export const FusionA2uiTextFieldApi = TextFieldApi;
 
@@ -25,6 +25,18 @@ function mapA2uiTextFieldType(variant?: string): FusionTextInputType {
 
 export class FusionA2uiTextFieldElement extends A2uiLitElement<typeof FusionA2uiTextFieldApi> {
   static readonly tagName = 'fwc-a2ui-textfield';
+
+  static override styles = css`
+    :host {
+      display: block;
+      width: 100%;
+    }
+
+    fwc-textinput,
+    fwc-textarea {
+      width: 100%;
+    }
+  `;
 
   protected override readonly api = FusionA2uiTextFieldApi;
 

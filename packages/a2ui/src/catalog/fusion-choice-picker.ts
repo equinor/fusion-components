@@ -85,6 +85,9 @@ export class FusionA2uiChoicePickerElement extends A2uiLitElement<
         label=${props.label ?? nothing}
         .value=${current}
         @change=${(event: CustomEvent<{ value: string }>) => {
+          if (event.target !== event.currentTarget || !event.detail) {
+            return;
+          }
           props.setValue?.(event.detail.value ? [event.detail.value] : []);
         }}
       >

@@ -58,6 +58,7 @@ export {
   type Catalog,
   defineFusionA2uiSurface,
   FUSION_A2UI_SURFACE_TAG,
+  type FusionA2uiDataChangeDetail,
   type FusionA2uiErrorDetail,
   FusionA2uiSurface,
   type ProcessableMessage,

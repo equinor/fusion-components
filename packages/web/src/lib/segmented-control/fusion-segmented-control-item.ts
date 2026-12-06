@@ -68,7 +68,7 @@ export class FusionSegmentedControlItem extends LitElement {
 
     :host([selected]) button {
       background-color: var(--eds-color-bg-neutral-surface, #ffffff);
-      color: var(--eds-color-text-accent-strong, var(--eds-color-text-neutral-strong, #007079));
+      color: var(--eds-color-text-accent-subtle, #1f6369);
       border-color: var(--eds-color-border-neutral-subtle, #dcdcdc);
       box-shadow:
         0 1px 2px rgba(0, 0, 0, 0.08),
