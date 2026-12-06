@@ -145,7 +145,7 @@ export class FusionButton extends LitElement {
       min-height: var(--_btn-height);
       height: var(--_btn-height);
       padding: 0 var(--_btn-padding-x);
-      border-radius: var(--eds-spacing-border-radius-rounded, 4px);
+      border-radius: 999px;
       border: 1px solid var(--_btn-border);
       background-color: var(--_btn-bg);
       color: var(--_btn-color);
@@ -159,6 +159,10 @@ export class FusionButton extends LitElement {
         background-color 120ms ease,
         border-color 120ms ease,
         color 120ms ease;
+    }
+
+    :host([data-effective-variant='contained']) button {
+      box-shadow: 0 0 0 2px var(--eds-color-bg-warning-fill-emphasis-default, #e27800);
     }
 
     :host([expand-content]) button,
