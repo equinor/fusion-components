@@ -1,6 +1,6 @@
 {
   "name": "@equinor/fusion-components",
-  "version": "3.0.0-preview.2",
+  "version": "3.0.0-preview.3",
   "description": "Code-split npm CDN distribution for Equinor Fusion Web Components, Markdown, A2UI, and Framework loaders with automatic tag discovery",
   "type": "module",
   "license": "MIT",
