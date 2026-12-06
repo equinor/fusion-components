@@ -14,7 +14,7 @@
 3. **Approve visual changes** (when 0 interaction checks fail):
    - Comment `/visual-approve` on the PR (requires `write`+ repository permission), **or**
    - Add the `visual:approved` label to the PR.
-   - `.github/workflows/visual-approve.yml` validates that `manifest.headSha === pr.head.sha` and `summary.interactionsFailed === 0`, then flips the `🎨 Visual & Interactive Review` commit status to green in a few seconds.
+   - `.github/workflows/visual-approve.yml` validates that `manifest.headSha === pr.head.sha` and `summary.interactionsFailed === 0`, then flips the `Visual & Interactive Review` commit status to green in a few seconds.
    - Pushing a new commit (`synchronize`) automatically clears `visual:approved` so updated commits require fresh approval.
    - Functional interaction failures fail the CI job directly and **cannot** be bypassed by visual approval.
 

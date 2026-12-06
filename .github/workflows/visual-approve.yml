@@ -106,7 +106,7 @@ jobs:
               -X POST \
               "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" \
               -f state="failure" \
-              -f context="🎨 Visual & Interactive Review" \
+              -f context="Visual & Interactive Review" \
               -f description="No visual review manifest found yet for PR #${PR_NUMBER}" \
               -f target_url="${REVIEW_URL}" >/dev/null
             exit 0
@@ -140,6 +140,6 @@ jobs:
             -X POST \
             "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" \
             -f state="${STATE}" \
-            -f context="🎨 Visual & Interactive Review" \
+            -f context="Visual & Interactive Review" \
             -f description="${DESC}" \
             -f target_url="${REVIEW_URL}" >/dev/null

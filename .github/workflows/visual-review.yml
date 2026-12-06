@@ -158,7 +158,7 @@ jobs:
             -X POST \
             "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" \
             -f state="${STATE}" \
-            -f context="🎨 Visual & Interactive Review" \
+            -f context="Visual & Interactive Review" \
             -f description="${DESC}" \
             -f target_url="${REVIEW_URL}" >/dev/null
 
