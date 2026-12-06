@@ -1,5 +1,9 @@
-import { A2uiSurface, FUSION_A2UI_CATALOG_ID } from '@equinor/fusion-components-react/a2ui';
-import type { ActionPayload, ProcessableMessage } from '@equinor/fusion-components-web-a2ui';
+import {
+  A2uiSurface,
+  type ActionPayload,
+  FUSION_A2UI_CATALOG_ID,
+  type ProcessableMessage,
+} from '@equinor/fusion-components-react-a2ui';
 import { useEffect, useMemo, useState } from 'react';
 import { copyText } from '../utils/clipboard.js';
 import { CodeTabs } from './CodeTabs.tsx';
@@ -686,9 +690,9 @@ export function A2uiPlayground() {
         tabs={[
           {
             id: 'react',
-            label: 'React (@equinor/fusion-components-react/a2ui)',
+            label: 'React (@equinor/fusion-components-react-a2ui)',
             language: 'tsx',
-            code: `import { A2uiSurface, FUSION_A2UI_CATALOG_ID } from '@equinor/fusion-components-react/a2ui';\n\nexport function AgentPanel({ messages }) {\n  return (\n    <A2uiSurface\n      messages={messages}\n      onAction={(e) => console.log('A2UI action:', e.detail)}\n    />\n  );\n}`,
+            code: `import { A2uiSurface, FUSION_A2UI_CATALOG_ID } from '@equinor/fusion-components-react-a2ui';\n\nexport function AgentPanel({ messages }) {\n  return (\n    <A2uiSurface\n      messages={messages}\n      onAction={(e) => console.log('A2UI action:', e.detail)}\n    />\n  );\n}`,
           },
           {
             id: 'web',

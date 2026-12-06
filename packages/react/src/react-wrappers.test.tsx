@@ -1,7 +1,6 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { A2uiSurface, FUSION_A2UI_CATALOG_ID, type ProcessableMessage } from './a2ui/index.js';
 import * as rootExports from './index.js';
 import {
   Avatar,
@@ -48,12 +47,6 @@ declare global {
 }
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-
-async function flushMicrotasks(ticks = 6): Promise<void> {
-  for (let i = 0; i < ticks; i += 1) {
-    await Promise.resolve();
-  }
-}
 
 let activeUnmount: (() => void) | undefined;
 
@@ -128,60 +121,7 @@ describe('Fusion React wrappers', () => {
     expect(el?.textContent).toBe('Beta');
   });
 
-  it('renders A2uiSurface and forwards onAction events from nested Fusion buttons', async () => {
-    const container = document.createElement('div');
-    document.body.append(container);
-    const root = createRoot(container);
-    activeUnmount = () => {
-      act(() => root.unmount());
-    };
-
-    const messages: ProcessableMessage[] = [
-      {
-        version: '1.0',
-        createSurface: {
-          surfaceId: 'react_surface',
-          catalogId: FUSION_A2UI_CATALOG_ID,
-          components: [
-            { id: 'root', component: 'Column', children: ['action_btn'] },
-            { id: 'action_label', component: 'Text', text: 'Run check' },
-            {
-              id: 'action_btn',
-              component: 'Button',
-              variant: 'primary',
-              child: 'action_label',
-              action: {
-                event: {
-                  name: 'run_check',
-                },
-              },
-            },
-          ],
-        },
-      },
-    ];
-
-    const onAction = vi.fn();
-    await act(async () => {
-      root.render(<A2uiSurface messages={messages} onAction={onAction} />);
-    });
-
-    const surfaceEl = container.querySelector('fwc-a2ui-surface');
-    expect(surfaceEl).not.toBeNull();
-    await surfaceEl?.updateComplete;
-    await flushMicrotasks();
-
-    const button = surfaceEl?.shadowRoot?.querySelector('fwc-button');
-    expect(button).not.toBeNull();
-    await button?.updateComplete;
-    button?.shadowRoot?.querySelector('button')?.click();
-    await flushMicrotasks();
-
-    expect(onAction).toHaveBeenCalledTimes(1);
-    expect(onAction.mock.calls[0]?.[0].detail.name).toBe('run_check');
-  });
-
-  it('keeps A2UI exports isolated to the dedicated /a2ui namespace', () => {
+  it('does not expose A2UI exports from @equinor/fusion-components-react', () => {
     expect('A2uiSurface' in rootExports).toBe(false);
     expect('FUSION_A2UI_CATALOG_ID' in rootExports).toBe(false);
   });
