@@ -69,18 +69,9 @@ React A2UI components (`A2uiSurface` and catalog exports) are intentionally isol
 
 Core visual primitives live in `packages/web`, `packages/react`, and `packages/a2ui`. Heavy third-party engines (such as Markdown/ProseMirror editors or AG Grid data tables) will live in dedicated packages rather than the core packages so core bundles remain lean and tree-shakeable.
 
-## Installing Preview Packages (GitHub Packages)
+## Installing Preview Packages
 
-Preview builds (`0.1.0-preview.*`) are published to **GitHub Packages** (`https://npm.pkg.github.com`) under the `preview` dist-tag via Changesets.
-
-1. **Authenticate with GitHub Packages** in `.npmrc` (using a GitHub PAT with `read:packages` or `export NODE_AUTH_TOKEN="$(gh auth token)"`):
-
-```ini
-@equinor:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-```
-
-2. **Install with the `@preview` dist-tag**:
+Preview builds (`0.1.0-preview.*`) are published directly to **npmjs.org** under the `preview` dist-tag via Changesets and npm trusted publishing (OIDC) — no `.npmrc` overrides or GitHub Packages PAT required:
 
 ```bash
 pnpm add @equinor/fusion-components-web@preview
@@ -93,7 +84,24 @@ pnpm add @equinor/fusion-components-web-framework@preview
 pnpm add @equinor/fusion-components@preview # self-contained code-split CDN bundle
 ```
 
-> **Note (`@equinor` scope caveat):** Because npm and pnpm route registries by scope, mapping `@equinor:registry=https://npm.pkg.github.com` redirects all `@equinor/*` lookups to GitHub Packages. Packages such as `@equinor/eds-tokens`, `@equinor/eds-icons`, and `@equinor/fusion-framework` are published on `https://registry.npmjs.org` rather than GitHub Packages, so consumers in repositories that also install those packages should either use a scoped upstream registry proxy or wait for the public `npmjs.org` release.
+Because preview releases are published to `npmjs.org`, jsDelivr mirrors `@preview` automatically (for example `https://cdn.jsdelivr.net/npm/@equinor/fusion-components@preview/dist/autoloader.js`).
+
+## Releasing & npm Trusted Publishing
+
+All npm publishing runs from [`.github/workflows/release.yml`](.github/workflows/release.yml) using GitHub OIDC (`environment: npm`, `id-token: write`) with zero static `NPM_TOKEN` secrets:
+
+- **Push to `main`**: runs `changesets/action` (`select-mode` → `version` or `publish`), publishing `--tag preview` while `.changeset/pre.json` is active and `--tag latest` once pre-mode exits.
+- **Manual `workflow_dispatch`**: publishes a snapshot under a validated dist-tag (default `snapshot`; `latest` and `preview` are reserved).
+
+### One-time maintainer bootstrap
+
+Before the first publish succeeds:
+
+1. Create GitHub repository environment **`npm`** with deployment branch policy restricted to **`main`** only.
+2. Reserve/bootstrap the 6 public packages on `npmjs.org` (`@equinor/fusion-components`, `@equinor/fusion-components-web`, `@equinor/fusion-components-web-a2ui`, `@equinor/fusion-components-web-markdown`, `@equinor/fusion-components-web-framework`, `@equinor/fusion-components-react`) and bind each package's **Trusted Publisher** to:
+   - **Repository**: `equinor/fusion-components`
+   - **Workflow**: `release.yml`
+   - **Environment**: `npm`
 
 ## Getting started
 

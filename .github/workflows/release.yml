@@ -1,0 +1,239 @@
+name: 📦 Release
+
+# Single npm publishing entry point for every public @equinor/fusion-components*
+# package in this repository. npm trusted publishing (OIDC) binds each package
+# to this workflow file name and the `npm` environment, so stable, pre-release
+# (`preview`), and snapshot publishing must stay in this file. Renaming it, or
+# publishing from another workflow, breaks npm publishing until trust is
+# re-bootstrapped.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Snapshot dist-tag. Publishes every public package as <version>-<tag>-<commit>.
+        default: snapshot
+        required: true
+
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && format('snapshot-{0}', inputs.tag) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}
+
+# Every job declares its own permissions; only publishing jobs receive id-token.
+permissions: {}
+
+jobs:
+  select-mode:
+    name: Select release mode
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      channel: ${{ steps.channel.outputs.channel }}
+      dist-tag: ${{ steps.channel.outputs.dist-tag }}
+      mode: ${{ steps.select-mode.outputs.mode || 'none' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Publishes pre-releases (e.g. --tag preview) while `.changeset/pre.json`
+      # is in `pre` mode, and stable releases (`latest`) once pre-mode exits.
+      - name: Resolve release channel
+        id: channel
+        shell: bash
+        run: |
+          if [ -f .changeset/pre.json ] && [ "$(jq -r '.mode' .changeset/pre.json)" = "pre" ]; then
+            TAG=$(jq -r '.tag' .changeset/pre.json)
+            if [ "$TAG" = "latest" ]; then
+              echo "::error::Pre-release mode cannot use the 'latest' dist-tag; it is reserved for stable releases."
+              exit 1
+            fi
+            if ! [[ "$TAG" =~ ^[a-z][a-z0-9-]*$ ]]; then
+              echo "::error::Unsupported pre-release tag '$TAG' in .changeset/pre.json."
+              exit 1
+            fi
+            echo "channel=pre" >> "$GITHUB_OUTPUT"
+            echo "dist-tag=$TAG" >> "$GITHUB_OUTPUT"
+          else
+            echo "channel=stable" >> "$GITHUB_OUTPUT"
+            echo "dist-tag=latest" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # version: changesets are pending, so open/update the release PR.
+      # publish: versions in the workspace are not on npmjs.org yet.
+      # none: nothing to do.
+      - name: Select changesets mode
+        id: select-mode
+        uses: changesets/action/select-mode@v2.1.2
+
+  version:
+    name: Create or update release pull request
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'version'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      pr-number: ${{ steps.version.outputs.pr-number }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure git user
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Create or update release pull request
+        id: version
+        uses: changesets/action/version@v2.1.2
+        with:
+          script: pnpm version-packages
+          pr-title: ${{ needs.select-mode.outputs.channel == 'pre' && '🤖 Version Preview Packages' || '🤖 Version Packages' }}
+          commit-message: "${{ needs.select-mode.outputs.channel == 'pre' && 'chore(release): version preview packages' || 'chore(release): version packages' }}"
+          # Keep the release PR in draft after every update so it is merged deliberately.
+          pr-draft: always
+
+  publish:
+    name: Publish packages to npm
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'publish'
+    # Trusted publishing requires GitHub-hosted runners.
+    runs-on: ubuntu-latest
+    # npm trusts this environment; deployment branch policy should allow only `main`.
+    environment: npm
+    permissions:
+      contents: write
+      id-token: write
+    outputs:
+      published: ${{ steps.publish.outputs.published }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure git user
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm build:packages
+
+      - name: Run unit tests
+        run: pnpm test
+
+      # No npm token is configured: Node 24 + pnpm exchanges the GitHub OIDC token
+      # for short-lived npm publish credentials and attaches provenance automatically.
+      - name: Publish to npm
+        id: publish
+        uses: changesets/action/publish@v2.1.2
+        with:
+          script: pnpm release
+          create-github-releases: ${{ needs.select-mode.outputs.channel == 'stable' }}
+          push-git-tags: true
+
+  snapshot:
+    name: Publish snapshot
+    if: github.event_name == 'workflow_dispatch'
+    # Trusted publishing requires GitHub-hosted runners.
+    runs-on: ubuntu-latest
+    # Snapshots share the npm trust binding and its deployment branch allowlist.
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Validate snapshot tag
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ! [[ "$TAG" =~ ^[a-z][a-z0-9-]*$ ]]; then
+            echo "::error::Snapshot tag must match ^[a-z][a-z0-9-]*$, got '$TAG'."
+            exit 1
+          fi
+          if [ "$TAG" = "latest" ] || [ "$TAG" = "preview" ]; then
+            echo "::error::'$TAG' is reserved for stable and preview publishing."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm build:packages
+
+      # Changesets rejects `version --snapshot` while pre-mode is active.
+      # This job has `contents: read` and never pushes, so exiting pre-mode
+      # only affects this disposable checkout.
+      - name: Exit pre-release mode for snapshot
+        run: |
+          if [ -f .changeset/pre.json ] && [ "$(jq -r '.mode' .changeset/pre.json)" = "pre" ]; then
+            pnpm changeset pre exit
+          fi
+
+      - name: Version and publish snapshot
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          pnpm changeset version --snapshot "$TAG"
+          pnpm publish -r --no-git-checks --access public --tag "$TAG"
