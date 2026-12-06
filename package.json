@@ -8,12 +8,12 @@
     "pnpm": ">=10.0.0"
   },
   "scripts": {
-    "build": "pnpm --filter \"./packages/*\" build && pnpm --filter @equinor/fusion-components-docs build",
-    "build:packages": "pnpm --filter \"./packages/*\" build",
-    "build:docs": "pnpm --filter @equinor/fusion-components-docs build",
+    "build": "turbo run build",
+    "build:packages": "turbo run build --filter=./packages/*",
+    "build:docs": "turbo run build --filter=@equinor/fusion-components-docs",
     "dev:docs": "pnpm --filter @equinor/fusion-components-docs dev",
-    "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
     "check": "biome check .",
     "check:fix": "biome check --write .",
     "lint": "pnpm lint:biome && pnpm lint:fusion",
@@ -36,6 +36,7 @@
     "pixelmatch": "^8.0.0",
     "playwright": "^1.65.2",
     "pngjs": "^7.0.0",
+    "turbo": "^2.11.13",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

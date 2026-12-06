@@ -1,0 +1,35 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "remoteCache": {
+    "signature": true
+  },
+  "globalDependencies": ["tsconfig.base.json", "biome.json", "package.json", "pnpm-lock.yaml"],
+  "globalPassThroughEnv": ["GITHUB_ACTIONS", "PLAYWRIGHT_BROWSERS_PATH"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"],
+      "cache": true
+    },
+    "@equinor/fusion-components-docs#build": {
+      "dependsOn": ["^build"],
+      "env": ["ASTRO_BASE"],
+      "outputs": ["dist/**"],
+      "cache": true
+    },
+    "typecheck": {
+      "dependsOn": ["^build"],
+      "outputs": [],
+      "cache": true
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "outputs": [],
+      "cache": true
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}
