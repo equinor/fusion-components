@@ -1,23 +1,22 @@
-/**
- * Runs global and component-specific Playwright behavioral smoke assertions.
- *
- * Functional failures returned here are hard CI failures and cannot be bypassed
- * by visual approval labels or `/visual-approve` comments.
- */
+import type { Page } from 'playwright';
+import type { InteractionCheckResult, VisualTarget } from '../shared/types.js';
 
-/**
- * Executes a single named assertion and records timing & pass/fail detail.
- *
- * @param {string} name
- * @param {() => Promise<string | void>} fn
- * @returns {Promise<{ name: string, status: 'passed' | 'failed', durationMs: number, detail?: string }>}
- */
-async function runCheck(name, fn) {
+export interface RuntimeErrors {
+  consoleErrors: string[];
+  pageErrors: string[];
+}
+
+type TargetInteractionHandler = (page: Page) => Promise<InteractionCheckResult[]>;
+
+async function runCheck(
+  name: string,
+  fn: () => Promise<string | undefined> | Promise<void>,
+): Promise<InteractionCheckResult> {
   const start = performance.now();
   try {
     const detail = await fn();
     const durationMs = Math.round(performance.now() - start);
-    return detail
+    return typeof detail === 'string' && detail.length > 0
       ? { name, status: 'passed', durationMs, detail }
       : { name, status: 'passed', durationMs };
   } catch (error) {
@@ -32,13 +31,7 @@ async function runCheck(name, fn) {
   }
 }
 
-/**
- * Reads the current count shown on the workbench EventLogStrip pill.
- *
- * @param {import('playwright').Page} page
- * @returns {Promise<number>}
- */
-async function readEventLogCount(page) {
+async function readEventLogCount(page: Page): Promise<number> {
   const pill = page.locator('.doc-events__head .doc-pill').first();
   const count = await pill.count();
   if (count === 0) {
@@ -48,12 +41,7 @@ async function readEventLogCount(page) {
   return Number.parseInt(text, 10) || 0;
 }
 
-/**
- * Per-target interactive verification handlers.
- *
- * @type {Record<string, (page: import('playwright').Page) => Promise<Array<{ name: string, status: 'passed' | 'failed', durationMs: number, detail?: string }>>>}
- */
-const TARGET_INTERACTIONS = {
+const TARGET_INTERACTIONS: Record<string, TargetInteractionHandler> = {
   async button(page) {
     return [
       await runCheck('button: click emits fusion-click event', async () => {
@@ -99,33 +87,45 @@ const TARGET_INTERACTIONS = {
     return [
       await runCheck('selection-controls: checkbox toggles checked state', async () => {
         const cb = page.locator('.doc-stage fwc-checkbox').first();
-        const before = await cb.evaluate((el) => Boolean(el.checked));
+        const before = await cb.evaluate((el) =>
+          Boolean((el as HTMLElement & { checked?: boolean }).checked),
+        );
         await cb.click();
         await page.waitForFunction(
           (prev) => {
-            const el = document.querySelector('.doc-stage fwc-checkbox');
+            const el = document.querySelector('.doc-stage fwc-checkbox') as
+              | (HTMLElement & { checked?: boolean })
+              | null;
             return Boolean(el?.checked) !== prev;
           },
           before,
           { timeout: 4000 },
         );
-        const after = await cb.evaluate((el) => Boolean(el.checked));
+        const after = await cb.evaluate((el) =>
+          Boolean((el as HTMLElement & { checked?: boolean }).checked),
+        );
         return `Toggled <fwc-checkbox> checked: ${before} -> ${after}.`;
       }),
 
       await runCheck('selection-controls: switch toggles selected state', async () => {
         const sw = page.locator('.doc-stage fwc-switch').first();
-        const before = await sw.evaluate((el) => Boolean(el.selected));
+        const before = await sw.evaluate((el) =>
+          Boolean((el as HTMLElement & { selected?: boolean }).selected),
+        );
         await sw.click();
         await page.waitForFunction(
           (prev) => {
-            const el = document.querySelector('.doc-stage fwc-switch');
+            const el = document.querySelector('.doc-stage fwc-switch') as
+              | (HTMLElement & { selected?: boolean })
+              | null;
             return Boolean(el?.selected) !== prev;
           },
           before,
           { timeout: 4000 },
         );
-        const after = await sw.evaluate((el) => Boolean(el.selected));
+        const after = await sw.evaluate((el) =>
+          Boolean((el as HTMLElement & { selected?: boolean }).selected),
+        );
         return `Toggled <fwc-switch> selected: ${before} -> ${after}.`;
       }),
     ];
@@ -139,7 +139,9 @@ const TARGET_INTERACTIONS = {
         await input.click();
         await input.fill('Troll A Platform');
         await page.waitForFunction(() => {
-          const el = document.querySelector('.doc-stage fwc-textinput');
+          const el = document.querySelector('.doc-stage fwc-textinput') as
+            | (HTMLElement & { value?: string })
+            | null;
           return el?.value === 'Troll A Platform';
         });
         await page.waitForFunction(
@@ -169,7 +171,9 @@ const TARGET_INTERACTIONS = {
         const qaItem = page.locator('.doc-stage fwc-select fwc-list-item[value="qa"]').first();
         await qaItem.click();
         await page.waitForFunction(() => {
-          const sel = document.querySelector('.doc-stage fwc-select');
+          const sel = document.querySelector('.doc-stage fwc-select') as
+            | (HTMLElement & { value?: string })
+            | null;
           return sel?.value === 'qa' || sel?.shadowRoot?.textContent?.includes('Quality Assurance');
         });
         return 'Opened <fwc-select> and selected Quality Assurance.';
@@ -182,13 +186,17 @@ const TARGET_INTERACTIONS = {
       await runCheck('dialog: opens and closes via Escape key', async () => {
         await page.locator('.doc-stage fwc-button').first().click();
         await page.waitForFunction(() => {
-          const dlg = document.querySelector('.doc-stage fwc-dialog');
+          const dlg = document.querySelector('.doc-stage fwc-dialog') as
+            | (HTMLElement & { open?: boolean })
+            | null;
           const native = dlg?.shadowRoot?.querySelector('dialog');
           return Boolean(dlg?.open && native?.open);
         });
         await page.keyboard.press('Escape');
         await page.waitForFunction(() => {
-          const dlg = document.querySelector('.doc-stage fwc-dialog');
+          const dlg = document.querySelector('.doc-stage fwc-dialog') as
+            | (HTMLElement & { open?: boolean })
+            | null;
           return !dlg?.open;
         });
         return 'Opened <fwc-dialog> and closed cleanly via Escape.';
@@ -197,13 +205,26 @@ const TARGET_INTERACTIONS = {
       await runCheck('dialog: reopens and closes via action button', async () => {
         await page.locator('.doc-stage fwc-button').first().click();
         await page.waitForFunction(() =>
-          Boolean(document.querySelector('.doc-stage fwc-dialog')?.open),
+          Boolean(
+            (
+              document.querySelector('.doc-stage fwc-dialog') as
+                | (HTMLElement & { open?: boolean })
+                | null
+            )?.open,
+          ),
         );
         await page
           .locator('.doc-stage fwc-dialog fwc-button', { hasText: 'Cancel' })
           .first()
           .click();
-        await page.waitForFunction(() => !document.querySelector('.doc-stage fwc-dialog')?.open);
+        await page.waitForFunction(
+          () =>
+            !(
+              document.querySelector('.doc-stage fwc-dialog') as
+                | (HTMLElement & { open?: boolean })
+                | null
+            )?.open,
+        );
         return 'Reopened <fwc-dialog> and closed via Cancel action button.';
       }),
     ];
@@ -214,7 +235,13 @@ const TARGET_INTERACTIONS = {
       await runCheck('side-sheet: opens, toggles fullscreen, and closes', async () => {
         await page.locator('.doc-stage fwc-button', { hasText: 'Open SideSheet' }).first().click();
         await page.waitForFunction(() =>
-          Boolean(document.querySelector('.doc-stage fwc-side-sheet')?.open),
+          Boolean(
+            (
+              document.querySelector('.doc-stage fwc-side-sheet') as
+                | (HTMLElement & { open?: boolean })
+                | null
+            )?.open,
+          ),
         );
 
         const fsBtn = page.locator('.doc-stage fwc-side-sheet [part="fullscreen-button"]').first();
@@ -233,7 +260,12 @@ const TARGET_INTERACTIONS = {
         const closeBtn = page.locator('.doc-stage fwc-side-sheet [part="close-button"]').first();
         await closeBtn.click();
         await page.waitForFunction(
-          () => !document.querySelector('.doc-stage fwc-side-sheet')?.open,
+          () =>
+            !(
+              document.querySelector('.doc-stage fwc-side-sheet') as
+                | (HTMLElement & { open?: boolean })
+                | null
+            )?.open,
         );
         return 'Opened <fwc-side-sheet>, toggled fullscreen on/off, and closed via header button.';
       }),
@@ -267,7 +299,9 @@ const TARGET_INTERACTIONS = {
     return [
       await runCheck('card: renders heading, content, and actions slots', async () => {
         const info = await page.evaluate(() => {
-          const card = document.querySelector('.doc-stage fwc-card');
+          const card = document.querySelector('.doc-stage fwc-card') as
+            | (HTMLElement & { heading?: string })
+            | null;
           return {
             heading: card?.heading || card?.getAttribute('heading') || '',
             text: card?.textContent?.trim() ?? '',
@@ -315,7 +349,9 @@ const TARGET_INTERACTIONS = {
         await page.keyboard.type(' VisualReviewSyncToken');
         await page.waitForFunction(
           () => {
-            const viewer = document.querySelector('fwc-markdown-viewer');
+            const viewer = document.querySelector('fwc-markdown-viewer') as
+              | (HTMLElement & { value?: string })
+              | null;
             const shadowText = viewer?.shadowRoot?.textContent ?? '';
             const val = viewer?.value ?? '';
             return (
@@ -485,7 +521,6 @@ const TARGET_INTERACTIONS = {
           const selector = page.locator('.doc-stage fwc-context-selector').first();
           await selector.waitFor({ state: 'visible', timeout: 5000 });
 
-          // Open search dropdown from preview trigger
           const trigger = selector.locator('[part="trigger"]').first();
           await trigger.click();
 
@@ -495,21 +530,18 @@ const TARGET_INTERACTIONS = {
           await searchInput.waitFor({ state: 'visible', timeout: 5000 });
           await searchInput.fill('Troll');
 
-          // Wait for filtered result containing Troll Field Electrification
           const trollItem = selector
             .locator('fwc-searchable-dropdown fwc-list-item', { hasText: 'Troll' })
             .first();
           await trollItem.waitFor({ state: 'visible', timeout: 5000 });
           await trollItem.click();
 
-          // Preview updates to Troll Field Electrification
           await page.waitForFunction(() => {
             const el = document.querySelector('.doc-stage fwc-context-selector');
             const title = el?.shadowRoot?.querySelector('.title')?.textContent?.trim() ?? '';
             return title.includes('Troll');
           });
 
-          // Clear active selection via clear button
           const clearBtn = selector.locator('[part="clear-button"]').first();
           await clearBtn.waitFor({ state: 'visible', timeout: 5000 });
           await clearBtn.click();
@@ -535,7 +567,6 @@ const TARGET_INTERACTIONS = {
           const countBadge = stage.locator('[data-testid="filter-result-count"]').first();
           await countBadge.waitFor({ state: 'visible', timeout: 5000 });
 
-          // 1. Toggle Discipline -> Subsea checkbox
           const subseaCb = stage
             .locator('[data-filter-key="discipline"] [data-filter-option="Subsea"] fwc-checkbox')
             .first();
@@ -548,7 +579,6 @@ const TARGET_INTERACTIONS = {
             return chips.length >= 2;
           });
 
-          // 2. Type into SearchFilter
           const searchInput = stage
             .locator('[data-filter-key="search"] fwc-textinput input')
             .first();
@@ -558,7 +588,6 @@ const TARGET_INTERACTIONS = {
             return (el?.textContent ?? '').includes('1 of 8');
           });
 
-          // 3. Dismiss the Search selection chip individually
           const searchChip = stage
             .locator('[data-filter-selection-chips] fwc-chip', { hasText: 'Search: Johan' })
             .first();
@@ -572,7 +601,6 @@ const TARGET_INTERACTIONS = {
             return !chips.some((c) => c.textContent?.includes('Search: Johan'));
           });
 
-          // 4. Clear all active filters via ClearFilterButton
           const clearBtn = stage.locator('[data-filter-clear]').first();
           await clearBtn.click();
 
@@ -738,38 +766,42 @@ const TARGET_INTERACTIONS = {
           const result = await page.evaluate(() => {
             const table = document.querySelector('.doc-stage fwc-table');
             if (!table) {
-              return { ok: false, reason: 'Missing <fwc-table>' };
+              return { ok: false as const, reason: 'Missing <fwc-table>' };
             }
             const headers = Array.from(table.querySelectorAll('fwc-table-header-cell'));
             const bodyRows = Array.from(table.querySelectorAll('fwc-table-body fwc-table-row'));
             if (headers.length === 0 || bodyRows.length === 0) {
-              return { ok: false, reason: 'Expected header cells and body rows' };
+              return { ok: false as const, reason: 'Expected header cells and body rows' };
             }
             const headerRects = headers.map((h) => {
               const r = h.getBoundingClientRect();
               return { left: r.left, width: r.width };
             });
             for (let rowIdx = 0; rowIdx < bodyRows.length; rowIdx++) {
-              const cells = Array.from(bodyRows[rowIdx].querySelectorAll('fwc-table-cell'));
+              const row = bodyRows[rowIdx];
+              if (!row) continue;
+              const cells = Array.from(row.querySelectorAll('fwc-table-cell'));
               if (cells.length !== headerRects.length) {
                 return {
-                  ok: false,
+                  ok: false as const,
                   reason: `Row ${rowIdx} cell count (${cells.length}) !== header count (${headerRects.length})`,
                 };
               }
               for (let colIdx = 0; colIdx < cells.length; colIdx++) {
-                const r = cells[colIdx].getBoundingClientRect();
+                const cell = cells[colIdx];
                 const h = headerRects[colIdx];
+                if (!cell || !h) continue;
+                const r = cell.getBoundingClientRect();
                 if (Math.abs(r.left - h.left) > 1 || Math.abs(r.width - h.width) > 1) {
                   return {
-                    ok: false,
+                    ok: false as const,
                     reason: `Row ${rowIdx} Col ${colIdx} misaligned: cell(left=${r.left.toFixed(1)}, w=${r.width.toFixed(1)}) vs header(left=${h.left.toFixed(1)}, w=${h.width.toFixed(1)})`,
                   };
                 }
               }
             }
             return {
-              ok: true,
+              ok: true as const,
               summary: `${headers.length} columns x ${bodyRows.length} rows aligned within <=1px`,
             };
           });
@@ -827,7 +859,6 @@ const TARGET_INTERACTIONS = {
             throw new Error(`Expected table:sort in event log, got: ${logText}`);
           }
 
-          // Click again to restore ascending order for deterministic screenshot state
           await assetHeader.locator('[part="sort-button"]').click();
           await page.waitForFunction(
             ({ expectedDir, expectedAsset }) => {
@@ -887,32 +918,46 @@ const TARGET_INTERACTIONS = {
         const tooltip = page.locator('.doc-stage fwc-tooltip').first();
         const triggerBtn = tooltip.locator('fwc-button button').first();
 
-        // Focus opens tooltip immediately
         await triggerBtn.focus();
         await page.waitForFunction(() => {
-          const el = document.querySelector('.doc-stage fwc-tooltip');
+          const el = document.querySelector('.doc-stage fwc-tooltip') as
+            | (HTMLElement & { open?: boolean })
+            | null;
           const surface = el?.shadowRoot?.querySelector('[role="tooltip"]');
           return Boolean(el?.open && surface?.classList.contains('open'));
         });
 
-        // Escape dismisses open tooltip
         await page.keyboard.press('Escape');
         await page.waitForFunction(() => {
-          const el = document.querySelector('.doc-stage fwc-tooltip');
+          const el = document.querySelector('.doc-stage fwc-tooltip') as
+            | (HTMLElement & { open?: boolean })
+            | null;
           return !el?.open;
         });
 
-        // Hover opens after enterDelay
         await triggerBtn.hover();
         await page.waitForFunction(
-          () => Boolean(document.querySelector('.doc-stage fwc-tooltip')?.open),
+          () =>
+            Boolean(
+              (
+                document.querySelector('.doc-stage fwc-tooltip') as
+                  | (HTMLElement & { open?: boolean })
+                  | null
+              )?.open,
+            ),
           undefined,
           { timeout: 4000 },
         );
 
-        // Escape dismisses again cleanly
         await page.keyboard.press('Escape');
-        await page.waitForFunction(() => !document.querySelector('.doc-stage fwc-tooltip')?.open);
+        await page.waitForFunction(
+          () =>
+            !(
+              document.querySelector('.doc-stage fwc-tooltip') as
+                | (HTMLElement & { open?: boolean })
+                | null
+            )?.open,
+        );
 
         return 'Verified <fwc-tooltip> opens on focus and hover, and closes on Escape.';
       }),
@@ -960,20 +1005,32 @@ const TARGET_INTERACTIONS = {
           const slider = page.locator('.doc-stage fwc-image-compare [role="slider"]').first();
           await slider.focus();
           const initialPos = await page.evaluate(
-            () => document.querySelector('.doc-stage fwc-image-compare')?.position ?? 50,
+            () =>
+              (
+                document.querySelector('.doc-stage fwc-image-compare') as
+                  | (HTMLElement & { position?: number })
+                  | null
+              )?.position ?? 50,
           );
 
           await page.keyboard.press('ArrowRight');
           await page.waitForFunction(
             (prev) => {
-              const el = document.querySelector('.doc-stage fwc-image-compare');
+              const el = document.querySelector('.doc-stage fwc-image-compare') as
+                | (HTMLElement & { position?: number })
+                | null;
               return typeof el?.position === 'number' && el.position > prev;
             },
             initialPos,
             { timeout: 4000 },
           );
           const afterKeyPos = await page.evaluate(
-            () => document.querySelector('.doc-stage fwc-image-compare')?.position,
+            () =>
+              (
+                document.querySelector('.doc-stage fwc-image-compare') as
+                  | (HTMLElement & { position?: number })
+                  | null
+              )?.position ?? 50,
           );
 
           const stage = page.locator('.doc-stage fwc-image-compare [part="stage"]').first();
@@ -989,14 +1046,21 @@ const TARGET_INTERACTIONS = {
 
           await page.waitForFunction(
             (prev) => {
-              const el = document.querySelector('.doc-stage fwc-image-compare');
+              const el = document.querySelector('.doc-stage fwc-image-compare') as
+                | (HTMLElement & { position?: number })
+                | null;
               return typeof el?.position === 'number' && el.position > prev;
             },
             afterKeyPos,
             { timeout: 4000 },
           );
           const afterDragPos = await page.evaluate(
-            () => document.querySelector('.doc-stage fwc-image-compare')?.position,
+            () =>
+              (
+                document.querySelector('.doc-stage fwc-image-compare') as
+                  | (HTMLElement & { position?: number })
+                  | null
+              )?.position ?? 50,
           );
 
           return `Verified <fwc-image-compare> position updated via ArrowRight (${initialPos}% -> ${afterKeyPos}%) and pointer drag (-> ${afterDragPos}%).`;
@@ -1012,21 +1076,26 @@ const TARGET_INTERACTIONS = {
         async () => {
           const panel = page.locator('.doc-stage fwc-split-panel').first();
           const separator = panel.locator('[role="separator"]');
-          const before = await panel.evaluate((el) => Number(el.position));
+          const before = await panel.evaluate((el) =>
+            Number((el as HTMLElement & { position?: number }).position),
+          );
 
           await separator.focus();
           await page.keyboard.press('ArrowRight');
           await page.waitForFunction(
             (prev) => {
-              const el = document.querySelector('.doc-stage fwc-split-panel');
+              const el = document.querySelector('.doc-stage fwc-split-panel') as
+                | (HTMLElement & { position?: number })
+                | null;
               return Number(el?.position) > prev;
             },
             before,
             { timeout: 4000 },
           );
-          const afterKey = await panel.evaluate((el) => Number(el.position));
+          const afterKey = await panel.evaluate((el) =>
+            Number((el as HTMLElement & { position?: number }).position),
+          );
 
-          // Pointer drag divider to the right
           const box = await separator.boundingBox();
           if (!box) {
             throw new Error('Could not resolve split-panel separator bounding box');
@@ -1040,13 +1109,17 @@ const TARGET_INTERACTIONS = {
 
           await page.waitForFunction(
             (prev) => {
-              const el = document.querySelector('.doc-stage fwc-split-panel');
+              const el = document.querySelector('.doc-stage fwc-split-panel') as
+                | (HTMLElement & { position?: number })
+                | null;
               return Number(el?.position) > prev;
             },
             afterKey,
             { timeout: 4000 },
           );
-          const afterDrag = await panel.evaluate((el) => Number(el.position));
+          const afterDrag = await panel.evaluate((el) =>
+            Number((el as HTMLElement & { position?: number }).position),
+          );
 
           const logText = await page.locator('.doc-events__body').textContent();
           if (!logText?.includes('reposition')) {
@@ -1069,14 +1142,18 @@ const TARGET_INTERACTIONS = {
 
           await secondBtn.click();
           await page.waitForFunction(() => {
-            const el = document.querySelector('.doc-stage fwc-segmented-control');
+            const el = document.querySelector('.doc-stage fwc-segmented-control') as
+              | (HTMLElement & { value?: string })
+              | null;
             return el?.value === 'grid';
           });
 
           await secondBtn.focus();
           await page.keyboard.press('ArrowRight');
           await page.waitForFunction(() => {
-            const el = document.querySelector('.doc-stage fwc-segmented-control');
+            const el = document.querySelector('.doc-stage fwc-segmented-control') as
+              | (HTMLElement & { value?: string })
+              | null;
             return el?.value === 'table';
           });
 
@@ -1097,7 +1174,9 @@ const TARGET_INTERACTIONS = {
         async () => {
           const slider = page.locator('.doc-stage fwc-slider').first();
           const input = slider.locator('input[type="range"]');
-          const before = await slider.evaluate((el) => Number(el.value));
+          const before = await slider.evaluate((el) =>
+            Number((el as HTMLElement & { value?: number }).value),
+          );
 
           await input.focus();
           await page.keyboard.press('ArrowRight');
@@ -1105,13 +1184,17 @@ const TARGET_INTERACTIONS = {
 
           await page.waitForFunction(
             (prev) => {
-              const el = document.querySelector('.doc-stage fwc-slider');
+              const el = document.querySelector('.doc-stage fwc-slider') as
+                | (HTMLElement & { value?: number })
+                | null;
               return Number(el?.value) > prev;
             },
             before,
             { timeout: 4000 },
           );
-          const after = await slider.evaluate((el) => Number(el.value));
+          const after = await slider.evaluate((el) =>
+            Number((el as HTMLElement & { value?: number }).value),
+          );
           const outputText = (await slider.locator('output').textContent())?.trim() ?? '';
 
           const logText = await page.locator('.doc-events__body').textContent();
@@ -1129,18 +1212,17 @@ const OVERLAY_CLOSED_BY_DEFAULT_TAGS = new Set(['fwc-dialog', 'fwc-side-sheet'])
 
 /**
  * Runs all global and target-specific behavioral checks on a fresh page instance.
- *
- * @param {import('playwright').Page} page
- * @param {{ slug: string, tags: string[] }} target
- * @param {{ consoleErrors: string[], pageErrors: string[] }} runtimeErrors
- * @returns {Promise<Array<{ name: string, status: 'passed' | 'failed', durationMs: number, detail?: string }>>}
  */
-export async function runTargetInteractions(page, target, runtimeErrors) {
-  const results = [];
+export async function runTargetInteractions(
+  page: Page,
+  target: Pick<VisualTarget, 'slug' | 'tags'>,
+  runtimeErrors: RuntimeErrors,
+): Promise<InteractionCheckResult[]> {
+  const results: InteractionCheckResult[] = [];
 
   results.push(
     await runCheck('custom-elements: upgraded with non-zero bounding box', async () => {
-      const report = await page.evaluate((expectedTags) => {
+      const report = await page.evaluate((expectedTags: string[]) => {
         const tagsToCheck =
           expectedTags.length > 0
             ? expectedTags
@@ -1151,9 +1233,9 @@ export async function runTargetInteractions(page, target, runtimeErrors) {
                     .filter((tag) => tag.startsWith('fwc-')),
                 ),
               );
-        const present = [];
-        const missing = [];
-        const rendered = [];
+        const present: Array<{ tag: string; isDefined: boolean; count: number }> = [];
+        const missing: string[] = [];
+        const rendered: string[] = [];
 
         for (const tag of tagsToCheck) {
           const isDefined = Boolean(customElements.get(tag));

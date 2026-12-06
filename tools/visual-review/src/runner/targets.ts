@@ -1,10 +1,11 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
+import type { VisualTarget } from '../shared/types.js';
 
 /**
  * Dedicated studio pages rendered outside the dynamic `[slug].astro` catalog.
  */
-const DEDICATED_STUDIOS = [
+const DEDICATED_STUDIOS: readonly VisualTarget[] = [
   {
     slug: 'icon',
     title: 'Icon Browser',
@@ -47,11 +48,11 @@ const DEDICATED_STUDIOS = [
   },
 ];
 
-function toTitleCase(slug) {
+function toTitleCase(slug: string): string {
   return slug
     .split('-')
     .filter(Boolean)
-    .map((part) => part[0].toUpperCase() + part.slice(1))
+    .map((part) => (part[0] ? part[0].toUpperCase() + part.slice(1) : ''))
     .join(' ');
 }
 
@@ -60,21 +61,26 @@ function toTitleCase(slug) {
  * merges dedicated studio routes, and auto-discovers any additional
  * `apps/docs/src/pages/packages/*.astro` pages so new dedicated package docs never silently
  * skip visual review.
- *
- * @param {string} [repoRoot=process.cwd()]
- * @returns {Array<{ slug: string, title: string, group: string, route: string, tags: string[], captureSelector: string }>}
  */
-export function discoverVisualTargets(repoRoot = process.cwd()) {
+export function discoverVisualTargets(repoRoot: string = process.cwd()): VisualTarget[] {
   const catalogPath = resolve(repoRoot, 'apps/docs/src/data/component-catalog.ts');
   const source = readFileSync(catalogPath, 'utf8');
 
-  const targets = [];
+  const targets: VisualTarget[] = [];
   const blockRegex =
     /\{\s*slug:\s*'([^']+)'[\s\S]*?title:\s*'([^']+)'[\s\S]*?category:\s*'([^']+)'[\s\S]*?tags:\s*\[([^\]]*)\]/g;
 
   for (const match of source.matchAll(blockRegex)) {
-    const [, slug, title, group, rawTags] = match;
-    const tags = Array.from(rawTags.matchAll(/'([^']+)'/g), (m) => m[1]);
+    const slug = match[1];
+    const title = match[2];
+    const group = match[3];
+    const rawTags = match[4] ?? '';
+    if (!slug || !title || !group) {
+      continue;
+    }
+    const tags = Array.from(rawTags.matchAll(/'([^']+)'/g), (m) => m[1]).filter(
+      (tag): tag is string => Boolean(tag),
+    );
     targets.push({
       slug,
       title,
@@ -92,7 +98,7 @@ export function discoverVisualTargets(repoRoot = process.cwd()) {
   const seen = new Set(targets.map((t) => t.slug));
   for (const studio of DEDICATED_STUDIOS) {
     if (!seen.has(studio.slug)) {
-      targets.push({ ...studio });
+      targets.push({ ...studio, tags: [...studio.tags] });
       seen.add(studio.slug);
     }
   }
