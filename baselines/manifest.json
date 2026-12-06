@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T15:25:01.976Z",
+  "generatedAt": "2026-12-06T15:34:14.457Z",
   "repo": "equinor/fusion-components",
   "prNumber": null,
-  "headSha": "68564f9325c6beb322b23cdbef982f1a99f37b3f",
+  "headSha": "f6bb7359e2853adcaa6b3fb516e42149de67c3ea",
   "baseSha": "",
   "prPreviewBaseUrl": "..",
   "mainPreviewBaseUrl": "../../..",
@@ -26,7 +26,7 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 3,
+          "durationMs": 2,
           "detail": "Upgraded and rendered: fwc-button, fwc-link-button."
         },
         {
@@ -136,7 +136,7 @@
         {
           "name": "selection-controls: checkbox toggles checked state",
           "status": "passed",
-          "durationMs": 62,
+          "durationMs": 64,
           "detail": "Toggled <fwc-checkbox> checked: true -> false."
         },
         {
@@ -240,13 +240,13 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 3,
           "detail": "Upgraded and rendered: fwc-select, fwc-searchable-dropdown, fwc-searchable-dropdown-provider."
         },
         {
           "name": "select: opens menu and selects option",
           "status": "passed",
-          "durationMs": 301,
+          "durationMs": 298,
           "detail": "Opened <fwc-select> and selected Quality Assurance."
         },
         {
@@ -396,7 +396,7 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 2,
+          "durationMs": 1,
           "detail": "Upgraded and rendered: fwc-card."
         },
         {
@@ -730,13 +730,13 @@
         {
           "name": "dialog: opens and closes via Escape key",
           "status": "passed",
-          "durationMs": 73,
+          "durationMs": 74,
           "detail": "Opened <fwc-dialog> and closed cleanly via Escape."
         },
         {
           "name": "dialog: reopens and closes via action button",
           "status": "passed",
-          "durationMs": 128,
+          "durationMs": 126,
           "detail": "Reopened <fwc-dialog> and closed via Cancel action button."
         },
         {
@@ -782,13 +782,13 @@
         {
           "name": "custom-elements: upgraded with non-zero bounding box",
           "status": "passed",
-          "durationMs": 5,
+          "durationMs": 2,
           "detail": "Upgraded overlay elements: fwc-side-sheet (verified open geometry in interactive check)."
         },
         {
           "name": "side-sheet: opens, toggles fullscreen, and closes",
           "status": "passed",
-          "durationMs": 160,
+          "durationMs": 165,
           "detail": "Opened <fwc-side-sheet>, toggled fullscreen on/off, and closed via header button."
         },
         {
@@ -1030,7 +1030,7 @@
         {
           "name": "markdown: editor syncs typed content into viewer",
           "status": "passed",
-          "durationMs": 149,
+          "durationMs": 138,
           "detail": "Typed in <fwc-markdown-editor> and verified live sync in <fwc-markdown-viewer>."
         },
         {
@@ -1082,7 +1082,7 @@
         {
           "name": "a2ui: surface renders Fusion controls and handles action click",
           "status": "passed",
-          "durationMs": 57,
+          "durationMs": 66,
           "detail": "Clicked Approve release inside <fwc-a2ui-surface> and observed approve_release action."
         },
         {
