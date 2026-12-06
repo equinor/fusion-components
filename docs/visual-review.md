@@ -11,10 +11,10 @@
    - **Live Main vs PR** — embeds `main` and the PR side-by-side with synchronized Light/Dark theming.
    - **Visual Diff** — switches between **Side-by-Side**, **Curtain Slider**, and **Pixel Diff** modes for both Light and Dark snapshots.
    - **Interaction Checks** — shows pass/fail results and timings for all automated Playwright assertions.
-3. **Approve visual changes** (when 0 interaction checks fail):
-   - Comment `/visual-approve` on the PR (requires `write`+ repository permission), **or**
-   - Add the `visual:approved` label to the PR.
-   - `.github/workflows/visual-approve.yml` validates that `manifest.headSha === pr.head.sha` and `summary.interactionsFailed === 0`, then flips the `Visual & Interactive Review` commit status to green in a few seconds.
+3. **Track progress & approve visual changes** (when 0 interaction checks fail):
+   - Mark inspected components as reviewed in the cockpit (persisted per PR commit in `localStorage`; press `R` to toggle) and use **Approve PR on GitHub ↗** once ready.
+   - **Approve the PR on GitHub** (requires `write`+ repository permission) — `.github/workflows/visual-approve.yml` automatically applies `visual:approved` and flips `Visual & Interactive Review` to green when `manifest.headSha === pr.head.sha` and `summary.interactionsFailed === 0`.
+   - For self-authored PRs (where GitHub disallows approving your own PR), add the `visual:approved` label or comment `/visual-approve` as an optional shortcut.
    - Pushing a new commit (`synchronize`) automatically clears `visual:approved` so updated commits require fresh approval.
    - Functional interaction failures fail the CI job directly and **cannot** be bypassed by visual approval.
 
@@ -48,12 +48,12 @@ Open `.visual-review/review/index.html` over any local static HTTP server (for e
 
 The `github-pages` environment remains restricted to `main` (`build_type: workflow`). Production docs (`/`), main visual baselines (`/baselines/`), and active PR previews (`/previews/pr-<n>/`) are stored in an orphan `gh-pages` branch synced atomically via `scripts/visual/gh-pages-sync.sh`:
 
-| Workflow                                               | Trigger                                                         | Responsibility                                                                                                                                                                                    |
-| ------------------------------------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `📚 Deploy Docs` (`pages.yml`)                         | `push` (`main`), `workflow_run`, `workflow_dispatch`            | Refreshes `/` + `/baselines/` on `main`, and deploys `gh-pages` to GitHub Pages under `environment: github-pages`.                                                                                |
-| `🎨 Visual & Interactive Review` (`visual-review.yml`) | `pull_request` (`opened`, `synchronize`, `reopened`)            | Same-repo PRs only (external forks skipped cleanly). Builds PR docs, runs Playwright capture/diff/interactions, publishes `/previews/pr-<n>/`, updates sticky PR comment, and sets commit status. |
-| `✅ Visual Review Approval` (`visual-approve.yml`)     | `pull_request_target` (`labeled`, `unlabeled`), `issue_comment` | Never checks out PR code. Validates `/visual-approve` permission, `manifest.headSha`, and 0 interaction failures before flipping the commit status.                                               |
-| `🧹 Cleanup PR Preview` (`visual-cleanup.yml`)         | `pull_request` (`closed`)                                       | Removes `/previews/pr-<n>/` from `gh-pages` and triggers a Pages redeploy.                                                                                                                        |
+| Workflow                                               | Trigger                                                                                              | Responsibility                                                                                                                                                                                    |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `📚 Deploy Docs` (`pages.yml`)                         | `push` (`main`), `workflow_run`, `workflow_dispatch`                                                 | Refreshes `/` + `/baselines/` on `main`, and deploys `gh-pages` to GitHub Pages under `environment: github-pages`.                                                                                |
+| `🎨 Visual & Interactive Review` (`visual-review.yml`) | `pull_request` (`opened`, `synchronize`, `reopened`)                                                 | Same-repo PRs only (external forks skipped cleanly). Builds PR docs, runs Playwright capture/diff/interactions, publishes `/previews/pr-<n>/`, updates sticky PR comment, and sets commit status. |
+| `✅ Visual Review Approval` (`visual-approve.yml`)     | `pull_request_review` (`submitted`), `pull_request_target` (`labeled`, `unlabeled`), `issue_comment` | Never checks out PR code. Validates reviewer/commenter permission, `manifest.headSha`, and 0 interaction failures before applying `visual:approved` and flipping the commit status.               |
+| `🧹 Cleanup PR Preview` (`visual-cleanup.yml`)         | `pull_request` (`closed`)                                                                            | Removes `/previews/pr-<n>/` from `gh-pages` and triggers a Pages redeploy.                                                                                                                        |
 
 ## Future Radix server migration boundary (`manifest.json` contract)
 

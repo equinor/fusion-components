@@ -18,6 +18,7 @@ const state = {
   curtainPos: 50,
   filter: 'all',
   search: '',
+  reviewed: new Set(),
 };
 
 const els = {
@@ -29,15 +30,19 @@ const els = {
   themeIcon: document.getElementById('theme-icon'),
   themeLabel: document.getElementById('theme-label'),
   approvalBanner: document.getElementById('approval-banner'),
+  reviewProgressPill: document.getElementById('review-progress-pill'),
   approvalBannerTitle: document.getElementById('approval-banner-title'),
   approvalBannerText: document.getElementById('approval-banner-text'),
-  copyApproveCmd: document.getElementById('copy-approve-cmd'),
+  approvePrLink: document.getElementById('approve-pr-link'),
+  prConversationLink: document.getElementById('pr-conversation-link'),
   searchInput: document.getElementById('search-input'),
   filterPills: document.getElementById('filter-pills'),
   componentList: document.getElementById('component-list'),
   activeTitle: document.getElementById('active-title'),
   activeGroup: document.getElementById('active-group'),
   activeRoute: document.getElementById('active-route'),
+  markReviewedBtn: document.getElementById('mark-reviewed-btn'),
+  nextUnreviewedBtn: document.getElementById('next-unreviewed-btn'),
   checksTabBadge: document.getElementById('checks-tab-badge'),
   tabPanel: document.getElementById('tab-panel'),
 };
@@ -155,13 +160,84 @@ function getSelectedEntry() {
   return (state.manifest?.entries ?? []).find((e) => e.slug === state.selectedSlug) ?? null;
 }
 
+function getReviewedStorageKey() {
+  const m = state.manifest;
+  const repo = m?.repo || 'local';
+  const pr = m?.prNumber ?? 'local';
+  const sha = m?.headSha || 'local';
+  return `fusion-visual-reviewed:${repo}#${pr}@${sha}`;
+}
+
+function loadReviewedSlugs() {
+  state.reviewed = new Set();
+  try {
+    const raw = localStorage.getItem(getReviewedStorageKey());
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      for (const slug of parsed) {
+        if (typeof slug === 'string') state.reviewed.add(slug);
+      }
+    }
+  } catch {
+    // Ignore storage access or malformed JSON errors
+  }
+}
+
+function saveReviewedSlugs() {
+  try {
+    localStorage.setItem(getReviewedStorageKey(), JSON.stringify([...state.reviewed]));
+  } catch {
+    // Ignore storage quota / privacy-mode errors
+  }
+}
+
+function getReviewableEntries() {
+  return getSortedEntries().filter(entryHasVisualChange);
+}
+
+function getReviewedProgress() {
+  const reviewable = getReviewableEntries();
+  const reviewedCount = reviewable.filter((e) => state.reviewed.has(e.slug)).length;
+  return { reviewedCount, totalReviewable: reviewable.length };
+}
+
+function findNextUnreviewedSlug(afterSlug) {
+  const reviewable = getReviewableEntries();
+  const unreviewed = reviewable.filter((e) => !state.reviewed.has(e.slug));
+  if (unreviewed.length === 0) return null;
+  if (!afterSlug) return unreviewed[0].slug;
+  const currentIdx = reviewable.findIndex((e) => e.slug === afterSlug);
+  if (currentIdx >= 0) {
+    for (let i = currentIdx + 1; i < reviewable.length; i++) {
+      if (!state.reviewed.has(reviewable[i].slug)) return reviewable[i].slug;
+    }
+  }
+  return unreviewed.find((e) => e.slug !== afterSlug)?.slug ?? null;
+}
+
+function toggleReviewed(slug) {
+  if (!slug) return;
+  if (state.reviewed.has(slug)) {
+    state.reviewed.delete(slug);
+  } else {
+    state.reviewed.add(slug);
+  }
+  saveReviewedSlugs();
+  renderHeader();
+  renderSidebar();
+  renderTabs();
+}
+
 function renderHeader() {
   const m = state.manifest;
   const s = m.summary;
   const shortSha = m.headSha ? m.headSha.slice(0, 7) : 'local';
+  const hasPrLink = Boolean(m.repo && m.prNumber);
+  const prUrl = hasPrLink ? `https://github.com/${m.repo}/pull/${m.prNumber}` : '';
+  const approveUrl = hasPrLink ? `${prUrl}/files#submit-review` : '';
 
-  if (m.prNumber) {
-    const prUrl = `https://github.com/${m.repo}/pull/${m.prNumber}`;
+  if (hasPrLink) {
     els.metaContext.innerHTML = `<a href="${escapeHtml(prUrl)}" target="_blank" rel="noopener noreferrer">PR #${m.prNumber}</a> · <code>${escapeHtml(shortSha)}</code>`;
   } else {
     els.metaContext.innerHTML = `Local review · <code>${escapeHtml(shortSha)}</code>`;
@@ -188,8 +264,14 @@ function renderHeader() {
   els.summaryPills.innerHTML = pills.join('');
 
   const visualDelta = s.changed + s.added + s.removed;
+  const { reviewedCount, totalReviewable } = getReviewedProgress();
+  const allReviewed = totalReviewable > 0 && reviewedCount === totalReviewable;
+
   els.overallStatus.className = 'vc-status-badge';
-  els.approvalBanner.classList.remove('vc-approval-banner--danger');
+  els.approvalBanner.classList.remove('vc-approval-banner--danger', 'vc-approval-banner--ready');
+  els.reviewProgressPill.hidden = true;
+  els.approvePrLink.hidden = true;
+  els.prConversationLink.hidden = true;
 
   if (s.interactionsFailed > 0) {
     els.overallStatus.classList.add('vc-status-badge--fail');
@@ -199,15 +281,43 @@ function renderHeader() {
     els.approvalBannerTitle.textContent = 'Functional failure detected';
     els.approvalBannerText.innerHTML =
       'One or more automated Playwright interaction checks failed. Fix the regression before approving.';
-    els.copyApproveCmd.hidden = true;
+    if (hasPrLink) {
+      els.prConversationLink.href = prUrl;
+      els.prConversationLink.hidden = false;
+    }
   } else if (visualDelta > 0) {
-    els.overallStatus.classList.add('vc-status-badge--review');
-    els.overallStatus.textContent = 'Visual review needed';
     els.approvalBanner.hidden = false;
-    els.approvalBannerTitle.textContent = 'Visual changes ready for review';
-    els.approvalBannerText.innerHTML =
-      'Test live components and diffs below, then add label <code>visual:approved</code> or comment <code>/visual-approve</code> on the PR.';
-    els.copyApproveCmd.hidden = false;
+    if (totalReviewable > 0) {
+      els.reviewProgressPill.hidden = false;
+      els.reviewProgressPill.className = allReviewed
+        ? 'vc-pill vc-pill--passed'
+        : 'vc-pill vc-pill--changed';
+      els.reviewProgressPill.textContent = allReviewed
+        ? `✓ ${reviewedCount} / ${totalReviewable} reviewed`
+        : `${reviewedCount} / ${totalReviewable} reviewed`;
+    }
+
+    if (allReviewed) {
+      els.overallStatus.classList.add('vc-status-badge--pass');
+      els.overallStatus.textContent = 'Ready to approve';
+      els.approvalBanner.classList.add('vc-approval-banner--ready');
+      els.approvalBannerTitle.textContent = 'All visual changes reviewed';
+      els.approvalBannerText.innerHTML =
+        'Approving the PR on GitHub automatically passes the visual check (for self-authored PRs, add label <code>visual:approved</code>).';
+    } else {
+      els.overallStatus.classList.add('vc-status-badge--review');
+      els.overallStatus.textContent = 'Visual review needed';
+      els.approvalBannerTitle.textContent = 'Visual changes ready for review';
+      els.approvalBannerText.innerHTML =
+        'Inspect diffs and mark components reviewed, then approve the PR on GitHub to pass the visual check (or add <code>visual:approved</code> on self-authored PRs).';
+    }
+
+    if (hasPrLink) {
+      els.approvePrLink.href = approveUrl;
+      els.approvePrLink.hidden = false;
+      els.prConversationLink.href = prUrl;
+      els.prConversationLink.hidden = false;
+    }
   } else {
     els.overallStatus.classList.add('vc-status-badge--pass');
     els.overallStatus.textContent = 'All checks clean';
@@ -231,6 +341,7 @@ function renderSidebar() {
   els.componentList.innerHTML = items
     .map((entry) => {
       const selected = entry.slug === state.selectedSlug;
+      const reviewed = state.reviewed.has(entry.slug);
       const lightStatus = entry.snapshots?.light?.status ?? 'unchanged';
       const darkStatus = entry.snapshots?.dark?.status ?? 'unchanged';
       const failedCount = (entry.interactions ?? []).filter((c) => c.status === 'failed').length;
@@ -240,7 +351,7 @@ function renderSidebar() {
         <li>
           <button
             type="button"
-            class="vc-list-item"
+            class="vc-list-item ${reviewed ? 'vc-list-item--reviewed' : ''}"
             data-slug="${escapeHtml(entry.slug)}"
             aria-current="${selected ? 'true' : 'false'}"
           >
@@ -249,6 +360,7 @@ function renderSidebar() {
               <span class="vc-list-item__group">${escapeHtml(entry.group)}</span>
             </span>
             <span class="vc-list-item__indicators">
+              ${reviewed ? '<span class="vc-reviewed-badge" title="Marked reviewed" aria-label="Reviewed">✓</span>' : ''}
               <span class="vc-dot-pair" title="Light: ${escapeHtml(lightStatus)} | Dark: ${escapeHtml(darkStatus)}">
                 <span class="vc-dot vc-dot--${escapeHtml(lightStatus)}" aria-label="Light ${escapeHtml(lightStatus)}"></span>
                 <span class="vc-dot vc-dot--${escapeHtml(darkStatus)}" aria-label="Dark ${escapeHtml(darkStatus)}"></span>
@@ -271,10 +383,22 @@ function renderTabs() {
     els.activeGroup.textContent = entry.group;
     els.activeRoute.textContent = `/${entry.route}`;
 
+    const isReviewed = state.reviewed.has(entry.slug);
+    els.markReviewedBtn.hidden = false;
+    els.markReviewedBtn.setAttribute('aria-pressed', String(isReviewed));
+    els.markReviewedBtn.classList.toggle('vc-btn--reviewed', isReviewed);
+    els.markReviewedBtn.textContent = isReviewed ? 'Reviewed ✓' : 'Mark reviewed';
+
+    const nextSlug = findNextUnreviewedSlug(entry.slug);
+    els.nextUnreviewedBtn.hidden = !nextSlug;
+
     const failed = (entry.interactions ?? []).filter((c) => c.status === 'failed').length;
     const total = (entry.interactions ?? []).length;
     els.checksTabBadge.textContent = failed > 0 ? `${failed} failed` : `${total}/${total}`;
     els.checksTabBadge.className = `vc-tab__badge ${failed > 0 ? 'vc-tab__badge--fail' : ''}`;
+  } else {
+    els.markReviewedBtn.hidden = true;
+    els.nextUnreviewedBtn.hidden = true;
   }
 
   const tabButtons = document.querySelectorAll('.vc-tab');
@@ -681,15 +805,32 @@ function bindEvents() {
     applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
   });
 
-  els.copyApproveCmd.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText('/visual-approve');
-      els.copyApproveCmd.textContent = 'Copied /visual-approve';
-      setTimeout(() => {
-        els.copyApproveCmd.textContent = 'Copy /visual-approve';
-      }, 1800);
-    } catch {
-      els.copyApproveCmd.textContent = '/visual-approve';
+  els.markReviewedBtn.addEventListener('click', () => {
+    toggleReviewed(state.selectedSlug);
+  });
+
+  els.nextUnreviewedBtn.addEventListener('click', () => {
+    const nextSlug = findNextUnreviewedSlug(state.selectedSlug);
+    if (nextSlug) {
+      selectComponent(nextSlug);
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const target = event.target;
+    if (
+      target instanceof HTMLElement &&
+      (target.isContentEditable ||
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT')
+    ) {
+      return;
+    }
+    if (event.key.toLowerCase() === 'r' && state.selectedSlug) {
+      event.preventDefault();
+      toggleReviewed(state.selectedSlug);
     }
   });
 
@@ -771,6 +912,8 @@ async function init() {
     `;
     return;
   }
+
+  loadReviewedSlugs();
 
   const sorted = getSortedEntries();
   const hasNeedsReview = sorted.some(entryNeedsReview);
