@@ -1004,6 +1004,125 @@ const TARGET_INTERACTIONS = {
       ),
     ];
   },
+
+  async 'split-panel'(page) {
+    return [
+      await runCheck(
+        'split-panel: keyboard ArrowRight and pointer drag reposition divider and emit event',
+        async () => {
+          const panel = page.locator('.doc-stage fwc-split-panel').first();
+          const separator = panel.locator('[role="separator"]');
+          const before = await panel.evaluate((el) => Number(el.position));
+
+          await separator.focus();
+          await page.keyboard.press('ArrowRight');
+          await page.waitForFunction(
+            (prev) => {
+              const el = document.querySelector('.doc-stage fwc-split-panel');
+              return Number(el?.position) > prev;
+            },
+            before,
+            { timeout: 4000 },
+          );
+          const afterKey = await panel.evaluate((el) => Number(el.position));
+
+          // Pointer drag divider to the right
+          const box = await separator.boundingBox();
+          if (!box) {
+            throw new Error('Could not resolve split-panel separator bounding box');
+          }
+          const cx = box.x + box.width / 2;
+          const cy = box.y + box.height / 2;
+          await page.mouse.move(cx, cy);
+          await page.mouse.down();
+          await page.mouse.move(cx + 60, cy, { steps: 6 });
+          await page.mouse.up();
+
+          await page.waitForFunction(
+            (prev) => {
+              const el = document.querySelector('.doc-stage fwc-split-panel');
+              return Number(el?.position) > prev;
+            },
+            afterKey,
+            { timeout: 4000 },
+          );
+          const afterDrag = await panel.evaluate((el) => Number(el.position));
+
+          const logText = await page.locator('.doc-events__body').textContent();
+          if (!logText?.includes('reposition')) {
+            throw new Error(`Expected reposition in event log, got: ${logText}`);
+          }
+          return `Repositioned <fwc-split-panel> via ArrowRight (${before}% -> ${afterKey}%) and pointer drag (-> ${afterDrag}%).`;
+        },
+      ),
+    ];
+  },
+
+  async 'segmented-control'(page) {
+    return [
+      await runCheck(
+        'segmented-control: click selection and ArrowRight navigation update value and emit change',
+        async () => {
+          const control = page.locator('.doc-stage fwc-segmented-control').first();
+          const items = control.locator('fwc-segmented-control-item');
+          const secondBtn = items.nth(1).locator('button');
+
+          await secondBtn.click();
+          await page.waitForFunction(() => {
+            const el = document.querySelector('.doc-stage fwc-segmented-control');
+            return el?.value === 'grid';
+          });
+
+          await secondBtn.focus();
+          await page.keyboard.press('ArrowRight');
+          await page.waitForFunction(() => {
+            const el = document.querySelector('.doc-stage fwc-segmented-control');
+            return el?.value === 'table';
+          });
+
+          const logText = await page.locator('.doc-events__body').textContent();
+          if (!logText?.includes('change')) {
+            throw new Error(`Expected change in event log, got: ${logText}`);
+          }
+          return 'Selected grid via click and navigated to table via ArrowRight with change events.';
+        },
+      ),
+    ];
+  },
+
+  async slider(page) {
+    return [
+      await runCheck(
+        'slider: range keyboard adjustment updates value and emits input/change',
+        async () => {
+          const slider = page.locator('.doc-stage fwc-slider').first();
+          const input = slider.locator('input[type="range"]');
+          const before = await slider.evaluate((el) => Number(el.value));
+
+          await input.focus();
+          await page.keyboard.press('ArrowRight');
+          await page.keyboard.press('ArrowRight');
+
+          await page.waitForFunction(
+            (prev) => {
+              const el = document.querySelector('.doc-stage fwc-slider');
+              return Number(el?.value) > prev;
+            },
+            before,
+            { timeout: 4000 },
+          );
+          const after = await slider.evaluate((el) => Number(el.value));
+          const outputText = (await slider.locator('output').textContent())?.trim() ?? '';
+
+          const logText = await page.locator('.doc-events__body').textContent();
+          if (!logText?.includes('input') && !logText?.includes('change')) {
+            throw new Error(`Expected input/change in event log, got: ${logText}`);
+          }
+          return `Adjusted <fwc-slider> via ArrowRight (${before} -> ${after}, output: ${outputText}).`;
+        },
+      ),
+    ];
+  },
 };
 
 const OVERLAY_CLOSED_BY_DEFAULT_TAGS = new Set(['fwc-dialog', 'fwc-side-sheet']);

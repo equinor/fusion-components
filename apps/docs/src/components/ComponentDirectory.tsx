@@ -165,6 +165,133 @@ function MiniPreview({ href }: { href: string }) {
           <span style={{ color: 'var(--doc-text-muted)' }}>▾</span>
         </div>
       );
+    case '/components/segmented-control':
+      return (
+        <div
+          style={{
+            display: 'inline-flex',
+            gap: '2px',
+            padding: '3px',
+            borderRadius: '6px',
+            border: '1px solid var(--doc-border-subtle)',
+            background: 'var(--doc-bg-subtle)',
+            fontSize: '0.68rem',
+          }}
+        >
+          <span
+            style={{
+              padding: '3px 9px',
+              borderRadius: '4px',
+              background: 'var(--doc-bg-surface)',
+              color: 'var(--doc-text-accent)',
+              fontWeight: 600,
+              boxShadow: 'var(--doc-shadow-sm)',
+            }}
+          >
+            Light
+          </span>
+          <span style={{ padding: '3px 9px', color: 'var(--doc-text-muted)' }}>Dark</span>
+          <span style={{ padding: '3px 9px', color: 'var(--doc-text-muted)' }}>Auto</span>
+        </div>
+      );
+    case '/components/slider':
+      return (
+        <div style={{ width: '164px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              fontSize: '0.64rem',
+              color: 'var(--doc-text-secondary)',
+            }}
+          >
+            <span>Opacity</span>
+            <strong style={{ color: 'var(--doc-text-primary)' }}>65%</strong>
+          </div>
+          <div
+            style={{
+              position: 'relative',
+              height: '4px',
+              borderRadius: '9999px',
+              background: 'var(--doc-border-default)',
+            }}
+          >
+            <div
+              style={{
+                width: '65%',
+                height: '100%',
+                borderRadius: '9999px',
+                background: 'var(--doc-brand-moss)',
+              }}
+            />
+            <span
+              style={{
+                position: 'absolute',
+                left: '65%',
+                top: '50%',
+                width: '14px',
+                height: '14px',
+                transform: 'translate(-50%, -50%)',
+                borderRadius: '50%',
+                background: 'var(--doc-bg-surface)',
+                border: '2px solid var(--doc-brand-moss)',
+              }}
+            />
+          </div>
+        </div>
+      );
+    case '/components/split-panel':
+      return (
+        <div
+          style={{
+            width: '160px',
+            height: '58px',
+            borderRadius: '6px',
+            border: '1px solid var(--doc-border-default)',
+            background: 'var(--doc-bg-surface)',
+            overflow: 'hidden',
+            display: 'grid',
+            gridTemplateColumns: '42% 6px 1fr',
+          }}
+        >
+          <div
+            style={{
+              background: 'var(--doc-bg-subtle)',
+              padding: '6px',
+              fontSize: '0.6rem',
+              color: 'var(--doc-text-secondary)',
+            }}
+          >
+            Start
+          </div>
+          <div
+            style={{
+              background: 'var(--doc-brand-moss-subtle-bg)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <span
+              style={{
+                width: '2px',
+                height: '20px',
+                borderRadius: '9999px',
+                background: 'var(--doc-brand-moss)',
+              }}
+            />
+          </div>
+          <div
+            style={{
+              padding: '6px',
+              fontSize: '0.6rem',
+              color: 'var(--doc-text-secondary)',
+            }}
+          >
+            End
+          </div>
+        </div>
+      );
     case '/components/typography':
       return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', width: '150px' }}>

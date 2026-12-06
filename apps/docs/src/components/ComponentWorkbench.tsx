@@ -43,6 +43,8 @@ import {
   type FusionPopoverPlacement,
   type FusionProgressColor,
   type FusionProgressSize,
+  type FusionSegmentedControlSize,
+  type FusionSplitPanelOrientation,
   type FusionTableSortDetail,
   type FusionTableSortDirection,
   type FusionTabsVariant,
@@ -68,9 +70,12 @@ import {
   Ripple,
   SearchableDropdown,
   SearchableDropdownProvider,
+  SegmentedControl,
   Select,
   SideSheet,
   Skeleton,
+  Slider,
+  SplitPanel,
   StarProgress,
   Step,
   Stepper,
@@ -594,6 +599,28 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
     'datetime',
   );
 
+  // SplitPanel
+  const [splitOrientation, setSplitOrientation] =
+    useState<FusionSplitPanelOrientation>('horizontal');
+  const [splitPosition, setSplitPosition] = useState(40);
+  const [splitSnap, setSplitSnap] = useState(false);
+  const [splitDisabled, setSplitDisabled] = useState(false);
+
+  // SegmentedControl
+  const [segValue, setSegValue] = useState('list');
+  const [segSize, setSegSize] = useState<FusionSegmentedControlSize>('md');
+  const [segFullWidth, setSegFullWidth] = useState(false);
+  const [segDisabled, setSegDisabled] = useState(false);
+
+  // Slider
+  const [sliderValue, setSliderValue] = useState(65);
+  const [sliderMin, setSliderMin] = useState(0);
+  const [sliderMax, setSliderMax] = useState(100);
+  const [sliderStep, setSliderStep] = useState(1);
+  const [sliderShowValue, setSliderShowValue] = useState(true);
+  const [sliderUnit, setSliderUnit] = useState('%');
+  const [sliderDisabled, setSliderDisabled] = useState(false);
+
   const pushEvent = useCallback((name: string, detail?: unknown) => {
     const time = new Date().toLocaleTimeString('en-GB', { hour12: false });
     const serialized = detail === undefined ? undefined : JSON.stringify(detail);
@@ -700,6 +727,21 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
     setStepperFirstDone(true);
     setLayoutSidebar(true);
     setRangeVariant('datetime');
+    setSplitOrientation('horizontal');
+    setSplitPosition(40);
+    setSplitSnap(false);
+    setSplitDisabled(false);
+    setSegValue('list');
+    setSegSize('md');
+    setSegFullWidth(false);
+    setSegDisabled(false);
+    setSliderValue(65);
+    setSliderMin(0);
+    setSliderMax(100);
+    setSliderStep(1);
+    setSliderShowValue(true);
+    setSliderUnit('%');
+    setSliderDisabled(false);
   };
 
   const resetCurrent = () => {
@@ -1499,6 +1541,79 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
           { id: 'dist', label: 'Distance', apply: () => setRangeVariant('distance') },
           { id: 'rel', label: 'Relative', apply: () => setRangeVariant('relative') },
         ];
+      case 'split-panel':
+        return [
+          {
+            id: 'sidebar-stage',
+            label: 'Sidebar + Stage',
+            apply: () => {
+              setSplitOrientation('horizontal');
+              setSplitPosition(32);
+              setSplitSnap(false);
+              setSplitDisabled(false);
+            },
+          },
+          {
+            id: 'vertical-split',
+            label: 'Vertical 50/50',
+            apply: () => {
+              setSplitOrientation('vertical');
+              setSplitPosition(50);
+              setSplitSnap(true);
+              setSplitDisabled(false);
+            },
+          },
+        ];
+      case 'segmented-control':
+        return [
+          {
+            id: 'theme-switch',
+            label: 'Compact Full-Width',
+            apply: () => {
+              setSegSize('sm');
+              setSegFullWidth(true);
+              setSegDisabled(false);
+            },
+          },
+          {
+            id: 'default',
+            label: 'Medium Inline',
+            apply: () => {
+              setSegSize('md');
+              setSegFullWidth(false);
+              setSegDisabled(false);
+            },
+          },
+        ];
+      case 'slider':
+        return [
+          {
+            id: 'opacity',
+            label: 'Opacity (%)',
+            apply: () => {
+              setSliderMin(0);
+              setSliderMax(100);
+              setSliderStep(1);
+              setSliderValue(65);
+              setSliderUnit('%');
+              setSliderShowValue(true);
+              setSliderDisabled(false);
+            },
+          },
+          {
+            id: 'stepped',
+            label: 'Stepped (10)',
+            apply: () => {
+              setSliderMin(0);
+              setSliderMax(100);
+              setSliderStep(10);
+              setSliderValue(40);
+              setSliderUnit('%');
+              setSliderShowValue(true);
+              setSliderDisabled(false);
+            },
+          },
+        ];
       default:
         return [];
     }
@@ -1908,6 +2023,72 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             label: 'Zero-Compile HTML',
             language: 'html',
             code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>\n\n<fwc-theme>\n  <fwc-context-selector variant="${ctxVariant}" placeholder="${ctxPlaceholder}"></fwc-context-selector>\n</fwc-theme>`,
+          },
+        ];
+
+      case 'split-panel':
+        return [
+          {
+            id: 'html',
+            label: 'HTML / Lit',
+            language: 'html',
+            code: `import '@equinor/fusion-components-web/split-panel';\n\n<fwc-split-panel\n  orientation="${splitOrientation}"\n  position="${Math.round(splitPosition)}"${splitSnap ? '\n  snap="25% 50% 75%"' : ''}${splitDisabled ? '\n  disabled' : ''}\n>\n  <div slot="start">Start pane</div>\n  <div slot="end">End pane</div>\n</fwc-split-panel>`,
+          },
+          {
+            id: 'react',
+            label: 'React (@lit/react)',
+            language: 'tsx',
+            code: `import { SplitPanel } from '@equinor/fusion-components-react/split-panel';\n\n<SplitPanel\n  orientation="${splitOrientation}"\n  position={${Math.round(splitPosition)}}${splitSnap ? '\n  snap="25% 50% 75%"' : ''}${splitDisabled ? '\n  disabled' : ''}\n  onReposition={(e) => setPosition(e.detail.position)}\n>\n  <div slot="start">Start pane</div>\n  <div slot="end">End pane</div>\n</SplitPanel>`,
+          },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>\n\n<fwc-theme>\n  <fwc-split-panel orientation="${splitOrientation}" position="${Math.round(splitPosition)}">\n    <div slot="start">Start pane</div>\n    <div slot="end">End pane</div>\n  </fwc-split-panel>\n</fwc-theme>`,
+          },
+        ];
+
+      case 'segmented-control':
+        return [
+          {
+            id: 'html',
+            label: 'HTML / Lit',
+            language: 'html',
+            code: `import '@equinor/fusion-components-web/segmented-control';\n\n<fwc-segmented-control\n  label="View mode"\n  value="${segValue}"\n  size="${segSize}"${segFullWidth ? '\n  full-width' : ''}${segDisabled ? '\n  disabled' : ''}\n>\n  <fwc-segmented-control-item value="list">List</fwc-segmented-control-item>\n  <fwc-segmented-control-item value="grid">Grid</fwc-segmented-control-item>\n  <fwc-segmented-control-item value="table">Table</fwc-segmented-control-item>\n</fwc-segmented-control>`,
+          },
+          {
+            id: 'react',
+            label: 'React (@lit/react)',
+            language: 'tsx',
+            code: `import { SegmentedControl } from '@equinor/fusion-components-react/segmented-control';\n\n<SegmentedControl\n  label="View mode"\n  value="${segValue}"\n  size="${segSize}"${segFullWidth ? '\n  fullWidth' : ''}${segDisabled ? '\n  disabled' : ''}\n  onChange={(e) => setValue(e.detail.value)}\n>\n  <SegmentedControl.Item value="list">List</SegmentedControl.Item>\n  <SegmentedControl.Item value="grid">Grid</SegmentedControl.Item>\n  <SegmentedControl.Item value="table">Table</SegmentedControl.Item>\n</SegmentedControl>`,
+          },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>\n\n<fwc-theme>\n  <fwc-segmented-control value="${segValue}" size="${segSize}">\n    <fwc-segmented-control-item value="list">List</fwc-segmented-control-item>\n    <fwc-segmented-control-item value="grid">Grid</fwc-segmented-control-item>\n    <fwc-segmented-control-item value="table">Table</fwc-segmented-control-item>\n  </fwc-segmented-control>\n</fwc-theme>`,
+          },
+        ];
+
+      case 'slider':
+        return [
+          {
+            id: 'html',
+            label: 'HTML / Lit',
+            language: 'html',
+            code: `import '@equinor/fusion-components-web/slider';\n\n<fwc-slider\n  label="Opacity"\n  min="${sliderMin}"\n  max="${sliderMax}"\n  step="${sliderStep}"\n  value="${sliderValue}"${sliderShowValue ? '\n  show-value' : ''}${sliderUnit ? `\n  unit="${sliderUnit}"` : ''}${sliderDisabled ? '\n  disabled' : ''}\n></fwc-slider>`,
+          },
+          {
+            id: 'react',
+            label: 'React (@lit/react)',
+            language: 'tsx',
+            code: `import { Slider } from '@equinor/fusion-components-react/slider';\n\n<Slider\n  label="Opacity"\n  min={${sliderMin}}\n  max={${sliderMax}}\n  step={${sliderStep}}\n  value={${sliderValue}}${sliderShowValue ? '\n  showValue' : ''}${sliderUnit ? `\n  unit="${sliderUnit}"` : ''}${sliderDisabled ? '\n  disabled' : ''}\n  onInput={(e) => setValue(e.detail.value)}\n  onChange={(e) => setValue(e.detail.value)}\n/>`,
+          },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>\n\n<fwc-theme>\n  <fwc-slider label="Opacity" value="${sliderValue}" show-value unit="${sliderUnit}"></fwc-slider>\n</fwc-theme>`,
           },
         ];
 
@@ -3103,6 +3284,143 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
           </div>
         );
 
+      case 'split-panel':
+        return (
+          <div
+            style={{
+              width: '100%',
+              height: '280px',
+              border: '1px solid var(--eds-color-border-neutral-subtle, var(--doc-border-subtle))',
+              borderRadius: '8px',
+              overflow: 'hidden',
+              backgroundColor: 'var(--eds-color-bg-neutral-surface, var(--doc-bg-surface))',
+            }}
+          >
+            <SplitPanel
+              orientation={splitOrientation}
+              position={splitPosition}
+              snap={splitSnap ? '25% 50% 75%' : undefined}
+              disabled={splitDisabled}
+              onReposition={(e) => {
+                setSplitPosition(e.detail.position);
+                pushEvent('reposition', e.detail);
+              }}
+            >
+              <div
+                slot="start"
+                style={{
+                  padding: '16px',
+                  height: '100%',
+                  boxSizing: 'border-box',
+                  backgroundColor: 'var(--eds-color-bg-neutral-canvas, var(--doc-bg-subtle))',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '6px',
+                }}
+              >
+                <strong style={{ fontSize: '0.875rem' }}>
+                  Start pane ({Math.round(splitPosition)}%)
+                </strong>
+                <span style={{ fontSize: '0.8125rem', color: 'var(--doc-text-secondary)' }}>
+                  Drag the divider handle or focus it and press Arrow keys, Shift+Arrow, Home, or
+                  End.
+                </span>
+              </div>
+              <div
+                slot="end"
+                style={{
+                  padding: '16px',
+                  height: '100%',
+                  boxSizing: 'border-box',
+                  backgroundColor: 'var(--eds-color-bg-neutral-surface, var(--doc-bg-surface))',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '6px',
+                }}
+              >
+                <strong style={{ fontSize: '0.875rem' }}>
+                  End pane ({Math.round(100 - splitPosition)}%)
+                </strong>
+                <span style={{ fontSize: '0.8125rem', color: 'var(--doc-text-secondary)' }}>
+                  Embedded iframes are shielded from stealing pointer events while dragging.
+                </span>
+              </div>
+            </SplitPanel>
+          </div>
+        );
+
+      case 'segmented-control':
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: segFullWidth ? 'stretch' : 'center',
+              gap: '14px',
+              width: segFullWidth ? '100%' : 'auto',
+              maxWidth: '420px',
+            }}
+          >
+            <SegmentedControl
+              label="View mode"
+              value={segValue}
+              size={segSize}
+              fullWidth={segFullWidth}
+              disabled={segDisabled}
+              onChange={(e) => {
+                setSegValue(e.detail.value);
+                pushEvent('change', e.detail);
+              }}
+            >
+              <SegmentedControl.Item value="list">
+                <Icon slot="icon" name="list" />
+                List
+              </SegmentedControl.Item>
+              <SegmentedControl.Item value="grid">
+                <Icon slot="icon" name="apps" />
+                Grid
+              </SegmentedControl.Item>
+              <SegmentedControl.Item value="table">
+                <Icon slot="icon" name="table_chart" />
+                Table
+              </SegmentedControl.Item>
+            </SegmentedControl>
+            <span
+              style={{
+                fontSize: '0.8125rem',
+                color: 'var(--doc-text-secondary)',
+                textAlign: 'center',
+              }}
+            >
+              Active view: <strong>{segValue}</strong>
+            </span>
+          </div>
+        );
+
+      case 'slider':
+        return (
+          <div style={{ width: '100%', maxWidth: '360px' }}>
+            <Slider
+              label="Overlay opacity"
+              min={sliderMin}
+              max={sliderMax}
+              step={sliderStep}
+              value={sliderValue}
+              showValue={sliderShowValue}
+              unit={sliderUnit}
+              disabled={sliderDisabled}
+              onInput={(e) => {
+                setSliderValue(e.detail.value);
+                pushEvent('input', e.detail);
+              }}
+              onChange={(e) => {
+                setSliderValue(e.detail.value);
+                pushEvent('change', e.detail);
+              }}
+            />
+          </div>
+        );
+
       case 'dates':
         return (
           <div
@@ -3960,6 +4278,52 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
       case 'layout-page':
         return (
           <ToggleKnob label="Show sidebar" checked={layoutSidebar} onChange={setLayoutSidebar} />
+        );
+
+      case 'split-panel':
+        return (
+          <>
+            <SegmentedKnob
+              label="Orientation"
+              value={splitOrientation}
+              options={['horizontal', 'vertical'] as const}
+              onChange={setSplitOrientation}
+            />
+            <ToggleKnob label="Snap (25/50/75%)" checked={splitSnap} onChange={setSplitSnap} />
+            <ToggleKnob label="Disabled" checked={splitDisabled} onChange={setSplitDisabled} />
+          </>
+        );
+
+      case 'segmented-control':
+        return (
+          <>
+            <SegmentedKnob
+              label="Size"
+              value={segSize}
+              options={['sm', 'md'] as const}
+              onChange={setSegSize}
+            />
+            <ToggleKnob label="Full width" checked={segFullWidth} onChange={setSegFullWidth} />
+            <ToggleKnob label="Disabled" checked={segDisabled} onChange={setSegDisabled} />
+          </>
+        );
+
+      case 'slider':
+        return (
+          <>
+            <ToggleKnob
+              label="Show value"
+              checked={sliderShowValue}
+              onChange={setSliderShowValue}
+            />
+            <SegmentedKnob
+              label="Step"
+              value={String(sliderStep)}
+              options={['1', '5', '10'] as const}
+              onChange={(v) => setSliderStep(Number(v))}
+            />
+            <ToggleKnob label="Disabled" checked={sliderDisabled} onChange={setSliderDisabled} />
+          </>
         );
 
       case 'dates':

@@ -6,6 +6,8 @@ export type WorkbenchSlug =
   | 'selection-controls'
   | 'text-inputs'
   | 'select'
+  | 'segmented-control'
+  | 'slider'
   | 'typography'
   | 'banner'
   | 'card'
@@ -21,6 +23,7 @@ export type WorkbenchSlug =
   | 'tooltip'
   | 'dialog'
   | 'side-sheet'
+  | 'split-panel'
   | 'tabs'
   | 'stepper'
   | 'context-selector'
@@ -1713,6 +1716,221 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           payload: "{ column: string; direction: 'ascending' | 'descending' }",
           description:
             'Emitted by sortable <fwc-table-header-cell> on click, Enter, or Space (bubbles and composed).',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'split-panel',
+    title: 'SplitPanel',
+    category: 'Overlays & Lists',
+    description:
+      'Resizable two-pane layout supporting horizontal and vertical orientations, percentage or pixel sizing, snap points, iframe drag shield, and keyboard navigation.',
+    tags: ['fwc-split-panel'],
+    webSubpath: '@equinor/fusion-components-web/split-panel',
+    reactSubpath: '@equinor/fusion-components-react/split-panel',
+    tallStage: true,
+    stretchStage: true,
+    api: {
+      props: [
+        {
+          prop: 'orientation',
+          attr: 'orientation',
+          type: "'horizontal' | 'vertical'",
+          defaultValue: "'horizontal'",
+          description: 'Layout axis separating start and end panes.',
+        },
+        {
+          prop: 'position',
+          attr: 'position',
+          type: 'number',
+          defaultValue: '50',
+          description: 'Start pane size as a percentage (0–100).',
+        },
+        {
+          prop: 'positionInPixels',
+          attr: 'position-in-pixels',
+          type: 'number | undefined',
+          description: 'Optional fixed pixel size for the start pane.',
+        },
+        {
+          prop: 'min / max',
+          attr: 'min / max',
+          type: 'number',
+          defaultValue: '15–85 (%) or 160–600 (px)',
+          description: 'Clamped resize bounds for the start pane.',
+        },
+        {
+          prop: 'snap',
+          attr: 'snap',
+          type: 'string',
+          description: 'Space-separated snap positions (e.g. "25% 50% 75%").',
+        },
+        {
+          prop: 'disabled',
+          attr: 'disabled',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Disables pointer and keyboard resizing.',
+        },
+      ],
+      events: [
+        {
+          event: 'reposition',
+          reactProp: 'onReposition',
+          payload: '{ position: number; positionInPixels: number }',
+          description: 'Dispatched whenever the split divider moves.',
+        },
+      ],
+      slots: [
+        { slot: 'start', description: 'Primary (left or top) pane content.' },
+        { slot: 'end', description: 'Secondary (right or bottom) pane content.' },
+        { slot: 'divider', description: 'Optional custom divider handle.' },
+      ],
+      tokens: [
+        {
+          token: '--fwc-split-panel-divider-width',
+          defaultValue: '6px',
+          description: 'Visual thickness of the divider track.',
+        },
+        {
+          token: '--fwc-split-panel-divider-active-color',
+          defaultValue: 'var(--eds-color-bg-accent-fill-emphasis-default)',
+          description: 'Divider accent highlight on hover, focus, and drag.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'segmented-control',
+    title: 'Segmented Control',
+    category: 'Form Controls',
+    description:
+      'Compact, mutually exclusive option group styled with EDS v2 Light & Dark tokens, WAI-ARIA radiogroup semantics, and roving keyboard navigation.',
+    tags: ['fwc-segmented-control', 'fwc-segmented-control-item'],
+    webSubpath: '@equinor/fusion-components-web/segmented-control',
+    reactSubpath: '@equinor/fusion-components-react/segmented-control',
+    api: {
+      props: [
+        {
+          prop: 'value',
+          attr: 'value',
+          type: 'string',
+          defaultValue: "''",
+          description: 'Currently selected item value.',
+        },
+        {
+          prop: 'size',
+          attr: 'size',
+          type: "'sm' | 'md'",
+          defaultValue: "'md'",
+          description: 'Compact or medium control height.',
+        },
+        {
+          prop: 'fullWidth',
+          attr: 'full-width',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Stretches all segments equally across full container width.',
+        },
+        {
+          prop: 'disabled',
+          attr: 'disabled',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Disables selection across the group or an individual item.',
+        },
+        {
+          prop: 'label',
+          attr: 'label',
+          type: 'string',
+          description: 'Accessible aria-label for the radiogroup container.',
+        },
+      ],
+      events: [
+        {
+          event: 'change',
+          reactProp: 'onChange',
+          payload: '{ value: string }',
+          description: 'Dispatched when the selected segment changes.',
+        },
+      ],
+      slots: [
+        { slot: '(default)', description: '<fwc-segmented-control-item> children.' },
+        { slot: 'icon', description: 'Optional leading icon slot on each item.' },
+      ],
+    },
+  },
+  {
+    slug: 'slider',
+    title: 'Slider',
+    category: 'Form Controls',
+    description:
+      'Accessible native range slider input with EDS v2 accent track fill, crisp focus ring, unit formatting, and typed input/change events.',
+    tags: ['fwc-slider'],
+    webSubpath: '@equinor/fusion-components-web/slider',
+    reactSubpath: '@equinor/fusion-components-react/slider',
+    api: {
+      props: [
+        {
+          prop: 'min / max / step',
+          attr: 'min / max / step',
+          type: 'number',
+          defaultValue: '0 / 100 / 1',
+          description: 'Range bounds and increment granularity.',
+        },
+        {
+          prop: 'value',
+          attr: 'value',
+          type: 'number',
+          defaultValue: '50',
+          description: 'Current numeric slider value.',
+        },
+        {
+          prop: 'label',
+          attr: 'label',
+          type: 'string',
+          description: 'Visible label and accessible range name.',
+        },
+        {
+          prop: 'showValue',
+          attr: 'show-value',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Displays a live <output> value readout.',
+        },
+        {
+          prop: 'unit',
+          attr: 'unit',
+          type: 'string',
+          description: 'Optional suffix unit appended to the displayed value (e.g. "%").',
+        },
+        {
+          prop: 'outputFormatter',
+          attr: '(property)',
+          type: '(value: number) => string',
+          description: 'Optional custom formatter for value readout and aria-valuetext.',
+        },
+        {
+          prop: 'disabled',
+          attr: 'disabled',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Disables interaction and applies disabled EDS styling.',
+        },
+      ],
+      events: [
+        {
+          event: 'input',
+          reactProp: 'onInput',
+          payload: '{ value: number }',
+          description: 'Fired continuously while adjusting the slider.',
+        },
+        {
+          event: 'change',
+          reactProp: 'onChange',
+          payload: '{ value: number }',
+          description: 'Fired when the slider commits a new value.',
         },
       ],
     },

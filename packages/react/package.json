@@ -138,6 +138,10 @@
       "types": "./dist/searchable-dropdown/index.d.ts",
       "import": "./dist/searchable-dropdown/index.js"
     },
+    "./segmented-control": {
+      "types": "./dist/segmented-control/index.d.ts",
+      "import": "./dist/segmented-control/index.js"
+    },
     "./select": {
       "types": "./dist/select/index.d.ts",
       "import": "./dist/select/index.js"
@@ -149,6 +153,14 @@
     "./skeleton": {
       "types": "./dist/skeleton/index.d.ts",
       "import": "./dist/skeleton/index.js"
+    },
+    "./slider": {
+      "types": "./dist/slider/index.d.ts",
+      "import": "./dist/slider/index.js"
+    },
+    "./split-panel": {
+      "types": "./dist/split-panel/index.d.ts",
+      "import": "./dist/split-panel/index.js"
     },
     "./stepper": {
       "types": "./dist/stepper/index.d.ts",

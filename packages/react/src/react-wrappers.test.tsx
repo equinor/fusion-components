@@ -19,8 +19,11 @@ import {
   Icon,
   IconButton,
   ImageCompare,
+  SegmentedControl,
   SideSheet,
   Skeleton,
+  Slider,
+  SplitPanel,
   StarProgress,
   Step,
   Stepper,
@@ -652,5 +655,83 @@ describe('Fusion React wrappers', () => {
     expect(compareEl?.position).toBe(42);
     expect(onCompareChange).toHaveBeenCalledTimes(1);
     expect(onCompareChange.mock.calls[0]?.[0].detail.position).toBe(42);
+  });
+
+  it('renders SplitPanel, SegmentedControl, and Slider React wrappers and forwards events', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    activeUnmount = () => {
+      act(() => root.unmount());
+    };
+
+    const onReposition = vi.fn();
+    const onSegmentChange = vi.fn();
+    const onSliderInput = vi.fn();
+    const onSliderChange = vi.fn();
+
+    await act(async () => {
+      root.render(
+        <div>
+          <SplitPanel position={40} onReposition={onReposition}>
+            <div slot="start">Start</div>
+            <div slot="end">End</div>
+          </SplitPanel>
+          <SegmentedControl value="grid" label="View mode" onChange={onSegmentChange}>
+            <SegmentedControl.Item value="list">List</SegmentedControl.Item>
+            <SegmentedControl.Item value="grid">Grid</SegmentedControl.Item>
+          </SegmentedControl>
+          <Slider
+            label="Opacity"
+            min={0}
+            max={100}
+            value={60}
+            showValue
+            unit="%"
+            onInput={onSliderInput}
+            onChange={onSliderChange}
+          />
+        </div>,
+      );
+    });
+
+    const splitEl = container.querySelector('fwc-split-panel');
+    const segEl = container.querySelector('fwc-segmented-control');
+    const segItems = Array.from(container.querySelectorAll('fwc-segmented-control-item'));
+    const sliderEl = container.querySelector('fwc-slider');
+
+    expect(splitEl).not.toBeNull();
+    expect(segEl).not.toBeNull();
+    expect(segItems).toHaveLength(2);
+    expect(sliderEl).not.toBeNull();
+
+    await Promise.all([
+      splitEl?.updateComplete,
+      segEl?.updateComplete,
+      ...segItems.map((i) => i.updateComplete),
+      sliderEl?.updateComplete,
+    ]);
+
+    splitEl?.shadowRoot
+      ?.querySelector<HTMLElement>('[role="separator"]')
+      ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(onReposition).toHaveBeenCalledTimes(1);
+    expect(onReposition.mock.calls[0]?.[0].detail.position).toBe(42);
+
+    segItems[0]?.shadowRoot?.querySelector('button')?.click();
+    expect(onSegmentChange).toHaveBeenCalledTimes(1);
+    expect(onSegmentChange.mock.calls[0]?.[0].detail.value).toBe('list');
+
+    const range = sliderEl?.shadowRoot?.querySelector<HTMLInputElement>('input[type="range"]');
+    expect(range).not.toBeNull();
+    if (range) {
+      range.value = '85';
+      range.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+      range.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    expect(onSliderInput).toHaveBeenCalledTimes(1);
+    expect(onSliderInput.mock.calls[0]?.[0].detail.value).toBe(85);
+    expect(onSliderChange).toHaveBeenCalledTimes(1);
+    expect(onSliderChange.mock.calls[0]?.[0].detail.value).toBe(85);
   });
 });
