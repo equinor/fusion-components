@@ -36,7 +36,7 @@ const A2UI_TO_EDS_ICON: Record<string, string> = {
   warning: 'warning_outlined',
 };
 
-function mapA2uiIconName(name: string): string {
+export function mapA2uiIconName(name: string): string {
   const mapped = A2UI_TO_EDS_ICON[name];
   if (mapped) {
     return mapped;
