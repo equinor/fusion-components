@@ -18,9 +18,11 @@ const LIB_COMPONENTS = [
   'chip',
   'dialog',
   'divider',
+  'empty-state',
   'formfield',
   'icon',
   'icon-button',
+  'image-compare',
   'list',
   'menu',
   'popover',
@@ -37,6 +39,7 @@ const LIB_COMPONENTS = [
   'textarea',
   'textinput',
   'theme',
+  'tooltip',
   'typography',
 ];
 

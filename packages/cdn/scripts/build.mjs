@@ -20,9 +20,11 @@ const WEB_LIB_MODULES = [
   'chip',
   'dialog',
   'divider',
+  'empty-state',
   'formfield',
   'icon',
   'icon-button',
+  'image-compare',
   'list',
   'menu',
   'popover',
@@ -39,6 +41,7 @@ const WEB_LIB_MODULES = [
   'textarea',
   'textinput',
   'theme',
+  'tooltip',
   'typography',
 ];
 

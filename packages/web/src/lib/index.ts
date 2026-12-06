@@ -80,6 +80,12 @@ export {
   type FusionDividerVariant,
 } from './divider/index.js';
 export {
+  defineFusionEmptyState,
+  FUSION_EMPTY_STATE_TAG,
+  FusionEmptyState,
+  type FusionEmptyStateVariant,
+} from './empty-state/index.js';
+export {
   defineFusionFormField,
   FUSION_FORMFIELD_TAG,
   FusionFormField,
@@ -107,6 +113,12 @@ export {
   type FusionIconButtonTarget,
   FusionIconButtonToggle,
 } from './icon-button/index.js';
+export {
+  defineFusionImageCompare,
+  FUSION_IMAGE_COMPARE_TAG,
+  FusionImageCompare,
+  type FusionImageCompareChangeDetail,
+} from './image-compare/index.js';
 export {
   defineFusionCheckListItem,
   defineFusionList,
@@ -256,6 +268,13 @@ export {
   FusionTheme,
   type FusionThemeDensity,
 } from './theme/index.js';
+export {
+  defineFusionTooltip,
+  FUSION_TOOLTIP_TAG,
+  FusionTooltip,
+  type FusionTooltipPlacement,
+  type FusionTooltipToggleDetail,
+} from './tooltip/index.js';
 export {
   defineFusionTypography,
   FUSION_TYPOGRAPHY_TAG,

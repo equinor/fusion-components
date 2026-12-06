@@ -179,6 +179,22 @@ export const NAV_GROUPS: NavGroup[] = [
         tags: ['fwc-divider', 'fwc-ripple', 'fwc-intersection'],
         badge: 'A2UI',
       },
+      {
+        label: 'EmptyState',
+        href: '/components/empty-state',
+        category: 'Display & Feedback',
+        description:
+          'Structured zero-results, empty, and error state cards with EDS v2 semantic icon tints and action slots.',
+        tags: ['fwc-empty-state'],
+      },
+      {
+        label: 'ImageCompare',
+        href: '/components/image-compare',
+        category: 'Display & Feedback',
+        description:
+          'Interactive before/after image comparison curtain with Pointer Events dragging and keyboard slider semantics.',
+        tags: ['fwc-image-compare'],
+      },
     ],
   },
   {
@@ -197,6 +213,14 @@ export const NAV_GROUPS: NavGroup[] = [
         category: 'Overlays & Lists',
         description: 'Floating UI anchored popovers and dropdown menus.',
         tags: ['fwc-popover', 'fwc-menu'],
+      },
+      {
+        label: 'Tooltip',
+        href: '/components/tooltip',
+        category: 'Overlays & Lists',
+        description:
+          'Accessible hover and keyboard focus tooltip powered by Floating UI with high-contrast EDS v2 tokens.',
+        tags: ['fwc-tooltip'],
       },
       {
         label: 'Dialog',

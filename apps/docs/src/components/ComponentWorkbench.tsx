@@ -18,6 +18,7 @@ import {
   Dialog,
   Divider,
   DotsProgress,
+  EmptyState,
   FilterPanel,
   FilterProvider,
   FormField,
@@ -36,6 +37,7 @@ import {
   type FusionChipSize,
   type FusionChipVariant,
   type FusionDialogSize,
+  type FusionEmptyStateVariant,
   type FusionIconButtonColor,
   type FusionIconButtonSize,
   type FusionPopoverPlacement,
@@ -44,11 +46,13 @@ import {
   type FusionTableSortDetail,
   type FusionTableSortDirection,
   type FusionTabsVariant,
+  type FusionTooltipPlacement,
   type FusionTypographyTone,
   type FusionTypographyVariant,
   Icon,
   IconButton,
   IconButtonToggle,
+  ImageCompare,
   Intersection,
   Layout,
   LinkButton,
@@ -76,6 +80,7 @@ import {
   Tabs,
   TextArea,
   TextInput,
+  Tooltip,
   Typography,
   useFilterData,
 } from '@equinor/fusion-components-react';
@@ -94,6 +99,18 @@ const DEMO_PHOTO =
   'data:image/svg+xml;base64,' +
   btoa(
     '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240" viewBox="0 0 480 240"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#206f77"/><stop offset="100%" stop-color="#243746"/></linearGradient></defs><rect width="480" height="240" fill="url(#g)"/><circle cx="380" cy="70" r="32" fill="#ff1243" opacity="0.9"/><path d="M0 190 Q120 135 240 175 T480 155 L480 240 L0 240 Z" fill="#12212c" opacity="0.75"/></svg>',
+  );
+
+const COMPARE_BEFORE_SVG =
+  'data:image/svg+xml;base64,' +
+  btoa(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320"><defs><linearGradient id="skyB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e8eff2"/><stop offset="100%" stop-color="#c5d6de"/></linearGradient></defs><rect x="8" y="8" width="624" height="304" rx="10" fill="url(#skyB)"/><rect x="36" y="48" width="240" height="24" rx="6" fill="#243746" opacity="0.9"/><rect x="36" y="88" width="568" height="176" rx="10" fill="#ffffff" stroke="#c5d6de" stroke-width="2"/><path d="M56 226 L146 186 L236 204 L326 150 L416 172 L506 132 L584 148" fill="none" stroke="#637b8a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="326" cy="150" r="8" fill="#637b8a"/><circle cx="506" cy="132" r="8" fill="#637b8a"/><text x="56" y="122" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#243746">Baseline Telemetry (EDS v1)</text></svg>',
+  );
+
+const COMPARE_AFTER_SVG =
+  'data:image/svg+xml;base64,' +
+  btoa(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320"><defs><linearGradient id="skyA" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#132634"/><stop offset="100%" stop-color="#0b1720"/></linearGradient></defs><rect x="8" y="8" width="624" height="304" rx="10" fill="url(#skyA)"/><rect x="36" y="48" width="240" height="24" rx="6" fill="#007079"/><rect x="36" y="88" width="568" height="176" rx="10" fill="#1a2c38" stroke="#2d4f60" stroke-width="2"/><path d="M56 226 L146 172 L236 186 L326 124 L416 140 L506 104 L584 118" fill="none" stroke="#3ea8a8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="326" cy="124" r="8" fill="#ff1243"/><circle cx="506" cy="104" r="8" fill="#4bb748"/><text x="56" y="122" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#f5fdff">Updated Telemetry (EDS v2 Dark)</text></svg>',
   );
 
 const CONTEXT_DEMO_ITEMS: ContextResultItem[] = [
@@ -474,6 +491,28 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
   const [divOrientation, setDivOrientation] = useState<'horizontal' | 'vertical'>('horizontal');
   const [divSpacing, setDivSpacing] = useState<'small' | 'medium' | 'large'>('medium');
 
+  // EmptyState
+  const [esHeading, setEsHeading] = useState('No matching assets');
+  const [esDescription, setEsDescription] = useState(
+    'Try clearing your active filters or widening the selected facility scope.',
+  );
+  const [esIcon, setEsIcon] = useState('search');
+  const [esVariant, setEsVariant] = useState<FusionEmptyStateVariant>('neutral');
+  const [esCompact, setEsCompact] = useState(false);
+
+  // ImageCompare
+  const [icPosition, setIcPosition] = useState(50);
+  const [icBeforeLabel, setIcBeforeLabel] = useState('Before');
+  const [icAfterLabel, setIcAfterLabel] = useState('After');
+  const [icCheckerboard, setIcCheckerboard] = useState(true);
+  const [icDisabled, setIcDisabled] = useState(false);
+
+  // Tooltip
+  const [ttContent, setTtContent] = useState('Deploy release to Johan Sverdrup cluster');
+  const [ttPlacement, setTtPlacement] = useState<FusionTooltipPlacement>('top');
+  const [ttEnterDelay, setTtEnterDelay] = useState(250);
+  const [ttDisabled, setTtDisabled] = useState(false);
+
   // List
   const [listMulti, setListMulti] = useState(false);
   const [listActivatable, setListActivatable] = useState(true);
@@ -628,6 +667,20 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
     setSkelInactive(false);
     setDivOrientation('horizontal');
     setDivSpacing('medium');
+    setEsHeading('No matching assets');
+    setEsDescription('Try clearing your active filters or widening the selected facility scope.');
+    setEsIcon('search');
+    setEsVariant('neutral');
+    setEsCompact(false);
+    setIcPosition(50);
+    setIcBeforeLabel('Before');
+    setIcAfterLabel('After');
+    setIcCheckerboard(true);
+    setIcDisabled(false);
+    setTtContent('Deploy release to Johan Sverdrup cluster');
+    setTtPlacement('top');
+    setTtEnterDelay(250);
+    setTtDisabled(false);
     setListMulti(false);
     setListActivatable(true);
     setPopoverOpen(false);
@@ -1279,6 +1332,97 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             },
           },
         ];
+      case 'tooltip':
+        return [
+          {
+            id: 'tt-top',
+            label: 'Top (Default)',
+            apply: () => {
+              setTtPlacement('top');
+              setTtEnterDelay(250);
+              setTtDisabled(false);
+            },
+          },
+          {
+            id: 'tt-instant',
+            label: 'Bottom Instant (0ms)',
+            apply: () => {
+              setTtPlacement('bottom');
+              setTtEnterDelay(0);
+              setTtDisabled(false);
+            },
+          },
+          {
+            id: 'tt-disabled',
+            label: 'Disabled',
+            apply: () => {
+              setTtDisabled(true);
+            },
+          },
+        ];
+      case 'empty-state':
+        return [
+          {
+            id: 'es-search',
+            label: 'Zero Results',
+            apply: () => {
+              setEsVariant('neutral');
+              setEsIcon('search');
+              setEsHeading('No matching assets');
+              setEsCompact(false);
+            },
+          },
+          {
+            id: 'es-warning',
+            label: 'Warning Compact',
+            apply: () => {
+              setEsVariant('warning');
+              setEsIcon('');
+              setEsHeading('Partial telemetry coverage');
+              setEsCompact(true);
+            },
+          },
+          {
+            id: 'es-danger',
+            label: 'Error State',
+            apply: () => {
+              setEsVariant('danger');
+              setEsIcon('');
+              setEsHeading('Unable to load facility metrics');
+              setEsCompact(false);
+            },
+          },
+        ];
+      case 'image-compare':
+        return [
+          {
+            id: 'ic-half',
+            label: '50 / 50 Split',
+            apply: () => {
+              setIcPosition(50);
+              setIcCheckerboard(true);
+              setIcDisabled(false);
+            },
+          },
+          {
+            id: 'ic-left',
+            label: 'Focus After (25%)',
+            apply: () => {
+              setIcPosition(25);
+              setIcCheckerboard(true);
+              setIcDisabled(false);
+            },
+          },
+          {
+            id: 'ic-right',
+            label: 'Focus Before (75%)',
+            apply: () => {
+              setIcPosition(75);
+              setIcCheckerboard(false);
+              setIcDisabled(false);
+            },
+          },
+        ];
       case 'dialog':
         return [
           {
@@ -1846,6 +1990,72 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             label: 'Zero-Compile HTML',
             language: 'html',
             code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>\n\n<fwc-theme>\n  <fwc-table${tableDense ? ' dense' : ''}${tableStriped ? ' striped' : ''}${tableBordered ? ' bordered' : ''}>\n    <fwc-table-head>\n      <fwc-table-row>\n        <fwc-table-header-cell sortable column="asset">Asset</fwc-table-header-cell>\n        <fwc-table-header-cell align="right">Output (kboe/d)</fwc-table-header-cell>\n      </fwc-table-row>\n    </fwc-table-head>\n    <fwc-table-body>\n      <fwc-table-row>\n        <fwc-table-cell>Johan Sverdrup</fwc-table-cell>\n        <fwc-table-cell align="right" numeric>755</fwc-table-cell>\n      </fwc-table-row>\n    </fwc-table-body>\n  </fwc-table>\n</fwc-theme>`,
+          },
+        ];
+
+      case 'tooltip':
+        return [
+          {
+            id: 'html',
+            label: 'HTML / Lit',
+            language: 'html',
+            code: `import '@equinor/fusion-components-web/tooltip';\n\n<fwc-tooltip content="${ttContent}" placement="${ttPlacement}" enter-delay="${ttEnterDelay}"${ttDisabled ? ' disabled' : ''}>\n  <fwc-button variant="outlined">Hover or focus me</fwc-button>\n</fwc-tooltip>`,
+          },
+          {
+            id: 'react',
+            label: 'React (@lit/react)',
+            language: 'tsx',
+            code: `import { Tooltip } from '@equinor/fusion-components-react/tooltip';\nimport { Button } from '@equinor/fusion-components-react/button';\n\n<Tooltip\n  content="${ttContent}"\n  placement="${ttPlacement}"\n  enterDelay={${ttEnterDelay}}${ttDisabled ? '\n  disabled' : ''}\n>\n  <Button variant="outlined">Hover or focus me</Button>\n</Tooltip>`,
+          },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>\n\n<fwc-theme>\n  <fwc-tooltip content="${ttContent}" placement="${ttPlacement}">\n    <fwc-button variant="outlined">Hover or focus me</fwc-button>\n  </fwc-tooltip>\n</fwc-theme>`,
+          },
+        ];
+
+      case 'empty-state':
+        return [
+          {
+            id: 'html',
+            label: 'HTML / Lit',
+            language: 'html',
+            code: `import '@equinor/fusion-components-web/empty-state';\n\n<fwc-empty-state\n  heading="${esHeading}"\n  description="${esDescription}"${esIcon ? `\n  icon="${esIcon}"` : ''}\n  variant="${esVariant}"${esCompact ? '\n  compact' : ''}\n>\n  <fwc-button slot="actions" variant="outlined">Reset filters</fwc-button>\n</fwc-empty-state>`,
+          },
+          {
+            id: 'react',
+            label: 'React (@lit/react)',
+            language: 'tsx',
+            code: `import { EmptyState } from '@equinor/fusion-components-react/empty-state';\nimport { Button } from '@equinor/fusion-components-react/button';\n\n<EmptyState\n  heading="${esHeading}"\n  description="${esDescription}"${esIcon ? `\n  icon="${esIcon}"` : ''}\n  variant="${esVariant}"${esCompact ? '\n  compact' : ''}\n>\n  <Button slot="actions" variant="outlined">Reset filters</Button>\n</EmptyState>`,
+          },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>\n\n<fwc-theme>\n  <fwc-empty-state heading="${esHeading}" description="${esDescription}" variant="${esVariant}">\n    <fwc-button slot="actions" variant="outlined">Reset filters</fwc-button>\n  </fwc-empty-state>\n</fwc-theme>`,
+          },
+        ];
+
+      case 'image-compare':
+        return [
+          {
+            id: 'html',
+            label: 'HTML / Lit',
+            language: 'html',
+            code: `import '@equinor/fusion-components-web/image-compare';\n\n<fwc-image-compare\n  before-src="/baseline.png"\n  after-src="/current.png"\n  before-label="${icBeforeLabel}"\n  after-label="${icAfterLabel}"\n  position="${icPosition}"${!icCheckerboard ? '\n  checkerboard="false"' : ''}${icDisabled ? '\n  disabled' : ''}\n></fwc-image-compare>`,
+          },
+          {
+            id: 'react',
+            label: 'React (@lit/react)',
+            language: 'tsx',
+            code: `import { ImageCompare } from '@equinor/fusion-components-react/image-compare';\n\n<ImageCompare\n  beforeSrc="/baseline.png"\n  afterSrc="/current.png"\n  beforeLabel="${icBeforeLabel}"\n  afterLabel="${icAfterLabel}"\n  position={${icPosition}}\n  checkerboard={${icCheckerboard}}${icDisabled ? '\n  disabled' : ''}\n  onChange={(e) => console.log(e.detail.position)}\n/>`,
+          },
+          {
+            id: 'bundle',
+            label: 'Zero-Compile HTML',
+            language: 'html',
+            code: `<script type="module" src="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/autoloader.js"></script>\n\n<fwc-theme>\n  <fwc-image-compare before-src="/baseline.png" after-src="/current.png" position="${icPosition}"></fwc-image-compare>\n</fwc-theme>`,
           },
         ];
 
@@ -2907,6 +3117,94 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             </div>
           </div>
         );
+
+      case 'tooltip':
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '24px',
+              padding: '32px 16px',
+            }}
+          >
+            <Tooltip
+              content={ttContent}
+              placement={ttPlacement}
+              enterDelay={ttEnterDelay}
+              disabled={ttDisabled}
+              onToggle={(e) => pushEvent('tooltip:toggle', e.detail)}
+            >
+              <Button variant="outlined" icon="info_circle">
+                Hover or focus me
+              </Button>
+            </Tooltip>
+
+            <Tooltip
+              title="Keyboard shortcut: Cmd+K (uses title fallback without native OS tooltip)"
+              placement="bottom"
+              enterDelay={0}
+              disabled={ttDisabled}
+              onToggle={(e) => pushEvent('tooltip:toggle', e.detail)}
+            >
+              <IconButton icon="settings" label="Settings" rounded />
+            </Tooltip>
+          </div>
+        );
+
+      case 'empty-state':
+        return (
+          <div style={{ width: '100%', maxWidth: '520px', margin: '0 auto' }}>
+            <EmptyState
+              heading={esHeading}
+              description={esDescription}
+              icon={esIcon || undefined}
+              variant={esVariant}
+              compact={esCompact}
+            >
+              <Button
+                slot="actions"
+                variant="outlined"
+                onFusionClick={() => pushEvent('empty-state:reset', { variant: esVariant })}
+              >
+                Reset filters
+              </Button>
+              <Button
+                slot="actions"
+                variant="contained"
+                onFusionClick={() => pushEvent('empty-state:create', { variant: esVariant })}
+              >
+                Create asset
+              </Button>
+            </EmptyState>
+          </div>
+        );
+
+      case 'image-compare':
+        return (
+          <div style={{ width: '100%', maxWidth: '640px', margin: '0 auto' }}>
+            <ImageCompare
+              beforeSrc={COMPARE_BEFORE_SVG}
+              afterSrc={COMPARE_AFTER_SVG}
+              beforeAlt="Baseline EDS v1 telemetry panel"
+              afterAlt="Updated EDS v2 dark telemetry panel"
+              beforeLabel={icBeforeLabel}
+              afterLabel={icAfterLabel}
+              position={icPosition}
+              checkerboard={icCheckerboard}
+              disabled={icDisabled}
+              onChange={(e) => {
+                const pos = e.detail?.position;
+                if (typeof pos === 'number') {
+                  setIcPosition(pos);
+                  pushEvent('image-compare:change', { position: pos });
+                }
+              }}
+            />
+          </div>
+        );
     }
   };
 
@@ -3672,6 +3970,144 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             options={['datetime', 'distance', 'relative'] as const}
             onChange={setRangeVariant}
           />
+        );
+
+      case 'tooltip':
+        return (
+          <>
+            <div className="doc-knob">
+              <label className="doc-knob__label" htmlFor="tt-content">
+                Content
+              </label>
+              <input
+                id="tt-content"
+                className="doc-knob__input"
+                value={ttContent}
+                onChange={(e) => setTtContent(e.target.value)}
+              />
+            </div>
+            <SegmentedKnob
+              label="Placement"
+              value={ttPlacement}
+              options={['top', 'bottom', 'left', 'right'] as const}
+              onChange={setTtPlacement}
+            />
+            <div className="doc-knob">
+              <label className="doc-knob__label" htmlFor="tt-delay">
+                Enter delay ({ttEnterDelay} ms)
+              </label>
+              <input
+                id="tt-delay"
+                type="range"
+                min={0}
+                max={600}
+                step={50}
+                value={ttEnterDelay}
+                onChange={(e) => setTtEnterDelay(Number(e.target.value))}
+              />
+            </div>
+            <ToggleKnob label="Disabled" checked={ttDisabled} onChange={setTtDisabled} />
+          </>
+        );
+
+      case 'empty-state':
+        return (
+          <>
+            <div className="doc-knob">
+              <label className="doc-knob__label" htmlFor="es-heading">
+                Heading
+              </label>
+              <input
+                id="es-heading"
+                className="doc-knob__input"
+                value={esHeading}
+                onChange={(e) => setEsHeading(e.target.value)}
+              />
+            </div>
+            <div className="doc-knob">
+              <label className="doc-knob__label" htmlFor="es-desc">
+                Description
+              </label>
+              <input
+                id="es-desc"
+                className="doc-knob__input"
+                value={esDescription}
+                onChange={(e) => setEsDescription(e.target.value)}
+              />
+            </div>
+            <div className="doc-knob">
+              <label className="doc-knob__label" htmlFor="es-icon">
+                Icon
+              </label>
+              <select
+                id="es-icon"
+                className="doc-knob__select"
+                value={esIcon}
+                onChange={(e) => setEsIcon(e.target.value)}
+              >
+                <option value="search">search</option>
+                <option value="info_circle">info_circle</option>
+                <option value="warning_outlined">warning_outlined</option>
+                <option value="error_outlined">error_outlined</option>
+                <option value="">(variant default / none)</option>
+              </select>
+            </div>
+            <SegmentedKnob
+              label="Variant"
+              value={esVariant}
+              options={['neutral', 'info', 'warning', 'danger'] as const}
+              onChange={setEsVariant}
+            />
+            <ToggleKnob label="Compact" checked={esCompact} onChange={setEsCompact} />
+          </>
+        );
+
+      case 'image-compare':
+        return (
+          <>
+            <div className="doc-knob">
+              <label className="doc-knob__label" htmlFor="ic-pos">
+                Position ({Math.round(icPosition)}%)
+              </label>
+              <input
+                id="ic-pos"
+                type="range"
+                min={0}
+                max={100}
+                step={1}
+                value={icPosition}
+                onChange={(e) => setIcPosition(Number(e.target.value))}
+              />
+            </div>
+            <div className="doc-knob">
+              <label className="doc-knob__label" htmlFor="ic-before">
+                Before label
+              </label>
+              <input
+                id="ic-before"
+                className="doc-knob__input"
+                value={icBeforeLabel}
+                onChange={(e) => setIcBeforeLabel(e.target.value)}
+              />
+            </div>
+            <div className="doc-knob">
+              <label className="doc-knob__label" htmlFor="ic-after">
+                After label
+              </label>
+              <input
+                id="ic-after"
+                className="doc-knob__input"
+                value={icAfterLabel}
+                onChange={(e) => setIcAfterLabel(e.target.value)}
+              />
+            </div>
+            <ToggleKnob
+              label="Checkerboard"
+              checked={icCheckerboard}
+              onChange={setIcCheckerboard}
+            />
+            <ToggleKnob label="Disabled" checked={icDisabled} onChange={setIcDisabled} />
+          </>
         );
     }
   };

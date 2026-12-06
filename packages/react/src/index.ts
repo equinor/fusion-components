@@ -94,6 +94,11 @@ export {
   type FusionDividerVariant,
 } from './divider/index.js';
 export {
+  EmptyState,
+  type EmptyStateProps,
+  type FusionEmptyStateVariant,
+} from './empty-state/index.js';
+export {
   applyFilters,
   CheckboxFilter,
   type CheckboxFilterOptionItem,
@@ -142,6 +147,11 @@ export {
   IconButton,
   IconButtonToggle,
 } from './icon-button/index.js';
+export {
+  type FusionImageCompareChangeDetail,
+  ImageCompare,
+  type ImageCompareProps,
+} from './image-compare/index.js';
 export {
   type FusionIntersectionDetail,
   Intersection,
@@ -286,6 +296,12 @@ export {
   type FusionThemeDensity,
   Theme,
 } from './theme/index.js';
+export {
+  type FusionTooltipPlacement,
+  type FusionTooltipToggleDetail,
+  Tooltip,
+  type TooltipProps,
+} from './tooltip/index.js';
 export {
   type FusionTypographyAs,
   type FusionTypographyColor,
