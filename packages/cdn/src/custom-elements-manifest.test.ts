@@ -212,6 +212,7 @@ describe('Custom Elements Manifest & VS Code HTML Custom Data', () => {
     const surfaceCem = cemElements.get('fwc-a2ui-surface');
     expect(surfaceCem?.events?.map((e) => e.name)).toEqual([
       'fusion-a2ui-action',
+      'fusion-a2ui-data-change',
       'fusion-a2ui-error',
     ]);
     expect(surfaceCem?.cssParts?.map((p) => p.name)).toEqual(['error', 'surface']);

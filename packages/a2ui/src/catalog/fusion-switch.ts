@@ -37,7 +37,7 @@ export class FusionA2uiSwitchElement extends A2uiLitElement<typeof FusionA2uiSwi
 
     .error {
       margin-top: 4px;
-      color: var(--eds-color-text-danger-strong, #a50827);
+      color: var(--eds-color-text-danger-subtle, #a50827);
       font-size: 0.75rem;
     }
   `;

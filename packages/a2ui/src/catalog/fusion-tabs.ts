@@ -42,6 +42,9 @@ export class FusionA2uiTabsElement extends A2uiLitElement<typeof FusionA2uiTabsA
       <fwc-tabs
         .activeIndex=${this.activeIndex}
         @change=${(event: CustomEvent<FusionTabsChangeDetail>) => {
+          if (event.target !== event.currentTarget || typeof event.detail?.index !== 'number') {
+            return;
+          }
           this.activeIndex = event.detail.index;
         }}
       >

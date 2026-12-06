@@ -12,7 +12,7 @@ import {
   FUSION_TABS_TAG,
   type FusionTab,
   type FusionTabPanel,
-  type FusionTabs,
+  FusionTabs,
   type FusionTabsChangeDetail,
 } from './lib/tabs/index.js';
 
@@ -150,6 +150,14 @@ describe('FusionTabs (<fwc-tabs>, <fwc-tab>, <fwc-tab-panel>)', () => {
     await tabs.updateComplete;
     expect(new URLSearchParams(window.location.search).get('section')).toBe('summary');
   });
+
+  it('constrains tablist width and enables horizontal scroll to avoid mobile overflow', () => {
+    const cssText = Array.isArray(FusionTabs.styles)
+      ? FusionTabs.styles.map((s) => s.toString()).join('\n')
+      : FusionTabs.styles.toString();
+    expect(cssText).toContain('max-width: 100%');
+    expect(cssText).toContain('overflow-x: auto');
+  });
 });
 
 describe('FusionStepper (<fwc-stepper>, <fwc-step>)', () => {
@@ -218,6 +226,8 @@ describe('FusionStepper (<fwc-stepper>, <fwc-step>)', () => {
     await stepper.updateComplete;
 
     const stepCBtn = mustFind<HTMLButtonElement>(stepper.shadowRoot, '[data-step-key="c"]');
+    expect(stepCBtn.getAttribute('aria-disabled')).toBe('true');
+    expect(stepCBtn.getAttribute('data-clickable')).toBe('false');
     stepCBtn.click();
     await stepper.updateComplete;
     expect(stepper.activeStepKey).toBe('a');
@@ -228,6 +238,12 @@ describe('FusionStepper (<fwc-stepper>, <fwc-step>)', () => {
 
     const badgeA = stepper.shadowRoot?.querySelector('[data-step-key="a"] [part="badge"]');
     expect(badgeA?.getAttribute('data-state')).toBe('done');
+
+    // Disabling forceOrder restores interactive step buttons without aria-disabled
+    stepper.forceOrder = false;
+    await stepper.updateComplete;
+    expect(stepCBtn.hasAttribute('aria-disabled')).toBe(false);
+    expect(stepCBtn.getAttribute('data-clickable')).toBe('true');
   });
 
   it('supports controlled stepKey and hideNavButtons', async () => {

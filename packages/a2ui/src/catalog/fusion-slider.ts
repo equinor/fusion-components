@@ -18,7 +18,7 @@ export class FusionA2uiSliderElement extends A2uiLitElement<typeof FusionA2uiSli
 
     .error {
       margin-top: 4px;
-      color: var(--eds-color-text-danger-strong, #a50827);
+      color: var(--eds-color-text-danger-subtle, #a50827);
       font-size: 0.75rem;
     }
   `;
@@ -51,9 +51,15 @@ export class FusionA2uiSliderElement extends A2uiLitElement<typeof FusionA2uiSli
           label=${props.label ?? ''}
           show-value
           @input=${(event: CustomEvent<FusionSliderChangeDetail>) => {
+            if (event.target !== event.currentTarget || typeof event.detail?.value !== 'number') {
+              return;
+            }
             props.setValue?.(event.detail.value);
           }}
           @change=${(event: CustomEvent<FusionSliderChangeDetail>) => {
+            if (event.target !== event.currentTarget || typeof event.detail?.value !== 'number') {
+              return;
+            }
             props.setValue?.(event.detail.value);
           }}
         ></fwc-slider>

@@ -95,4 +95,48 @@ describe('fwc-tooltip', () => {
     expect(el.open).toBe(true);
     expect(el.shadowRoot?.querySelector('.tooltip')?.getAttribute('aria-hidden')).toBe('false');
   });
+
+  it('mirrors tooltip text onto slotted trigger via aria-description and cleans up on disabled/disconnect', async () => {
+    const el = document.createElement(FUSION_TOOLTIP_TAG) as FusionTooltip;
+    el.content = 'Initial tooltip hint';
+    el.innerHTML = '<button type="button">Save</button>';
+    document.body.append(el);
+    await el.updateComplete;
+
+    const btn = el.querySelector('button');
+    expect(btn?.getAttribute('aria-description')).toBe('Initial tooltip hint');
+
+    // Dynamic content update syncs aria-description
+    el.content = 'Updated tooltip hint';
+    await el.updateComplete;
+    expect(btn?.getAttribute('aria-description')).toBe('Updated tooltip hint');
+
+    // Disabling cleans up managed aria-description
+    el.disabled = true;
+    await el.updateComplete;
+    expect(btn?.hasAttribute('aria-description')).toBe(false);
+
+    // Re-enabling restores aria-description
+    el.disabled = false;
+    await el.updateComplete;
+    expect(btn?.getAttribute('aria-description')).toBe('Updated tooltip hint');
+
+    // Disconnecting removes managed aria-description
+    el.remove();
+    expect(btn?.hasAttribute('aria-description')).toBe(false);
+
+    // Preserves author-defined aria-description on slotted trigger
+    const customEl = document.createElement(FUSION_TOOLTIP_TAG) as FusionTooltip;
+    customEl.content = 'Should not clobber';
+    customEl.innerHTML =
+      '<button type="button" aria-description="Author description">Custom</button>';
+    document.body.append(customEl);
+    await customEl.updateComplete;
+
+    const customBtn = customEl.querySelector('button');
+    expect(customBtn?.getAttribute('aria-description')).toBe('Author description');
+    customEl.disabled = true;
+    await customEl.updateComplete;
+    expect(customBtn?.getAttribute('aria-description')).toBe('Author description');
+  });
 });

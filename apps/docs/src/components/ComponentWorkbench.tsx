@@ -458,6 +458,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
   // Banner
   const [bannerTone, setBannerTone] = useState<FusionBannerTone>('info');
   const [bannerDismissible, setBannerDismissible] = useState(true);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
   const [bannerMessage, setBannerMessage] = useState(
     'Telemetry pipeline synced 14 assets with zero warnings.',
   );
@@ -671,6 +672,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
     setTypoText('Johan Sverdrup Phase 2 Operations');
     setBannerTone('info');
     setBannerDismissible(true);
+    setBannerDismissed(false);
     setBannerMessage('Telemetry pipeline synced 14 assets with zero warnings.');
     setCardVariant('default');
     setCardElevation('raised');
@@ -1192,6 +1194,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             apply: () => {
               setBannerTone('info');
               setBannerDismissible(true);
+              setBannerDismissed(false);
             },
           },
           {
@@ -1200,6 +1203,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             apply: () => {
               setBannerTone('warning');
               setBannerDismissible(true);
+              setBannerDismissed(false);
             },
           },
           {
@@ -1208,6 +1212,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             apply: () => {
               setBannerTone('danger');
               setBannerDismissible(true);
+              setBannerDismissed(false);
             },
           },
           {
@@ -1216,6 +1221,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             apply: () => {
               setBannerTone('success');
               setBannerDismissible(false);
+              setBannerDismissed(false);
             },
           },
         ];
@@ -2519,22 +2525,43 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
       case 'banner':
         return (
           <div style={{ width: '100%', maxWidth: '640px' }}>
-            <Banner
-              tone={bannerTone}
-              dismissible={bannerDismissible}
-              onClose={(e) => pushEvent('banner:close', e.detail)}
-            >
-              <Banner.Message>{bannerMessage}</Banner.Message>
-              <Banner.Actions>
+            {bannerDismissed ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <Typography variant="body_short" tone="subtle">
+                  Banner dismissed.
+                </Typography>
                 <Button
                   variant="outlined"
                   size="sm"
-                  onFusionClick={() => pushEvent('banner:action', { tone: bannerTone })}
+                  onFusionClick={() => {
+                    setBannerDismissed(false);
+                    pushEvent('banner:restore', { tone: bannerTone });
+                  }}
                 >
-                  Inspect
+                  Restore banner
                 </Button>
-              </Banner.Actions>
-            </Banner>
+              </div>
+            ) : (
+              <Banner
+                tone={bannerTone}
+                dismissible={bannerDismissible}
+                onClose={(e) => {
+                  setBannerDismissed(true);
+                  pushEvent('banner:close', e.detail);
+                }}
+              >
+                <Banner.Message>{bannerMessage}</Banner.Message>
+                <Banner.Actions>
+                  <Button
+                    variant="outlined"
+                    size="sm"
+                    onFusionClick={() => pushEvent('banner:action', { tone: bannerTone })}
+                  >
+                    Inspect
+                  </Button>
+                </Banner.Actions>
+              </Banner>
+            )}
           </div>
         );
 
@@ -3771,7 +3798,10 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
                 id="banner-msg"
                 className="doc-knob__input"
                 value={bannerMessage}
-                onChange={(e) => setBannerMessage(e.target.value)}
+                onChange={(e) => {
+                  setBannerMessage(e.target.value);
+                  setBannerDismissed(false);
+                }}
               />
             </div>
             <div className="doc-knob">
@@ -3785,6 +3815,7 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
                 onChange={(e) => {
                   // Select options strictly match FusionBannerTone literals
                   setBannerTone(e.target.value as FusionBannerTone);
+                  setBannerDismissed(false);
                 }}
               >
                 {(['info', 'warning', 'danger', 'success', 'neutral'] as const).map((t) => (
@@ -3797,7 +3828,10 @@ export function ComponentWorkbench({ slug }: { slug: WorkbenchSlug }) {
             <ToggleKnob
               label="Dismissible"
               checked={bannerDismissible}
-              onChange={setBannerDismissible}
+              onChange={(checked) => {
+                setBannerDismissible(checked);
+                setBannerDismissed(false);
+              }}
             />
           </>
         );

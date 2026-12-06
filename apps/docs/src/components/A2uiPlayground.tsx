@@ -513,6 +513,14 @@ export function A2uiPlayground() {
   const [surfaceTheme, setSurfaceTheme] = useState<'inherit' | 'light' | 'dark'>('inherit');
   const [inspectorTab, setInspectorTab] = useState<'events' | 'data'>('events');
   const [events, setEvents] = useState<LoggedEvent[]>([]);
+  const [liveDataModel, setLiveDataModel] = useState<Record<string, unknown>>(() => {
+    const firstSurface = (
+      PRESETS[0].messages[0] as
+        | { createSurface?: { dataModel?: Record<string, unknown> } }
+        | undefined
+    )?.createSurface;
+    return firstSurface?.dataModel ?? {};
+  });
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -553,6 +561,10 @@ export function A2uiPlayground() {
       };
     }
   }, [jsonText]);
+
+  useEffect(() => {
+    setLiveDataModel(parsed.ok ? parsed.dataModel : {});
+  }, [parsed]);
 
   const selectPreset = (id: string) => {
     const preset = PRESETS.find((p) => p.id === id);
@@ -973,7 +985,11 @@ export function A2uiPlayground() {
               }}
             >
               {parsed.ok ? (
-                <A2uiSurface messages={parsed.messages} onAction={(e) => handleAction(e.detail)} />
+                <A2uiSurface
+                  messages={parsed.messages}
+                  onAction={(e) => handleAction(e.detail)}
+                  onDataChange={(e) => setLiveDataModel(e.detail.dataModel)}
+                />
               ) : (
                 <div className="doc-alert-error">
                   Fix JSON syntax on the left to render surface.
@@ -1035,7 +1051,7 @@ export function A2uiPlayground() {
                   fontSize: '0.78125rem',
                 }}
               >
-                <code>{JSON.stringify(parsed.ok ? parsed.dataModel : {}, null, 2)}</code>
+                <code>{JSON.stringify(parsed.ok ? liveDataModel : {}, null, 2)}</code>
               </pre>
             )}
           </div>

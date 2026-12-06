@@ -116,14 +116,13 @@ export class FusionImageCompare extends LitElement {
       z-index: 2;
       padding: 0.2rem 0.55rem;
       border-radius: var(--eds-spacing-border-radius-rounded, 0.25rem);
-      background-color: var(--eds-color-text-neutral-strong, #1d1d1d);
-      color: var(--eds-color-text-neutral-strong-on-emphasis, #ffffff);
+      background-color: var(--fwc-image-compare-label-bg, rgba(20, 25, 30, 0.82));
+      color: var(--fwc-image-compare-label-color, #ffffff);
       font-size: var(--eds-typography-ui-body-sm-font-size, 0.75rem);
       font-weight: 600;
       line-height: 1.15;
       letter-spacing: 0.01em;
       pointer-events: none;
-      opacity: 0.9;
     }
 
     .label-before {
@@ -162,7 +161,7 @@ export class FusionImageCompare extends LitElement {
       border-radius: 9999px;
       border: 2px solid var(--eds-color-bg-accent-fill-emphasis-default, #007079);
       background-color: var(--eds-color-bg-neutral-surface, #ffffff);
-      color: var(--eds-color-text-accent-strong, #007079);
+      color: var(--eds-color-text-accent-subtle, #1f6369);
       box-shadow: var(
         --eds-elevation-high,
         0px 4px 12px 0px rgba(0, 0, 0, 0.2),

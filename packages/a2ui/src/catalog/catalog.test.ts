@@ -207,6 +207,84 @@ describe('Expanded Fusion A2UI catalog rendering & bindings', () => {
     expect(panelEls[0]?.hasAttribute('active')).toBe(false);
   });
 
+  it('ignores bubbling change events from descendant controls inside Tabs', async () => {
+    const messages: ProcessableMessage[] = [
+      {
+        version: '1.0',
+        createSurface: {
+          surfaceId: 'tabs-bubbling-surface',
+          catalogId: FUSION_A2UI_CATALOG_ID,
+          dataModel: { flag: false, note: '' },
+          components: [
+            {
+              id: 'root',
+              component: 'Tabs',
+              tabs: [
+                { title: 'Controls', child: 'panel_controls' },
+                { title: 'Details', child: 'panel_details' },
+              ],
+            },
+            {
+              id: 'panel_controls',
+              component: 'Column',
+              children: ['panel_switch', 'panel_note'],
+            },
+            {
+              id: 'panel_switch',
+              component: 'Switch',
+              label: 'Auto-rollback',
+              value: { '@path': '/flag' },
+            },
+            {
+              id: 'panel_note',
+              component: 'TextField',
+              label: 'Change note',
+              variant: 'longText',
+              value: { '@path': '/note' },
+            },
+            { id: 'panel_details', component: 'Text', text: 'Details content' },
+          ],
+        },
+      },
+    ];
+
+    const surfaceEl = document.createElement(FUSION_A2UI_SURFACE_TAG) as FusionA2uiSurface;
+    surfaceEl.messages = messages;
+    document.body.append(surfaceEl);
+    await surfaceEl.updateComplete;
+    await flushMicrotasks();
+
+    const tabsEl = surfaceEl.shadowRoot?.querySelector('fwc-tabs') as
+      | (HTMLElement & { activeIndex: number })
+      | null;
+    expect(tabsEl).not.toBeNull();
+    expect(tabsEl?.activeIndex).toBe(0);
+
+    const innerControl = surfaceEl.shadowRoot?.querySelector('fwc-switch');
+    expect(innerControl).not.toBeNull();
+
+    const errors: unknown[] = [];
+    const onError = (event: ErrorEvent) => {
+      errors.push(event.error ?? event.message);
+    };
+    window.addEventListener('error', onError);
+
+    try {
+      expect(() => {
+        innerControl?.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+        innerControl?.dispatchEvent(
+          new CustomEvent('change', { bubbles: true, composed: true, detail: { value: 42 } }),
+        );
+      }).not.toThrow();
+      await flushMicrotasks();
+    } finally {
+      window.removeEventListener('error', onError);
+    }
+
+    expect(errors).toEqual([]);
+    expect(tabsEl?.activeIndex).toBe(0);
+  });
+
   it('renders Modal trigger and opens/closes <fwc-dialog> with content child', async () => {
     const messages: ProcessableMessage[] = [
       {

@@ -34,6 +34,11 @@ export interface FusionA2uiErrorDetail {
   errors: readonly RendererErrorMessage[];
 }
 
+export interface FusionA2uiDataChangeDetail {
+  surfaceId: string;
+  dataModel: Record<string, unknown>;
+}
+
 /**
  * Fusion A2UI surface renderer built on `@a2ui/web_core` and `@a2ui/lit`.
  *
@@ -42,6 +47,7 @@ export interface FusionA2uiErrorDetail {
  *
  * @element fwc-a2ui-surface
  * @fires fusion-a2ui-action - Fired when a component inside the surface dispatches an A2UI action.
+ * @fires fusion-a2ui-data-change - Fired when the surface data model updates with a cloned snapshot.
  * @fires fusion-a2ui-error - Fired when message processing returns validation or runtime errors.
  */
 export class FusionA2uiSurface extends LitElement {
@@ -70,7 +76,7 @@ export class FusionA2uiSurface extends LitElement {
       border-radius: var(--eds-spacing-border-radius-rounded);
       border: 1px solid var(--eds-color-border-danger-medium);
       background-color: var(--eds-color-bg-danger-surface);
-      color: var(--eds-color-text-danger-strong);
+      color: var(--eds-color-text-danger-subtle);
       font-size: 0.875rem;
     }
 
@@ -103,15 +109,29 @@ export class FusionA2uiSurface extends LitElement {
   private errorMessages: readonly RendererErrorMessage[] = [];
 
   private processor?: MessageProcessor<LitComponentApi>;
+  private dataModelSubscription?: { unsubscribe: () => void };
 
   override connectedCallback(): void {
     super.connectedCallback();
     ensureDefaultMarkdownRenderer();
+    if (this.resolvedSurface && !this.dataModelSubscription) {
+      this.subscribeToDataModel(this.resolvedSurface);
+    }
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this.disposeDataModelSubscription();
     this.disposeProcessor();
+  }
+
+  /** Returns a cloned snapshot of the active surface's data model, if loaded. */
+  public getDataModel(): Record<string, unknown> | undefined {
+    const raw = this.resolvedSurface?.dataModel.get<Record<string, unknown>>('/');
+    if (!raw || typeof raw !== 'object') {
+      return undefined;
+    }
+    return structuredClone(raw);
   }
 
   protected override willUpdate(changedProperties: PropertyValues): void {
@@ -123,6 +143,31 @@ export class FusionA2uiSurface extends LitElement {
     ) {
       this.syncSurface();
     }
+  }
+
+  private disposeDataModelSubscription(): void {
+    this.dataModelSubscription?.unsubscribe();
+    this.dataModelSubscription = undefined;
+  }
+
+  private subscribeToDataModel(activeSurface: SurfaceModel<LitComponentApi>): void {
+    this.disposeDataModelSubscription();
+    this.dataModelSubscription = activeSurface.dataModel.subscribe<Record<string, unknown>>(
+      '/',
+      (value) => {
+        const snapshot = value && typeof value === 'object' ? structuredClone(value) : {};
+        this.dispatchEvent(
+          new CustomEvent<FusionA2uiDataChangeDetail>('fusion-a2ui-data-change', {
+            detail: {
+              surfaceId: activeSurface.id,
+              dataModel: snapshot,
+            },
+            bubbles: true,
+            composed: true,
+          }),
+        );
+      },
+    );
   }
 
   private disposeProcessor(): void {
@@ -141,10 +186,13 @@ export class FusionA2uiSurface extends LitElement {
   };
 
   private syncSurface(): void {
+    this.disposeDataModelSubscription();
+
     if (this.surface) {
       this.disposeProcessor();
       this.errorMessages = [];
       this.resolvedSurface = this.surface;
+      this.subscribeToDataModel(this.surface);
       return;
     }
 
@@ -180,6 +228,10 @@ export class FusionA2uiSurface extends LitElement {
     } else {
       const firstSurface = processor.model.surfacesMap.values().next().value;
       this.resolvedSurface = firstSurface;
+    }
+
+    if (this.resolvedSurface) {
+      this.subscribeToDataModel(this.resolvedSurface);
     }
   }
 

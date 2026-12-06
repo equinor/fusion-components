@@ -674,6 +674,7 @@ export class FusionStepper extends LitElement {
             data-step-key=${step.key}
             data-clickable=${clickable ? 'true' : 'false'}
             aria-current=${step.active ? 'step' : 'false'}
+            aria-disabled=${!clickable ? 'true' : nothing}
             ?disabled=${step.disabled}
             @click=${() => this.handleStepClick(step)}
           >
@@ -706,6 +707,7 @@ export class FusionStepper extends LitElement {
             data-step-key=${step.key}
             data-clickable=${clickable ? 'true' : 'false'}
             aria-current=${step.active ? 'step' : 'false'}
+            aria-disabled=${!clickable ? 'true' : nothing}
             ?disabled=${step.disabled}
             @click=${() => this.handleStepClick(step)}
           >
@@ -735,6 +737,7 @@ export class FusionStepper extends LitElement {
           data-step-key=${step.key}
           data-clickable=${clickable ? 'true' : 'false'}
           aria-current=${step.active ? 'step' : 'false'}
+          aria-disabled=${!clickable ? 'true' : nothing}
           ?disabled=${step.disabled}
           @click=${() => this.handleStepClick(step)}
         >

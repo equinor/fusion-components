@@ -33,7 +33,7 @@ export class FusionA2uiCheckBoxElement extends A2uiLitElement<typeof FusionA2uiC
         </fwc-formfield>
         ${
           errors.length > 0
-            ? html`<div role="alert" style="color: var(--eds-color-text-danger-strong); font-size: 0.75rem;">${errors[0]}</div>`
+            ? html`<div role="alert" style="color: var(--eds-color-text-danger-subtle, #a50827); font-size: 0.75rem;">${errors[0]}</div>`
             : nothing
         }
       </div>

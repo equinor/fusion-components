@@ -213,6 +213,12 @@ describe('FusionA2uiSurface', () => {
 
     const checkbox = surfaceEl.shadowRoot?.querySelector('fwc-checkbox');
     expect(checkbox).not.toBeNull();
+    const dataChanges: Record<string, unknown>[] = [];
+    surfaceEl.addEventListener('fusion-a2ui-data-change', (event) => {
+      dataChanges.push(
+        (event as CustomEvent<{ dataModel: Record<string, unknown> }>).detail.dataModel,
+      );
+    });
     // Narrow custom element instance queried from Shadow DOM to await Lit updateComplete
     const checkboxEl = checkbox as unknown as { updateComplete: Promise<boolean> };
     await checkboxEl.updateComplete;
@@ -224,5 +230,7 @@ describe('FusionA2uiSurface', () => {
       surface?: { dataModel: { get: (path: string) => unknown } };
     };
     expect(innerSurface?.surface?.dataModel.get('/confirmed')).toBe(true);
+    expect(surfaceEl.getDataModel()?.confirmed).toBe(true);
+    expect(dataChanges.at(-1)?.confirmed).toBe(true);
   });
 });

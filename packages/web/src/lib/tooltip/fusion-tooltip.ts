@@ -36,6 +36,16 @@ function hasNamedSlotChild(host: HTMLElement, slotName: string): boolean {
   return false;
 }
 
+const FOCUSABLE_SELECTOR =
+  'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+function resolveFocusableTrigger(el: HTMLElement): HTMLElement {
+  if (el.matches(FOCUSABLE_SELECTOR) || el.tagName.includes('-')) {
+    return el;
+  }
+  return el.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ?? el;
+}
+
 /**
  * Accessible hover/focus tooltip powered by `@floating-ui/dom` and EDS v2
  * Light/Dark high-contrast tokens.
@@ -106,6 +116,8 @@ export class FusionTooltip extends LitElement {
   private tooltipTitleValue = '';
   private enterTimer?: ReturnType<typeof setTimeout>;
   private cleanupAutoUpdate?: () => void;
+  private managedAriaTarget?: HTMLElement;
+  private managedAriaValue?: string;
 
   /** Primary tooltip text content. */
   @property({ type: String })
@@ -180,12 +192,16 @@ export class FusionTooltip extends LitElement {
     if (attrTitle !== null) {
       this.title = attrTitle;
     }
+    if (this.hasUpdated) {
+      this.syncTriggerAriaDescription();
+    }
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.clearEnterTimer();
     this.stopPositioning();
+    this.clearManagedAriaDescription();
     document.removeEventListener('keydown', this.handleDocumentKeyDown);
   }
 
@@ -196,6 +212,8 @@ export class FusionTooltip extends LitElement {
         this.open = false;
       }
     }
+
+    this.syncTriggerAriaDescription();
 
     if (
       changed.has('open') ||
@@ -216,6 +234,73 @@ export class FusionTooltip extends LitElement {
 
   private get effectiveText(): string {
     return this.content || this.tooltipTitleValue;
+  }
+
+  private get accessibleDescriptionText(): string {
+    const direct = this.effectiveText.trim();
+    if (direct.length > 0) {
+      return direct;
+    }
+    const contentSlot = this.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="content"]');
+    const assigned = contentSlot
+      ? contentSlot.assignedNodes({ flatten: true })
+      : Array.from(this.children).filter((child) => child.getAttribute('slot') === 'content');
+    const text = assigned
+      .map((node) => node.textContent ?? '')
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return text;
+  }
+
+  private getSlottedTriggerTarget(): HTMLElement | undefined {
+    const defaultSlot = this.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
+    const assigned = defaultSlot
+      ? defaultSlot.assignedElements({ flatten: true })
+      : Array.from(this.children).filter((child) => !child.hasAttribute('slot'));
+    for (const el of assigned) {
+      if (el instanceof HTMLElement) {
+        return resolveFocusableTrigger(el);
+      }
+    }
+    return undefined;
+  }
+
+  private clearManagedAriaDescription(): void {
+    if (
+      this.managedAriaTarget &&
+      this.managedAriaTarget.getAttribute('aria-description') === this.managedAriaValue
+    ) {
+      this.managedAriaTarget.removeAttribute('aria-description');
+    }
+    this.managedAriaTarget = undefined;
+    this.managedAriaValue = undefined;
+  }
+
+  private syncTriggerAriaDescription(): void {
+    const target = this.getSlottedTriggerTarget();
+    const description = this.disabled ? '' : this.accessibleDescriptionText;
+
+    if (this.managedAriaTarget && this.managedAriaTarget !== target) {
+      this.clearManagedAriaDescription();
+    }
+
+    if (!target || !description) {
+      this.clearManagedAriaDescription();
+      return;
+    }
+
+    const existing = target.getAttribute('aria-description');
+    const isManagedBySelf = target === this.managedAriaTarget && existing === this.managedAriaValue;
+    if (existing !== null && !isManagedBySelf) {
+      return;
+    }
+
+    if (existing !== description) {
+      target.setAttribute('aria-description', description);
+    }
+    this.managedAriaTarget = target;
+    this.managedAriaValue = description;
   }
 
   private get hasContent(): boolean {
@@ -334,8 +419,13 @@ export class FusionTooltip extends LitElement {
     this.setOpenState(false);
   }
 
+  private handleTriggerSlotChange(): void {
+    this.syncTriggerAriaDescription();
+  }
+
   private handleContentSlotChange(): void {
     this.requestUpdate();
+    this.syncTriggerAriaDescription();
   }
 
   private readonly handleDocumentKeyDown = (event: KeyboardEvent): void => {
@@ -359,7 +449,7 @@ export class FusionTooltip extends LitElement {
         @focusin=${this.handleFocusIn}
         @focusout=${this.handleFocusOut}
       >
-        <slot></slot>
+        <slot @slotchange=${this.handleTriggerSlotChange}></slot>
       </span>
       <div
         id=${this.tooltipId}
