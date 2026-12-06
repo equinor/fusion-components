@@ -151,7 +151,7 @@ jobs:
             DESC="${FAILED} Playwright interaction check(s) failed — inspect Review Cockpit"
           elif [ "${DELTAS}" -gt 0 ] && [ "${HAS_APPROVED}" != "true" ]; then
             STATE="failure"
-            DESC="${CHANGED} changed, ${ADDED} new, ${REMOVED} removed — inspect & /visual-approve"
+            DESC="${CHANGED} changed, ${ADDED} new, ${REMOVED} removed — inspect & approve PR"
           else
             STATE="success"
             DESC="Visual & interactive review clean (${TOTAL} components)"

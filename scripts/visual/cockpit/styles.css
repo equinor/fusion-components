@@ -284,6 +284,31 @@ a:hover {
   font-weight: 600;
 }
 
+.vc-btn--primary {
+  background: var(--vc-accent);
+  color: var(--vc-text-on-accent);
+  border-color: var(--vc-accent);
+  font-weight: 600;
+}
+
+.vc-btn--primary:hover {
+  background: var(--vc-accent-hover);
+  border-color: var(--vc-accent-hover);
+  color: var(--vc-text-on-accent);
+}
+
+.vc-btn--reviewed {
+  background: var(--vc-success-bg);
+  color: var(--vc-success);
+  border-color: var(--vc-success-border);
+  font-weight: 600;
+}
+
+.vc-btn--reviewed:hover {
+  background: var(--vc-success-bg);
+  border-color: var(--vc-success);
+}
+
 /* ── Approval Hint Banner ────────────────────────────────────────────── */
 .vc-approval-banner {
   display: flex;
@@ -296,6 +321,23 @@ a:hover {
   color: var(--vc-text-primary);
   font-size: 0.8125rem;
   flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.vc-approval-banner--ready {
+  background: var(--vc-success-bg);
+  border-bottom-color: var(--vc-success-border);
+}
+
+.vc-approval-banner--ready .vc-btn--primary {
+  background: var(--vc-success);
+  border-color: var(--vc-success);
+  color: #ffffff;
+}
+
+.vc-approval-banner--ready .vc-btn--primary:hover {
+  filter: brightness(0.92);
+  color: #ffffff;
 }
 
 .vc-approval-banner--danger {
@@ -307,6 +349,13 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vc-approval-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -423,6 +472,21 @@ a:hover {
   border-left-color: var(--vc-accent);
 }
 
+.vc-reviewed-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  background: var(--vc-success-bg);
+  color: var(--vc-success);
+  border: 1px solid var(--vc-success-border);
+  flex-shrink: 0;
+}
+
 .vc-list-item__info {
   display: flex;
   flex-direction: column;
@@ -435,6 +499,10 @@ a:hover {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.vc-list-item--reviewed .vc-list-item__title {
+  color: var(--vc-text-secondary);
 }
 
 .vc-list-item__group {

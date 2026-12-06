@@ -42,15 +42,35 @@
 
       <div id="approval-banner" class="vc-approval-banner" hidden>
         <div class="vc-approval-banner__content">
+          <span id="review-progress-pill" class="vc-pill" hidden></span>
           <strong id="approval-banner-title">Visual review required</strong>
           <span id="approval-banner-text">
-            Inspect interactive behavior and diffs below, then add label
-            <code>visual:approved</code> or comment <code>/visual-approve</code> on the PR.
+            Inspect interactive behavior and diffs below, mark components reviewed, then approve
+            the PR on GitHub.
           </span>
         </div>
-        <button id="copy-approve-cmd" type="button" class="vc-btn vc-btn--sm">
-          Copy /visual-approve
-        </button>
+        <div class="vc-approval-banner__actions">
+          <a
+            id="pr-conversation-link"
+            class="vc-btn vc-btn--sm"
+            href="https://github.com/equinor/fusion-components"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+          >
+            PR Conversation ↗
+          </a>
+          <a
+            id="approve-pr-link"
+            class="vc-btn vc-btn--sm vc-btn--primary"
+            href="https://github.com/equinor/fusion-components"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+          >
+            Approve PR on GitHub ↗
+          </a>
+        </div>
       </div>
 
       <div class="vc-workspace">
@@ -82,6 +102,25 @@
                 <h1 id="active-title">Select a component</h1>
                 <span id="active-group" class="vc-pill"></span>
                 <code id="active-route" class="vc-route-chip"></code>
+                <button
+                  id="mark-reviewed-btn"
+                  type="button"
+                  class="vc-btn vc-btn--sm vc-review-toggle"
+                  aria-pressed="false"
+                  title="Toggle reviewed (keyboard shortcut: R)"
+                  hidden
+                >
+                  Mark reviewed
+                </button>
+                <button
+                  id="next-unreviewed-btn"
+                  type="button"
+                  class="vc-btn vc-btn--sm"
+                  title="Jump to next unreviewed component"
+                  hidden
+                >
+                  Next unreviewed →
+                </button>
               </div>
             </div>
 

@@ -80,7 +80,7 @@ export function formatPrComment(manifest, { reviewUrl, docsUrl, approved = false
     );
   } else if (visualDeltaCount > 0 && !approved) {
     lines.push(
-      '> **How to approve visual changes:** Inspect the live interactive components and visual diffs in the Review Cockpit, then comment `/visual-approve` on this PR or add the `visual:approved` label. Pushing new commits automatically clears approval.',
+      '> **How to approve visual changes:** Inspect the live interactive components and visual diffs in the Review Cockpit, then **approve this PR on GitHub** to automatically pass the visual check. For self-authored PRs, add the `visual:approved` label or comment `/visual-approve`. Pushing new commits automatically clears approval.',
     );
   }
 
