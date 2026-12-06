@@ -476,6 +476,119 @@ const TARGET_INTERACTIONS = {
       ),
     ];
   },
+
+  async 'context-selector'(page) {
+    return [
+      await runCheck(
+        'context-selector: opens search, filters, selects, and clears context',
+        async () => {
+          const selector = page.locator('.doc-stage fwc-context-selector').first();
+          await selector.waitFor({ state: 'visible', timeout: 5000 });
+
+          // Open search dropdown from preview trigger
+          const trigger = selector.locator('[part="trigger"]').first();
+          await trigger.click();
+
+          const searchInput = selector
+            .locator('fwc-searchable-dropdown fwc-textinput input')
+            .first();
+          await searchInput.waitFor({ state: 'visible', timeout: 5000 });
+          await searchInput.fill('Troll');
+
+          // Wait for filtered result containing Troll Field Electrification
+          const trollItem = selector
+            .locator('fwc-searchable-dropdown fwc-list-item', { hasText: 'Troll' })
+            .first();
+          await trollItem.waitFor({ state: 'visible', timeout: 5000 });
+          await trollItem.click();
+
+          // Preview updates to Troll Field Electrification
+          await page.waitForFunction(() => {
+            const el = document.querySelector('.doc-stage fwc-context-selector');
+            const title = el?.shadowRoot?.querySelector('.title')?.textContent?.trim() ?? '';
+            return title.includes('Troll');
+          });
+
+          // Clear active selection via clear button
+          const clearBtn = selector.locator('[part="clear-button"]').first();
+          await clearBtn.waitFor({ state: 'visible', timeout: 5000 });
+          await clearBtn.click();
+
+          await page.waitForFunction(() => {
+            const el = document.querySelector('.doc-stage fwc-context-selector');
+            const title = el?.shadowRoot?.querySelector('.title')?.textContent?.trim() ?? '';
+            const logText = document.querySelector('.doc-events__body')?.textContent ?? '';
+            return title === 'Select Context' && logText.includes('ctx-selector-clear');
+          });
+          return 'Searched "Troll", selected context, and cleared back to placeholder via ctx-selector-clear.';
+        },
+      ),
+    ];
+  },
+
+  async filter(page) {
+    return [
+      await runCheck(
+        'filter: search, checkbox toggle, selection chip dismiss, and clear all',
+        async () => {
+          const stage = page.locator('.doc-stage');
+          const countBadge = stage.locator('[data-testid="filter-result-count"]').first();
+          await countBadge.waitFor({ state: 'visible', timeout: 5000 });
+
+          // 1. Toggle Discipline -> Subsea checkbox
+          const subseaCb = stage
+            .locator('[data-filter-key="discipline"] [data-filter-option="Subsea"] fwc-checkbox')
+            .first();
+          await subseaCb.click();
+
+          await page.waitForFunction(() => {
+            const chips = document.querySelectorAll(
+              '.doc-stage [data-filter-selection-chips] fwc-chip',
+            );
+            return chips.length >= 2;
+          });
+
+          // 2. Type into SearchFilter
+          const searchInput = stage
+            .locator('[data-filter-key="search"] fwc-textinput input')
+            .first();
+          await searchInput.fill('Johan');
+          await page.waitForFunction(() => {
+            const el = document.querySelector('.doc-stage [data-testid="filter-result-count"]');
+            return (el?.textContent ?? '').includes('1 of 8');
+          });
+
+          // 3. Dismiss the Search selection chip individually
+          const searchChip = stage
+            .locator('[data-filter-selection-chips] fwc-chip', { hasText: 'Search: Johan' })
+            .first();
+          await searchChip.waitFor({ state: 'visible', timeout: 5000 });
+          await searchChip.locator('button').first().click();
+
+          await page.waitForFunction(() => {
+            const chips = Array.from(
+              document.querySelectorAll('.doc-stage [data-filter-selection-chips] fwc-chip'),
+            );
+            return !chips.some((c) => c.textContent?.includes('Search: Johan'));
+          });
+
+          // 4. Clear all active filters via ClearFilterButton
+          const clearBtn = stage.locator('[data-filter-clear]').first();
+          await clearBtn.click();
+
+          await page.waitForFunction(() => {
+            const el = document.querySelector('.doc-stage [data-testid="filter-result-count"]');
+            const chips = document.querySelectorAll(
+              '.doc-stage [data-filter-selection-chips] fwc-chip',
+            );
+            return (el?.textContent ?? '').includes('8 of 8') && chips.length === 0;
+          });
+
+          return 'Verified Filter search, checkbox facet toggle, individual chip dismiss, and clear all (restored 8 of 8 assets).';
+        },
+      ),
+    ];
+  },
 };
 
 const OVERLAY_CLOSED_BY_DEFAULT_TAGS = new Set(['fwc-dialog', 'fwc-side-sheet']);

@@ -1,4 +1,18 @@
 export {
+  CONTEXT_CLEAR_EVENT,
+  ContextClearEvent,
+  type ContextClearEventDetail,
+  type ContextResolver,
+  type ContextResult,
+  type ContextResultItem,
+  type ContextSelectEvent,
+  type ContextSelectorProps,
+  DEFAULT_CONTEXT_PREVIEW_ITEM,
+  defineFusionContextSelector,
+  FUSION_CONTEXT_SELECTOR_TAG,
+  FusionContextSelector,
+} from './context-selector/index.js';
+export {
   coerceDate,
   defineFusionDateRange,
   defineFusionDateTime,

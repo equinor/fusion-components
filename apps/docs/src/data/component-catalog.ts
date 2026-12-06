@@ -17,6 +17,8 @@ export type WorkbenchSlug =
   | 'overlays'
   | 'dialog'
   | 'side-sheet'
+  | 'context-selector'
+  | 'filter'
   | 'layout-page'
   | 'dates';
 
@@ -1058,6 +1060,134 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           token: '--fwc-side-sheet-backdrop',
           defaultValue: 'rgba(0, 0, 0, 0.48)',
           description: 'Backdrop scrim color in modal mode.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'context-selector',
+    title: 'ContextSelector',
+    category: 'Fusion Domain',
+    description:
+      'Fusion context picker combining a compact selected-context preview trigger, clear action (ctx-selector-clear), and async searchable dropdown styled with EDS v2 Light/Dark tokens.',
+    tags: ['fwc-context-selector', 'fwc-searchable-dropdown-provider'],
+    webSubpath: '@equinor/fusion-components-web/context-selector',
+    reactSubpath: '@equinor/fusion-components-react/context-selector',
+    tallStage: true,
+    stretchStage: true,
+    api: {
+      props: [
+        {
+          prop: 'previewItem',
+          attr: '(property)',
+          type: 'ContextResultItem | undefined',
+          description: 'Currently active context item displayed in the preview trigger.',
+        },
+        {
+          prop: 'resolver',
+          attr: '(property)',
+          type: 'ContextResolver | undefined',
+          description:
+            'Async/sync resolver (alternatively supplied via ancestor ContextProvider / <fwc-searchable-dropdown-provider>).',
+        },
+        {
+          prop: 'placeholder',
+          attr: 'placeholder',
+          type: 'string',
+          defaultValue: "'Search context...'",
+          description: 'Placeholder text displayed in the search input when open.',
+        },
+        {
+          prop: 'variant',
+          attr: 'variant',
+          type: "'header' | 'page' | 'page-outlined' | 'page-dense'",
+          defaultValue: "'header'",
+          description: 'Visual style forwarded to the inner <fwc-searchable-dropdown>.',
+        },
+        {
+          prop: 'disabled',
+          attr: 'disabled',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Disables opening and clearing the context selector.',
+        },
+      ],
+      events: [
+        {
+          event: 'select',
+          reactProp: 'onSelect',
+          payload: '{ selected: ContextResult }',
+          description: 'Dispatched when a user selects a context item from the dropdown.',
+        },
+        {
+          event: 'ctx-selector-clear',
+          reactProp: 'onClearContext',
+          payload: '{ date?: number }',
+          description:
+            'Dispatched when the active context is cleared via the clear button or clear().',
+        },
+        {
+          event: 'dropdownClosed',
+          reactProp: 'onDropdownClosed',
+          payload: '{ date: number }',
+          description: 'Dispatched when the inner searchable dropdown closes.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'filter',
+    title: 'Filter',
+    category: 'Fusion Domain',
+    description:
+      'Modernized multi-facet React filter suite (FilterProvider, FilterPanel, CheckboxFilter, SearchFilter, SelectionChips, ClearFilterButton, and hooks) built on Fusion Web Components and EDS v2 tokens.',
+    tags: ['fwc-textinput', 'fwc-checkbox', 'fwc-chip', 'fwc-button'],
+    webSubpath: '@equinor/fusion-components-web/checkbox',
+    reactSubpath: '@equinor/fusion-components-react/filter',
+    tallStage: true,
+    stretchStage: true,
+    api: {
+      props: [
+        {
+          prop: 'data',
+          attr: '(FilterProvider)',
+          type: 'TData[]',
+          description: 'Source dataset managed by FilterProvider.',
+        },
+        {
+          prop: 'initialSelection',
+          attr: '(FilterProvider)',
+          type: 'Partial<Record<string, unknown>>',
+          description: 'Optional initial active selections keyed by filterKey.',
+        },
+        {
+          prop: 'showBar / showFilters / showSelection / showSelector',
+          attr: '(FilterPanel)',
+          type: 'boolean',
+          defaultValue: 'true / true / true / false',
+          description:
+            'Controls visibility of the toolbar, facet panel, active selection chips, and facet visibility popover.',
+        },
+        {
+          prop: 'filterKey / title / selector / enableAll',
+          attr: '(CheckboxFilter)',
+          type: 'string / string / keyof TData | fn / boolean',
+          description:
+            'Configures a multi-select facet group with cross-filtered counts and optional Select all checkbox.',
+        },
+      ],
+      events: [
+        {
+          event: 'useFilterData({ exclude })',
+          reactProp: 'Hook',
+          payload: 'TData[]',
+          description: 'Returns the live filtered dataset (optionally excluding specified facets).',
+        },
+        {
+          event: 'useClearFilter()',
+          reactProp: 'Hook',
+          payload: '{ clear, hasChanges, changed }',
+          description: 'Clears all active selections and reports active filter state.',
         },
       ],
     },

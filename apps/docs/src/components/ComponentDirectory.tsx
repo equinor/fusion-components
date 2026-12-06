@@ -590,6 +590,110 @@ function MiniPreview({ href }: { href: string }) {
           </div>
         </div>
       );
+    case '/components/context-selector':
+      return (
+        <div
+          style={{
+            width: '166px',
+            borderRadius: '6px',
+            border: '1px solid var(--doc-border-accent)',
+            background: 'var(--doc-bg-surface)',
+            padding: '5px 8px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '7px',
+          }}
+        >
+          <span
+            style={{
+              width: '20px',
+              height: '20px',
+              borderRadius: '4px',
+              background: 'var(--doc-brand-moss-subtle-bg)',
+              color: 'var(--doc-text-accent)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '0.68rem',
+              fontWeight: 700,
+              flex: '0 0 auto',
+            }}
+          >
+            ≡
+          </span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div
+              style={{
+                fontSize: '0.66rem',
+                fontWeight: 600,
+                color: 'var(--doc-text-primary)',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              Johan Sverdrup
+            </div>
+            <div style={{ fontSize: '0.58rem', color: 'var(--doc-text-muted)' }}>
+              PDP Subsea · Stavanger
+            </div>
+          </div>
+          <span style={{ fontSize: '0.66rem', color: 'var(--doc-text-accent)' }}>✕</span>
+        </div>
+      );
+    case '/components/filter':
+      return (
+        <div
+          style={{
+            width: '166px',
+            borderRadius: '6px',
+            border: '1px solid var(--doc-border-default)',
+            background: 'var(--doc-bg-surface)',
+            padding: '6px 8px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '5px',
+          }}
+        >
+          <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
+            <span
+              style={{
+                flex: 1,
+                padding: '2px 5px',
+                borderRadius: '3px',
+                border: '1px solid var(--doc-border-subtle)',
+                fontSize: '0.58rem',
+                color: 'var(--doc-text-muted)',
+              }}
+            >
+              ⌕ Search...
+            </span>
+            <span
+              style={{
+                padding: '2px 5px',
+                borderRadius: '9999px',
+                border: '1px solid var(--doc-border-accent)',
+                color: 'var(--doc-text-accent)',
+                fontSize: '0.56rem',
+                fontWeight: 600,
+              }}
+            >
+              Active ×
+            </span>
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              gap: '8px',
+              fontSize: '0.58rem',
+              color: 'var(--doc-text-secondary)',
+            }}
+          >
+            <span>☑ Active (3)</span>
+            <span>☐ Planned (2)</span>
+          </div>
+        </div>
+      );
     case '/components/layout-page':
       return (
         <div
