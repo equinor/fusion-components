@@ -1,5 +1,19 @@
 # @equinor/fusion-components-framework
 
+## 0.1.0-preview.1
+
+### Minor Changes
+
+- 007bb11: Rename Lit 3 add-on packages to make their web-component runtime explicit (`@equinor/fusion-components-web-a2ui`, `@equinor/fusion-components-web-markdown`, `@equinor/fusion-components-web-framework`) and remove React wrappers from `@equinor/fusion-components-web-markdown` so it remains a pure web-component package.
+
+### Patch Changes
+
+- Updated dependencies [5a3bdee]
+- Updated dependencies [007bb11]
+- Updated dependencies [cb99fd7]
+  - @equinor/fusion-components-web@0.1.0-preview.1
+  - @equinor/fusion-components-web-a2ui@0.1.0-preview.1
+
 ## 0.1.0-preview.0
 
 ### Minor Changes
