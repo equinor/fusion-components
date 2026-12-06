@@ -58,6 +58,19 @@ export {
   type FusionWeekDay,
 } from './date/index.js';
 export {
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogCustomContent,
+  type DialogCustomContentProps,
+  DialogHeader,
+  type DialogProps,
+  DialogTitle,
+  type FusionDialogCloseDetail,
+  type FusionDialogCloseReason,
+  type FusionDialogSize,
+} from './dialog/index.js';
+export {
   Divider,
   type FusionDividerColor,
   type FusionDividerOrientation,
@@ -142,6 +155,21 @@ export {
   type SearchableDropdownResultItem,
 } from './searchable-dropdown/index.js';
 export { Select } from './select/index.js';
+export {
+  type FusionSideSheetCloseDetail,
+  type FusionSideSheetCloseReason,
+  type FusionSideSheetResizeDetail,
+  SideSheet,
+  SideSheetActions,
+  SideSheetContent,
+  SideSheetIndicator,
+  type SideSheetIndicatorProps,
+  type SideSheetProps,
+  SideSheetSubTitle,
+  type SideSheetSubTitleProps,
+  SideSheetTitle,
+  type SideSheetTitleProps,
+} from './side-sheet/index.js';
 export {
   type FusionSkeletonSize,
   type FusionSkeletonVariant,

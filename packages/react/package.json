@@ -50,6 +50,10 @@
       "types": "./dist/date/index.d.ts",
       "import": "./dist/date/index.js"
     },
+    "./dialog": {
+      "types": "./dist/dialog/index.d.ts",
+      "import": "./dist/dialog/index.js"
+    },
     "./divider": {
       "types": "./dist/divider/index.d.ts",
       "import": "./dist/divider/index.js"
@@ -121,6 +125,10 @@
     "./select": {
       "types": "./dist/select/index.d.ts",
       "import": "./dist/select/index.js"
+    },
+    "./side-sheet": {
+      "types": "./dist/side-sheet/index.d.ts",
+      "import": "./dist/side-sheet/index.js"
     },
     "./skeleton": {
       "types": "./dist/skeleton/index.d.ts",
