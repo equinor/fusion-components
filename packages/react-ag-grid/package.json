@@ -1,6 +1,6 @@
 {
   "name": "@equinor/fusion-components-react-ag-grid",
-  "version": "0.1.0-preview.0",
+  "version": "0.1.0-preview.1",
   "description": "React AG Grid cell renderers, tooltips, sorting, and row change-tracking utilities built on @equinor/fusion-components-react and EDS v2 tokens",
   "type": "module",
   "license": "MIT",
