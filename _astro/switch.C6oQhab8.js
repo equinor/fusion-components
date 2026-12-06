@@ -1,4 +1,4 @@
-import{Ap as e,Lp as t,Np as n,Op as r,kp as i,r as a}from"./fusion-icon.CHFsTmc7.js";import{r as o}from"./fusion-formfield.CRLPF1Ru.js";import{E as s,T as c}from"./fusion-textinput.tDL_Zm1N.js";var l=function(e,t,n,r){var i=arguments.length,a=i<3?t:r===null?r=Object.getOwnPropertyDescriptor(t,n):r,o;if(typeof Reflect==`object`&&typeof Reflect.decorate==`function`)a=Reflect.decorate(e,t,n,r);else for(var s=e.length-1;s>=0;s--)(o=e[s])&&(a=(i<3?o(a):i>3?o(t,n,a):o(t,n))||a);return i>3&&a&&Object.defineProperty(t,n,a),a},u=`fwc-badge`,d=new Set([`x-small`,`small`,`medium`,`large`]),f=class extends i{constructor(){super(...arguments),this.tone=`neutral`,this.emphasis=`subtle`,this.size=`md`,this.circular=!1,this.clickable=!1,this.disabled=!1}static{this.styles=t`
+import{Ap as e,Lp as t,Np as n,Op as r,kp as i,r as a}from"./fusion-icon.CHFsTmc7.js";import{o}from"./unsafe-html.mffBDy01.js";import{r as s}from"./fusion-formfield.CRLPF1Ru.js";import{T as c,k as l}from"./fusion-textinput.qtQ9L33P.js";var u=function(e,t,n,r){var i=arguments.length,a=i<3?t:r===null?r=Object.getOwnPropertyDescriptor(t,n):r,o;if(typeof Reflect==`object`&&typeof Reflect.decorate==`function`)a=Reflect.decorate(e,t,n,r);else for(var s=e.length-1;s>=0;s--)(o=e[s])&&(a=(i<3?o(a):i>3?o(t,n,a):o(t,n))||a);return i>3&&a&&Object.defineProperty(t,n,a),a},d=`fwc-badge`,f=new Set([`x-small`,`small`,`medium`,`large`]),p=class extends i{constructor(){super(...arguments),this.tone=`neutral`,this.emphasis=`subtle`,this.size=`md`,this.circular=!1,this.clickable=!1,this.disabled=!1}static{this.styles=t`
     /* ── Semantic pill mode (default when using tone/emphasis/sm/md) ── */
     :host {
       display: inline-flex;
@@ -231,7 +231,7 @@ import{Ap as e,Lp as t,Np as n,Op as r,kp as i,r as a}from"./fusion-icon.CHFsTmc
     :host([clickable]:not([disabled]):hover) {
       cursor: pointer;
     }
-  `}get isCircularMode(){return this.circular||this.color!==void 0||this.position!==void 0||this.value!==void 0||this.icon!==void 0||this.disabled||d.has(this.size)||this.getAttribute(`slot`)===`badge`}willUpdate(e){super.willUpdate(e),e.has(`disabled`)&&this.disabled&&(this.clickable=!1,this.color=`disabled`),this.icon&&a();let t=this.isCircularMode?`circular`:`pill`;this.getAttribute(`data-mode`)!==t&&this.setAttribute(`data-mode`,t)}renderCircularContent(){return this.size===`x-small`?n``:this.value?n`<slot name="value">${this.value}</slot>`:this.icon?n`<slot name="icon"><fwc-icon name=${s(this.icon)}></fwc-icon></slot>`:n`<slot></slot>`}render(){return(this.isCircularMode?`circular`:`pill`)==`circular`?n`
+  `}get isCircularMode(){return this.circular||this.color!==void 0||this.position!==void 0||this.value!==void 0||this.icon!==void 0||this.disabled||f.has(this.size)||this.getAttribute(`slot`)===`badge`}willUpdate(e){super.willUpdate(e),e.has(`disabled`)&&this.disabled&&(this.clickable=!1,this.color=`disabled`),this.icon&&a();let t=this.isCircularMode?`circular`:`pill`;this.getAttribute(`data-mode`)!==t&&this.setAttribute(`data-mode`,t)}renderCircularContent(){return this.size===`x-small`?n``:this.value?n`<slot name="value">${this.value}</slot>`:this.icon?n`<slot name="icon"><fwc-icon name=${l(this.icon)}></fwc-icon></slot>`:n`<slot></slot>`}render(){return(this.isCircularMode?`circular`:`pill`)==`circular`?n`
         <span
           id="container"
           part="badge"
@@ -253,7 +253,7 @@ import{Ap as e,Lp as t,Np as n,Op as r,kp as i,r as a}from"./fusion-icon.CHFsTmc
       >
         <slot></slot>
       </span>
-    `}};l([r({type:String,reflect:!0})],f.prototype,`tone`,void 0),l([r({type:String,reflect:!0})],f.prototype,`emphasis`,void 0),l([r({type:String,reflect:!0})],f.prototype,`size`,void 0),l([r({type:String,reflect:!0})],f.prototype,`color`,void 0),l([r({type:String,reflect:!0})],f.prototype,`position`,void 0),l([r({type:String})],f.prototype,`value`,void 0),l([r({type:String,reflect:!0})],f.prototype,`icon`,void 0),l([r({type:Boolean,reflect:!0})],f.prototype,`circular`,void 0),l([r({type:Boolean,reflect:!0})],f.prototype,`clickable`,void 0),l([r({type:Boolean,reflect:!0})],f.prototype,`disabled`,void 0);function p(){typeof customElements<`u`&&!customElements.get(`fwc-badge`)&&customElements.define(u,f)}p();var m=function(e,t,n,r){var i=arguments.length,a=i<3?t:r===null?r=Object.getOwnPropertyDescriptor(t,n):r,o;if(typeof Reflect==`object`&&typeof Reflect.decorate==`function`)a=Reflect.decorate(e,t,n,r);else for(var s=e.length-1;s>=0;s--)(o=e[s])&&(a=(i<3?o(a):i>3?o(t,n,a):o(t,n))||a);return i>3&&a&&Object.defineProperty(t,n,a),a},h=`fwc-button`,g=class extends i{constructor(){super(...arguments),this.variant=`contained`,this.size=`md`,this.dense=!1,this.disabled=!1,this.fullwidth=!1,this.expandContent=!1,this.trailingIcon=!1,this.type=`button`}static{this.styles=t`
+    `}};u([r({type:String,reflect:!0})],p.prototype,`tone`,void 0),u([r({type:String,reflect:!0})],p.prototype,`emphasis`,void 0),u([r({type:String,reflect:!0})],p.prototype,`size`,void 0),u([r({type:String,reflect:!0})],p.prototype,`color`,void 0),u([r({type:String,reflect:!0})],p.prototype,`position`,void 0),u([r({type:String})],p.prototype,`value`,void 0),u([r({type:String,reflect:!0})],p.prototype,`icon`,void 0),u([r({type:Boolean,reflect:!0})],p.prototype,`circular`,void 0),u([r({type:Boolean,reflect:!0})],p.prototype,`clickable`,void 0),u([r({type:Boolean,reflect:!0})],p.prototype,`disabled`,void 0);function m(){typeof customElements<`u`&&!customElements.get(`fwc-badge`)&&customElements.define(d,p)}m();var h=function(e,t,n,r){var i=arguments.length,a=i<3?t:r===null?r=Object.getOwnPropertyDescriptor(t,n):r,o;if(typeof Reflect==`object`&&typeof Reflect.decorate==`function`)a=Reflect.decorate(e,t,n,r);else for(var s=e.length-1;s>=0;s--)(o=e[s])&&(a=(i<3?o(a):i>3?o(t,n,a):o(t,n))||a);return i>3&&a&&Object.defineProperty(t,n,a),a},g=`fwc-button`,_=class extends i{constructor(){super(...arguments),this.variant=`contained`,this.size=`md`,this.dense=!1,this.disabled=!1,this.fullwidth=!1,this.expandContent=!1,this.trailingIcon=!1,this.type=`button`}static{this.styles=t`
     :host {
       display: inline-flex;
       vertical-align: middle;
@@ -437,7 +437,7 @@ import{Ap as e,Lp as t,Np as n,Op as r,kp as i,r as a}from"./fusion-icon.CHFsTmc
         <slot>${this.label??``}</slot>
         ${this.trailingIcon?i:e}
       </button>
-    `}};m([r({type:String,reflect:!0})],g.prototype,`variant`,void 0),m([r({type:String,reflect:!0})],g.prototype,`color`,void 0),m([r({type:String,reflect:!0})],g.prototype,`size`,void 0),m([r({type:Boolean,reflect:!0})],g.prototype,`dense`,void 0),m([r({type:Boolean,reflect:!0})],g.prototype,`disabled`,void 0),m([r({type:Boolean,reflect:!0})],g.prototype,`fullwidth`,void 0),m([r({type:Boolean,reflect:!0,attribute:`expand-content`})],g.prototype,`expandContent`,void 0),m([r({type:String})],g.prototype,`icon`,void 0),m([r({type:Boolean,reflect:!0,attribute:`trailing-icon`})],g.prototype,`trailingIcon`,void 0),m([r({type:String})],g.prototype,`type`,void 0),m([r({type:String})],g.prototype,`label`,void 0);function _(){a(),typeof customElements<`u`&&!customElements.get(`fwc-button`)&&customElements.define(h,g)}var v=function(e,t,n,r){var i=arguments.length,a=i<3?t:r===null?r=Object.getOwnPropertyDescriptor(t,n):r,o;if(typeof Reflect==`object`&&typeof Reflect.decorate==`function`)a=Reflect.decorate(e,t,n,r);else for(var s=e.length-1;s>=0;s--)(o=e[s])&&(a=(i<3?o(a):i>3?o(t,n,a):o(t,n))||a);return i>3&&a&&Object.defineProperty(t,n,a),a},y=`fwc-link-button`,b=class extends i{constructor(){super(...arguments),this.href=``,this.variant=`contained`,this.color=`primary`,this.dense=!1,this.disabled=!1,this.fullwidth=!1,this.expandContent=!1,this.trailingIcon=!1}static{this.styles=t`
+    `}};h([r({type:String,reflect:!0})],_.prototype,`variant`,void 0),h([r({type:String,reflect:!0})],_.prototype,`color`,void 0),h([r({type:String,reflect:!0})],_.prototype,`size`,void 0),h([r({type:Boolean,reflect:!0})],_.prototype,`dense`,void 0),h([r({type:Boolean,reflect:!0})],_.prototype,`disabled`,void 0),h([r({type:Boolean,reflect:!0})],_.prototype,`fullwidth`,void 0),h([r({type:Boolean,reflect:!0,attribute:`expand-content`})],_.prototype,`expandContent`,void 0),h([r({type:String})],_.prototype,`icon`,void 0),h([r({type:Boolean,reflect:!0,attribute:`trailing-icon`})],_.prototype,`trailingIcon`,void 0),h([r({type:String})],_.prototype,`type`,void 0),h([r({type:String})],_.prototype,`label`,void 0);function v(){a(),typeof customElements<`u`&&!customElements.get(`fwc-button`)&&customElements.define(g,_)}var y=function(e,t,n,r){var i=arguments.length,a=i<3?t:r===null?r=Object.getOwnPropertyDescriptor(t,n):r,o;if(typeof Reflect==`object`&&typeof Reflect.decorate==`function`)a=Reflect.decorate(e,t,n,r);else for(var s=e.length-1;s>=0;s--)(o=e[s])&&(a=(i<3?o(a):i>3?o(t,n,a):o(t,n))||a);return i>3&&a&&Object.defineProperty(t,n,a),a},b=`fwc-link-button`,x=class extends i{constructor(){super(...arguments),this.href=``,this.variant=`contained`,this.color=`primary`,this.dense=!1,this.disabled=!1,this.fullwidth=!1,this.expandContent=!1,this.trailingIcon=!1}static{this.styles=t`
     :host {
       display: inline-flex;
       --_btn-bg: var(--eds-color-bg-accent-fill-emphasis-default, #007079);
@@ -583,9 +583,9 @@ import{Ap as e,Lp as t,Np as n,Op as r,kp as i,r as a}from"./fusion-icon.CHFsTmc
   `}static get observedAttributes(){return[...super.observedAttributes,`expandcontent`,`trailingicon`]}attributeChangedCallback(e,t,n){e===`expandcontent`?this.expandContent=n!==null:e===`trailingicon`&&(this.trailingIcon=n!==null),super.attributeChangedCallback(e,t,n)}render(){let t=this.icon?n`<fwc-icon name=${this.icon}></fwc-icon>`:e,r=this.rel??(this.target===`_blank`?`noopener noreferrer`:void 0);return n`
       <a
         part="link"
-        href=${s(this.disabled?void 0:this.href||void 0)}
-        target=${s(this.target)}
-        rel=${s(r)}
+        href=${l(this.disabled?void 0:this.href||void 0)}
+        target=${l(this.target)}
+        rel=${l(r)}
         aria-disabled=${this.disabled?`true`:`false`}
         tabindex=${this.disabled?-1:0}
       >
@@ -593,4 +593,104 @@ import{Ap as e,Lp as t,Np as n,Op as r,kp as i,r as a}from"./fusion-icon.CHFsTmc
         <slot>${this.label??``}</slot>
         ${this.trailingIcon?n`<slot name="trailingIcon">${t}</slot>`:n`<slot name="trailingIcon"></slot>`}
       </a>
-    `}};v([r({type:String})],b.prototype,`href`,void 0),v([r({type:String})],b.prototype,`target`,void 0),v([r({type:String})],b.prototype,`rel`,void 0),v([r({type:String})],b.prototype,`label`,void 0),v([r({type:String,reflect:!0})],b.prototype,`variant`,void 0),v([r({type:String,reflect:!0})],b.prototype,`color`,void 0),v([r({type:Boolean,reflect:!0})],b.prototype,`dense`,void 0),v([r({type:Boolean,reflect:!0})],b.prototype,`disabled`,void 0),v([r({type:Boolean,reflect:!0})],b.prototype,`fullwidth`,void 0),v([r({type:Boolean,reflect:!0,attribute:`expand-content`})],b.prototype,`expandContent`,void 0),v([r({type:String})],b.prototype,`icon`,void 0),v([r({type:Boolean,attribute:`trailing-icon`})],b.prototype,`trailingIcon`,void 0);function x(){a(),typeof customElements<`u`&&!customElements.get(`fwc-link-button`)&&customElements.define(y,b)}_(),x(),c(),o();export{u as a,g as i,b as n,f as o,h as r,y as t};
+    `}};y([r({type:String})],x.prototype,`href`,void 0),y([r({type:String})],x.prototype,`target`,void 0),y([r({type:String})],x.prototype,`rel`,void 0),y([r({type:String})],x.prototype,`label`,void 0),y([r({type:String,reflect:!0})],x.prototype,`variant`,void 0),y([r({type:String,reflect:!0})],x.prototype,`color`,void 0),y([r({type:Boolean,reflect:!0})],x.prototype,`dense`,void 0),y([r({type:Boolean,reflect:!0})],x.prototype,`disabled`,void 0),y([r({type:Boolean,reflect:!0})],x.prototype,`fullwidth`,void 0),y([r({type:Boolean,reflect:!0,attribute:`expand-content`})],x.prototype,`expandContent`,void 0),y([r({type:String})],x.prototype,`icon`,void 0),y([r({type:Boolean,attribute:`trailing-icon`})],x.prototype,`trailingIcon`,void 0);function S(){a(),typeof customElements<`u`&&!customElements.get(`fwc-link-button`)&&customElements.define(b,x)}v(),S(),c(),s();var C=function(e,t,n,r){var i=arguments.length,a=i<3?t:r===null?r=Object.getOwnPropertyDescriptor(t,n):r,o;if(typeof Reflect==`object`&&typeof Reflect.decorate==`function`)a=Reflect.decorate(e,t,n,r);else for(var s=e.length-1;s>=0;s--)(o=e[s])&&(a=(i<3?o(a):i>3?o(t,n,a):o(t,n))||a);return i>3&&a&&Object.defineProperty(t,n,a),a},w=`fwc-switch`,T=class extends i{constructor(){super(...arguments),this.selected=!1,this.disabled=!1,this.name=``,this.value=`on`}static{this.styles=t`
+    :host {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+    }
+
+    :host([disabled]) {
+      pointer-events: none;
+    }
+
+    button {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 38px;
+      height: 14px;
+      padding: 0;
+      margin: 5px 4px;
+      border-radius: var(--eds-spacing-border-radius-pill, 9999px);
+      border: 0;
+      background-color: var(--eds-color-bg-neutral-fill-muted-default, #c8c8c8);
+      cursor: pointer;
+      box-sizing: border-box;
+      transition: background-color 140ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: var(--eds-color-bg-neutral-fill-muted-hover, #b5b5b5);
+    }
+
+    button[aria-checked='true'] {
+      background-color: var(--eds-color-bg-accent-fill-muted-hover, #a8d2d5);
+    }
+
+    button[aria-checked='true']:hover:not(:disabled) {
+      background-color: var(--eds-color-bg-accent-fill-muted-active, #8fc4c8);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--eds-color-border-focus, #206f77);
+      outline-offset: 4px;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      background-color: var(--eds-color-bg-disabled, #e1e1e1);
+    }
+
+    .thumb {
+      position: absolute;
+      left: -2px;
+      top: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: var(--eds-color-bg-neutral-surface, #ffffff);
+      color: var(--eds-color-text-neutral-subtle, #6f6f6f);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transform: translate(0, -50%);
+      transition:
+        transform 140ms ease,
+        background-color 140ms ease,
+        color 140ms ease;
+    }
+
+    button[aria-checked='true'] .thumb {
+      background-color: var(--eds-color-bg-accent-fill-emphasis-default, #206f77);
+      color: var(--eds-color-text-accent-strong-on-emphasis, #ffffff);
+      transform: translate(22px, -50%);
+    }
+
+    button:disabled .thumb {
+      background-color: var(--eds-color-bg-neutral-canvas, #f5f5f5);
+      color: var(--eds-color-text-disabled, #aeaeae);
+    }
+
+    .thumb svg {
+      width: 12px;
+      height: 12px;
+      fill: currentColor;
+      display: block;
+    }
+  `}get checked(){return this.selected}set checked(e){this.selected=!!e}focus(e){this.buttonEl?.focus(e)}handleToggle(){this.disabled||(this.selected=!this.selected,this.dispatchEvent(new Event(`change`,{bubbles:!0,composed:!0})),this.dispatchEvent(new CustomEvent(`fusion-change`,{detail:{selected:this.selected,value:this.value},bubbles:!0,composed:!0})))}render(){return n`
+      <button
+        part="track"
+        type="button"
+        role="switch"
+        aria-checked=${String(this.selected)}
+        aria-label=${this.label??e}
+        ?disabled=${this.disabled}
+        @click=${this.handleToggle}
+      >
+        <span class="thumb" part="thumb" aria-hidden="true">
+          ${this.selected?n`<svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" /></svg>`:n`<svg viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z" /></svg>`}
+        </span>
+      </button>
+    `}};C([r({type:Boolean,reflect:!0})],T.prototype,`selected`,void 0),C([r({type:Boolean,reflect:!0})],T.prototype,`disabled`,void 0),C([r({type:String,reflect:!0})],T.prototype,`name`,void 0),C([r({type:String})],T.prototype,`value`,void 0),C([r({type:String})],T.prototype,`label`,void 0),C([o(`button`)],T.prototype,`buttonEl`,void 0);function E(){typeof customElements<`u`&&!customElements.get(`fwc-switch`)&&customElements.define(w,T)}E();export{g as a,p as c,x as i,T as n,_ as o,b as r,d as s,w as t};
