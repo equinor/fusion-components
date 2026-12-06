@@ -55,6 +55,9 @@ jobs:
       - name: Build workspace packages
         run: pnpm build:packages
 
+      - name: Build visual review tool & cockpit
+        run: pnpm build:visual-review
+
       - name: Build PR Astro docs preview
         env:
           ASTRO_BASE: /fusion-components/previews/pr-${{ github.event.pull_request.number }}
@@ -70,13 +73,13 @@ jobs:
           fi
 
       - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm --filter @equinor/fusion-components-visual-review exec playwright install --with-deps chromium
 
       - name: Run Playwright visual diff & interaction checks
         id: visual
         run: |
           set +e
-          node scripts/visual/run.mjs \
+          node tools/visual-review/dist/runner/run.js \
             --mode review \
             --docs-dir apps/docs/dist \
             --base-path "/fusion-components/previews/pr-${PR_NUMBER}" \
@@ -112,7 +115,7 @@ jobs:
             APPROVE_FLAG="--approved"
           fi
 
-          node scripts/visual/comment.mjs \
+          node tools/visual-review/dist/runner/comment.js \
             --manifest .visual-review/review/manifest.json \
             --review-url "${REVIEW_URL}" \
             --docs-url "${DOCS_URL}" \

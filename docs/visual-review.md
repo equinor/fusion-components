@@ -57,7 +57,7 @@ The `github-pages` environment remains restricted to `main` (`build_type: workfl
 
 ## Future Radix server migration boundary (`manifest.json` contract)
 
-Capture (`scripts/visual/run.mjs`), behavioral checks (`scripts/visual/interactions.mjs`), and the static Review Cockpit (`scripts/visual/cockpit/`) are decoupled from git/GitHub Pages behind the storage adapter in `scripts/visual/storage.mjs` and the versioned `manifest.json` (`schemaVersion: 1`) contract:
+The visual review tooling lives in the private TypeScript workspace package `tools/visual-review` (`@equinor/fusion-components-visual-review`). Capture (`tools/visual-review/src/runner/run.ts`), behavioral checks (`tools/visual-review/src/runner/interactions.ts`), and the Lit 3 Review Cockpit (`tools/visual-review/src/cockpit/`, bundled with `esbuild` and dogfooding `@equinor/fusion-components-web`) are decoupled from git/GitHub Pages behind the storage adapter in `tools/visual-review/src/runner/storage.ts` and the versioned `manifest.json` (`schemaVersion: 1`) contract:
 
 ```json
 {
@@ -112,4 +112,4 @@ Capture (`scripts/visual/run.mjs`), behavioral checks (`scripts/visual/interacti
 }
 ```
 
-When moving storage and approvals to a shared Equinor Radix review server, replace `LocalDirectoryStorage` in `scripts/visual/storage.mjs` with an HTTP/Blob upload adapter that persists the same PNGs and `manifest.json` — the Playwright runner, interaction suite, and Review Cockpit UI require zero rewrites.
+When moving storage and approvals to a shared Equinor Radix review server, replace `LocalDirectoryStorage` in `tools/visual-review/src/runner/storage.ts` with an HTTP/Blob upload adapter that persists the same PNGs and `manifest.json` — the Playwright runner, interaction suite, and Lit Review Cockpit UI require zero rewrites.

@@ -1,16 +1,32 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import type { ReviewManifest, SnapshotResult } from '../shared/types.js';
 
 export const COMMENT_MARKER = '<!-- fusion-visual-review -->';
 
+export interface PrCommentLinks {
+  reviewUrl: string;
+  docsUrl: string;
+  approved?: boolean;
+}
+
+function formatSnapBadge(snap: SnapshotResult | undefined): string {
+  if (!snap) return '—';
+  if (snap.status === 'unchanged') return '✅ 0%';
+  if (snap.status === 'added') return '🆕 New';
+  if (snap.status === 'removed') return '🗑️ Removed';
+  const pct = (snap.diffRatio * 100).toFixed(2);
+  return `🟠 ${pct}%`;
+}
+
 /**
  * Generates the sticky PR comment Markdown from a review manifest.json.
- *
- * @param {Record<string, any>} manifest
- * @param {{ reviewUrl: string, docsUrl: string, approved?: boolean }} links
- * @returns {string}
  */
-export function formatPrComment(manifest, { reviewUrl, docsUrl, approved = false }) {
+export function formatPrComment(
+  manifest: ReviewManifest,
+  { reviewUrl, docsUrl, approved = false }: PrCommentLinks,
+): string {
   const { summary, entries, headSha } = manifest;
   const shortSha =
     typeof headSha === 'string' && headSha.length >= 7 ? headSha.slice(0, 7) : 'unknown';
@@ -25,7 +41,7 @@ export function formatPrComment(manifest, { reviewUrl, docsUrl, approved = false
     statusLine = `🎨 **Visual review required** (${summary.changed} changed, ${summary.added} new, ${summary.removed} removed)`;
   }
 
-  const lines = [
+  const lines: string[] = [
     COMMENT_MARKER,
     '## 🎨 Visual & Interactive PR Review',
     '',
@@ -87,18 +103,14 @@ export function formatPrComment(manifest, { reviewUrl, docsUrl, approved = false
   return `${lines.join('\n')}\n`;
 }
 
-function formatSnapBadge(snap) {
-  if (!snap) return '—';
-  if (snap.status === 'unchanged') return '✅ 0%';
-  if (snap.status === 'added') return '🆕 New';
-  if (snap.status === 'removed') return '🗑️ Removed';
-  const pct = (snap.diffRatio * 100).toFixed(2);
-  return `🟠 ${pct}%`;
+function isMainModule(): boolean {
+  const entry = process.argv[1];
+  return Boolean(entry && import.meta.url === pathToFileURL(resolve(entry)).href);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMainModule()) {
   const args = process.argv.slice(2);
-  const getArg = (flag) => {
+  const getArg = (flag: string): string | undefined => {
     const idx = args.indexOf(flag);
     return idx >= 0 ? args[idx + 1] : undefined;
   };
@@ -110,12 +122,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 
   if (!manifestPath) {
     console.error(
-      'Usage: node scripts/visual/comment.mjs --manifest <path> --review-url <url> --docs-url <url> [--out <path>] [--approved]',
+      'Usage: node tools/visual-review/dist/runner/comment.js --manifest <path> --review-url <url> --docs-url <url> [--out <path>] [--approved]',
     );
     process.exit(1);
   }
 
-  const manifest = JSON.parse(readFileSync(resolve(manifestPath), 'utf8'));
+  const manifest = JSON.parse(readFileSync(resolve(manifestPath), 'utf8')) as ReviewManifest;
   const markdown = formatPrComment(manifest, { reviewUrl, docsUrl, approved });
   if (outPath) {
     writeFileSync(resolve(outPath), markdown, 'utf8');

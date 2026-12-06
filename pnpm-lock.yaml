@@ -23,15 +23,6 @@ importers:
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
-      pixelmatch:
-        specifier: ^8.0.0
-        version: 8.0.0
-      playwright:
-        specifier: ^1.65.2
-        version: 1.65.2
-      pngjs:
-        specifier: ^7.0.0
-        version: 7.0.0
       turbo:
         specifier: ^2.11.13
         version: 2.11.13
@@ -281,6 +272,46 @@ importers:
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
+
+  tools/visual-review:
+    dependencies:
+      '@equinor/eds-icons':
+        specifier: ^1.7.0
+        version: 1.7.0
+      '@equinor/fusion-components-web':
+        specifier: workspace:*
+        version: link:../../packages/web
+      lit:
+        specifier: ^3.3.3
+        version: 3.3.3
+      pixelmatch:
+        specifier: ^8.0.0
+        version: 8.0.0
+      playwright:
+        specifier: ^1.65.2
+        version: 1.65.2
+      pngjs:
+        specifier: ^7.0.0
+        version: 7.0.0
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      '@types/pngjs':
+        specifier: ^6.0.5
+        version: 6.0.5
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
+      happy-dom:
+        specifier: ^21.0.4
+        version: 21.0.4
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
 
 packages:
 
@@ -1413,6 +1444,9 @@ packages:
 
   '@types/normalize-package-data@2.4.4':
     resolution: {integrity: sha512-37i+OaWTh9qeK4LSHPsyRC7NahnGotNuZvjLSgcPzblpHB3rrCJxAOgI5gCdKm7coonsaX1Of0ILiTcnZjbfxA==}
+
+  '@types/pngjs@6.0.5':
+    resolution: {integrity: sha512-0k5eKfrA83JOZPppLtS2C7OUtyNAl2wKNxfyYl9Q5g9lPkgBl/9hNyAu6HuEH2J4XmIv2znEpkDd0SaZVxW6iQ==}
 
   '@types/prismjs@1.26.6':
     resolution: {integrity: sha512-vqlvI7qlMvcCBbVe0AKAb4f97//Hy0EBTaiW8AalRnG/xAN5zOiWWyrNqNXeq8+KAuvRewjCVY1+IPxk4RdNYw==}
@@ -3919,6 +3953,10 @@ snapshots:
       undici-types: 8.9.0
 
   '@types/normalize-package-data@2.4.4': {}
+
+  '@types/pngjs@6.0.5':
+    dependencies:
+      '@types/node': 26.6.11
 
   '@types/prismjs@1.26.6': {}
 

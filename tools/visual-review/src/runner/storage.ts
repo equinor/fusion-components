@@ -1,27 +1,41 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import type {
+  ReviewEntry,
+  ReviewManifest,
+  ReviewMode,
+  ReviewSummary,
+  ThemeScheme,
+} from '../shared/types.js';
 
-export const MANIFEST_SCHEMA_VERSION = 1;
+export { MANIFEST_SCHEMA_VERSION } from '../shared/types.js';
+
+export interface LocalDirectoryStorageOptions {
+  outDir: string;
+  baselineDir?: string | null;
+  mode?: ReviewMode;
+}
 
 /**
  * Local filesystem storage adapter for baselines, snapshots, diffs, manifest,
  * and Review Cockpit assets.
  *
  * Designed as an explicit storage boundary so a future Equinor Radix review
- * server can replace this adapter (uploading PNGs + manifest over HTTP/Blob)
- * without changing capture, diffing, interaction checks, or cockpit UI code.
+ * server can replace this adapter without changing capture, diffing,
+ * interaction checks, or cockpit UI code.
  */
 export class LocalDirectoryStorage {
-  /**
-   * @param {{ outDir: string, baselineDir?: string | null, mode?: 'baseline' | 'review' }} options
-   */
-  constructor({ outDir, baselineDir = null, mode = 'review' }) {
+  readonly outDir: string;
+  readonly baselineDir: string | null;
+  readonly mode: ReviewMode;
+
+  constructor({ outDir, baselineDir = null, mode = 'review' }: LocalDirectoryStorageOptions) {
     this.outDir = resolve(outDir);
     this.baselineDir = baselineDir ? resolve(baselineDir) : null;
     this.mode = mode;
   }
 
-  prepare() {
+  prepare(): void {
     mkdirSync(this.outDir, { recursive: true });
     if (this.mode === 'baseline') {
       mkdirSync(join(this.outDir, 'snapshots'), { recursive: true });
@@ -34,14 +48,9 @@ export class LocalDirectoryStorage {
 
   /**
    * Reads an existing baseline PNG buffer if available.
-   * Supports both `<baselineDir>/snapshots/<slug>-<theme>.png` (standard layout)
-   * and `<baselineDir>/<slug>-<theme>.png`.
-   *
-   * @param {string} slug
-   * @param {'light' | 'dark'} theme
-   * @returns {Buffer | null}
+   * Supports both `<baselineDir>/snapshots/<slug>-<theme>.png` and `<baselineDir>/<slug>-<theme>.png`.
    */
-  readBaseline(slug, theme) {
+  readBaseline(slug: string, theme: ThemeScheme): Buffer | null {
     if (!this.baselineDir) {
       return null;
     }
@@ -57,12 +66,7 @@ export class LocalDirectoryStorage {
     return null;
   }
 
-  /**
-   * Reads baseline manifest metadata if present.
-   *
-   * @returns {Record<string, unknown> | null}
-   */
-  readBaselineManifest() {
+  readBaselineManifest(): Partial<ReviewManifest> | null {
     if (!this.baselineDir) {
       return null;
     }
@@ -71,19 +75,13 @@ export class LocalDirectoryStorage {
       return null;
     }
     try {
-      return JSON.parse(readFileSync(manifestPath, 'utf8'));
+      return JSON.parse(readFileSync(manifestPath, 'utf8')) as Partial<ReviewManifest>;
     } catch {
       return null;
     }
   }
 
-  /**
-   * @param {string} slug
-   * @param {'light' | 'dark'} theme
-   * @param {Buffer} buffer
-   * @returns {string} Relative path from outDir for manifest.json
-   */
-  writeCurrent(slug, theme, buffer) {
+  writeCurrent(slug: string, theme: ThemeScheme, buffer: Buffer): string {
     const rel =
       this.mode === 'baseline'
         ? `snapshots/${slug}-${theme}.png`
@@ -94,13 +92,7 @@ export class LocalDirectoryStorage {
     return rel;
   }
 
-  /**
-   * @param {string} slug
-   * @param {'light' | 'dark'} theme
-   * @param {Buffer} buffer
-   * @returns {string} Relative path from outDir for manifest.json
-   */
-  writeBaselineCopy(slug, theme, buffer) {
+  writeBaselineCopy(slug: string, theme: ThemeScheme, buffer: Buffer): string {
     const rel = `snapshots/baseline/${slug}-${theme}.png`;
     const abs = join(this.outDir, rel);
     mkdirSync(dirname(abs), { recursive: true });
@@ -108,13 +100,7 @@ export class LocalDirectoryStorage {
     return rel;
   }
 
-  /**
-   * @param {string} slug
-   * @param {'light' | 'dark'} theme
-   * @param {Buffer} buffer
-   * @returns {string} Relative path from outDir for manifest.json
-   */
-  writeDiff(slug, theme, buffer) {
+  writeDiff(slug: string, theme: ThemeScheme, buffer: Buffer): string {
     const rel = `snapshots/diff/${slug}-${theme}.png`;
     const abs = join(this.outDir, rel);
     mkdirSync(dirname(abs), { recursive: true });
@@ -122,33 +108,18 @@ export class LocalDirectoryStorage {
     return rel;
   }
 
-  /**
-   * @param {Record<string, unknown>} manifest
-   * @returns {string} Absolute path to written manifest.json
-   */
-  writeManifest(manifest) {
+  writeManifest(manifest: ReviewManifest): string {
     const abs = join(this.outDir, 'manifest.json');
     writeFileSync(abs, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
     return abs;
   }
 
-  /**
-   * Copies static Review Cockpit UI assets (`index.html`, `app.js`, `styles.css`)
-   * into the review output directory.
-   *
-   * @param {string} cockpitSourceDir
-   */
-  writeCockpitAssets(cockpitSourceDir) {
-    cpSync(cockpitSourceDir, this.outDir, { recursive: true });
+  writeCockpitAssets(cockpitAssetsDir: string): void {
+    cpSync(cockpitAssetsDir, this.outDir, { recursive: true });
   }
 }
 
-/**
- * Computes top-level summary counters from manifest entries.
- *
- * @param {Array<{ snapshots: Record<string, { status: string }>, interactions: Array<{ status: string }> }>} entries
- */
-export function buildManifestSummary(entries) {
+export function buildManifestSummary(entries: readonly ReviewEntry[]): ReviewSummary {
   let changed = 0;
   let added = 0;
   let removed = 0;

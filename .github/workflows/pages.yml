@@ -46,17 +46,20 @@ jobs:
       - name: Build workspace packages
         run: pnpm build:packages
 
+      - name: Build visual review tool & cockpit
+        run: pnpm build:visual-review
+
       - name: Build Astro docs for GitHub Pages
         env:
           ASTRO_BASE: /fusion-components
         run: pnpm build:docs
 
       - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm --filter @equinor/fusion-components-visual-review exec playwright install --with-deps chromium
 
       - name: Capture visual baselines & run interactive checks
         run: |
-          node scripts/visual/run.mjs \
+          node tools/visual-review/dist/runner/run.js \
             --mode baseline \
             --docs-dir apps/docs/dist \
             --base-path /fusion-components \

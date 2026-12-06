@@ -1,6 +1,7 @@
 packages:
   - "packages/*"
   - "apps/*"
+  - "tools/*"
 allowBuilds:
   esbuild: false
   tree-sitter: false

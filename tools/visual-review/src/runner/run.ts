@@ -1,26 +1,32 @@
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { createServer, type Server } from 'node:http';
 import { dirname, extname, join, normalize, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import pixelmatch from 'pixelmatch';
-import { chromium } from 'playwright';
+import { chromium, type Page } from 'playwright';
 import { PNG } from 'pngjs';
-import { runTargetInteractions } from './interactions.mjs';
-import {
-  buildManifestSummary,
-  LocalDirectoryStorage,
-  MANIFEST_SCHEMA_VERSION,
-} from './storage.mjs';
-import { discoverVisualTargets } from './targets.mjs';
+import type {
+  InteractionCheckResult,
+  ReviewEntry,
+  ReviewManifest,
+  ReviewMode,
+  SnapshotResult,
+  ThemeScheme,
+  VisualTarget,
+} from '../shared/types.js';
+import { type RuntimeErrors, runTargetInteractions } from './interactions.js';
+import { buildManifestSummary, LocalDirectoryStorage, MANIFEST_SCHEMA_VERSION } from './storage.js';
+import { discoverVisualTargets } from './targets.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(__dirname, '../..');
+const REPO_ROOT = resolve(__dirname, '../../../..');
+const COCKPIT_ASSETS_DIR = resolve(__dirname, '../cockpit-assets');
 
 const VIEWPORT = { width: 1280, height: 900 };
-const THEMES = /** @type {const} */ (['light', 'dark']);
+const THEMES: readonly ThemeScheme[] = ['light', 'dark'];
 
-const MIME_TYPES = {
+const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8',
@@ -47,8 +53,26 @@ const FREEZE_ANIMATIONS_CSS = `
   }
 `;
 
-function parseArgs(argv) {
-  const opts = {
+export interface RunnerOptions {
+  docsDir: string;
+  basePath: string;
+  outDir: string;
+  baselineDir: string | null;
+  mode: ReviewMode;
+  repo: string;
+  prNumber: number | null;
+  headSha: string | null;
+  baseSha: string | null;
+  prPreviewBaseUrl: string;
+  mainPreviewBaseUrl: string;
+  threshold: number;
+  diffTolerance: number;
+  targetsFilter: Set<string> | null;
+  jsonSummary: string | null;
+}
+
+export function parseArgs(argv: readonly string[]): RunnerOptions {
+  const opts: RunnerOptions = {
     docsDir: 'apps/docs/dist',
     basePath: '/',
     outDir: '.visual-review/review',
@@ -71,15 +95,15 @@ function parseArgs(argv) {
     const next = argv[i + 1];
     switch (arg) {
       case '--docs-dir':
-        opts.docsDir = next;
+        if (next) opts.docsDir = next;
         i++;
         break;
       case '--base-path':
-        opts.basePath = next;
+        if (next) opts.basePath = next;
         i++;
         break;
       case '--out-dir':
-        opts.outDir = next;
+        if (next) opts.outDir = next;
         i++;
         break;
       case '--baseline-dir':
@@ -91,10 +115,11 @@ function parseArgs(argv) {
         i++;
         break;
       case '--repo':
-        opts.repo = next;
+        if (next) opts.repo = next;
         i++;
         break;
       case '--pr-number':
+      case '--pr':
         opts.prNumber = next ? Number.parseInt(next, 10) : null;
         i++;
         break;
@@ -107,19 +132,19 @@ function parseArgs(argv) {
         i++;
         break;
       case '--pr-preview-base-url':
-        opts.prPreviewBaseUrl = next;
+        if (next) opts.prPreviewBaseUrl = next;
         i++;
         break;
       case '--main-preview-base-url':
-        opts.mainPreviewBaseUrl = next;
+        if (next) opts.mainPreviewBaseUrl = next;
         i++;
         break;
       case '--threshold':
-        opts.threshold = Number.parseFloat(next);
+        if (next) opts.threshold = Number.parseFloat(next);
         i++;
         break;
       case '--diff-tolerance':
-        opts.diffTolerance = Number.parseFloat(next);
+        if (next) opts.diffTolerance = Number.parseFloat(next);
         i++;
         break;
       case '--targets':
@@ -134,7 +159,7 @@ function parseArgs(argv) {
         i++;
         break;
       case '--json-summary':
-        opts.jsonSummary = next;
+        opts.jsonSummary = next || null;
         i++;
         break;
       default:
@@ -145,7 +170,7 @@ function parseArgs(argv) {
   return opts;
 }
 
-function getGitSha() {
+function getGitSha(): string {
   try {
     return execSync('git rev-parse HEAD', { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
   } catch {
@@ -153,7 +178,7 @@ function getGitSha() {
   }
 }
 
-function normalizeBasePath(basePath) {
+function normalizeBasePath(basePath: string): string {
   if (!basePath || basePath === '/') {
     return '';
   }
@@ -161,14 +186,10 @@ function normalizeBasePath(basePath) {
   return trimmed ? `/${trimmed}` : '';
 }
 
-/**
- * Starts a minimal static HTTP server for built Astro docs, supporting any configured base path.
- *
- * @param {string} rootDir
- * @param {string} basePath
- * @returns {Promise<{ server: import('node:http').Server, baseUrl: string }>}
- */
-async function startStaticServer(rootDir, basePath) {
+async function startStaticServer(
+  rootDir: string,
+  basePath: string,
+): Promise<{ server: Server; baseUrl: string }> {
   const absRoot = resolve(rootDir);
   if (!existsSync(absRoot)) {
     throw new Error(`Docs dist directory does not exist: ${absRoot}. Run "pnpm build:docs" first.`);
@@ -177,7 +198,7 @@ async function startStaticServer(rootDir, basePath) {
 
   const server = createServer((req, res) => {
     const rawUrl = req.url ?? '/';
-    const pathname = decodeURIComponent(rawUrl.split('?')[0]);
+    const pathname = decodeURIComponent(rawUrl.split('?')[0] ?? '/');
 
     let relPath = pathname;
     if (normalizedBase) {
@@ -210,26 +231,22 @@ async function startStaticServer(rootDir, basePath) {
     res.end(readFileSync(filePath));
   });
 
-  await new Promise((resolveReady) => server.listen(0, '127.0.0.1', resolveReady));
+  await new Promise<void>((resolveReady) => server.listen(0, '127.0.0.1', resolveReady));
   const address = server.address();
   const port = typeof address === 'object' && address ? address.port : 0;
   return { server, baseUrl: `http://127.0.0.1:${port}${normalizedBase}` };
 }
 
-/**
- * Pads two PNGs onto a shared bounding box if dimensions differ so pixelmatch
- * can diff resized components cleanly instead of throwing.
- *
- * @param {PNG} imgA
- * @param {PNG} imgB
- */
-function alignPngDimensions(imgA, imgB) {
+function alignPngDimensions(
+  imgA: PNG,
+  imgB: PNG,
+): { a: PNG; b: PNG; width: number; height: number } {
   if (imgA.width === imgB.width && imgA.height === imgB.height) {
     return { a: imgA, b: imgB, width: imgA.width, height: imgA.height };
   }
   const width = Math.max(imgA.width, imgB.width);
   const height = Math.max(imgA.height, imgB.height);
-  const pad = (src) => {
+  const pad = (src: PNG): PNG => {
     const canvas = new PNG({ width, height, fill: true });
     canvas.data.fill(0);
     PNG.bitblt(src, canvas, 0, 0, src.width, src.height, 0, 0);
@@ -238,21 +255,26 @@ function alignPngDimensions(imgA, imgB) {
   return { a: pad(imgA), b: pad(imgB), width, height };
 }
 
-/**
- * Diffs a baseline PNG buffer against a current PNG buffer using pixelmatch.
- *
- * @param {Buffer} baselineBuf
- * @param {Buffer} currentBuf
- * @param {{ threshold: number, diffTolerance: number }} config
- */
-function diffSnapshots(baselineBuf, currentBuf, { threshold, diffTolerance }) {
+export interface SnapshotDiffResult {
+  status: 'changed' | 'unchanged';
+  diffPixels: number;
+  totalPixels: number;
+  diffRatio: number;
+  diffBuffer: Buffer | null;
+}
+
+export function diffSnapshots(
+  baselineBuf: Buffer,
+  currentBuf: Buffer,
+  config: { threshold: number; diffTolerance: number },
+): SnapshotDiffResult {
   const basePng = PNG.sync.read(baselineBuf);
   const currPng = PNG.sync.read(currentBuf);
   const { a, b, width, height } = alignPngDimensions(basePng, currPng);
   const diffPng = new PNG({ width, height });
 
   const diffPixels = pixelmatch(a.data, b.data, diffPng.data, width, height, {
-    threshold,
+    threshold: config.threshold,
     includeAA: false,
     diffColor: [255, 18, 67],
     alpha: 0.25,
@@ -260,7 +282,7 @@ function diffSnapshots(baselineBuf, currentBuf, { threshold, diffTolerance }) {
 
   const totalPixels = width * height;
   const diffRatio = totalPixels > 0 ? diffPixels / totalPixels : 0;
-  const changed = diffRatio > diffTolerance;
+  const changed = diffRatio > config.diffTolerance;
 
   return {
     status: changed ? 'changed' : 'unchanged',
@@ -271,18 +293,15 @@ function diffSnapshots(baselineBuf, currentBuf, { threshold, diffTolerance }) {
   };
 }
 
-/**
- * Waits for Astro client islands, custom elements, fonts, and layout to settle.
- *
- * @param {import('playwright').Page} page
- * @param {{ tags: string[], captureSelector: string }} target
- */
-async function waitForPageReady(page, target) {
+async function waitForPageReady(
+  page: Page,
+  target: Pick<VisualTarget, 'tags' | 'captureSelector'>,
+): Promise<void> {
   await page
     .waitForSelector(target.captureSelector, { state: 'visible', timeout: 15000 })
     .catch(() => {});
 
-  await page.evaluate(async (tags) => {
+  await page.evaluate(async (tags: string[]) => {
     await Promise.all(
       tags.map((tag) =>
         Promise.race([customElements.whenDefined(tag), new Promise((r) => setTimeout(r, 4000))]),
@@ -290,9 +309,10 @@ async function waitForPageReady(page, target) {
     );
     const elements = tags.length > 0 ? Array.from(document.querySelectorAll(tags.join(','))) : [];
     await Promise.all(
-      elements.map((el) =>
-        'updateComplete' in el ? el.updateComplete.catch(() => {}) : undefined,
-      ),
+      elements.map((el) => {
+        const litEl = el as HTMLElement & { updateComplete?: Promise<unknown> };
+        return litEl.updateComplete ? litEl.updateComplete.catch(() => {}) : undefined;
+      }),
     );
     if (document.fonts?.ready) {
       await document.fonts.ready;
@@ -306,14 +326,10 @@ async function waitForPageReady(page, target) {
   );
 }
 
-/**
- * Captures a crisp PNG of the target workbench/studio element (falling back to viewport).
- *
- * @param {import('playwright').Page} page
- * @param {{ captureSelector: string }} target
- * @returns {Promise<Buffer>}
- */
-async function captureTargetPng(page, target) {
+async function captureTargetPng(
+  page: Page,
+  target: Pick<VisualTarget, 'captureSelector'>,
+): Promise<Buffer> {
   const locator = page.locator(target.captureSelector).first();
   if ((await locator.count()) > 0 && (await locator.isVisible())) {
     const box = await locator.boundingBox();
@@ -324,13 +340,12 @@ async function captureTargetPng(page, target) {
   return await page.screenshot({ animations: 'disabled', type: 'png' });
 }
 
-async function main() {
-  const opts = parseArgs(process.argv.slice(2));
+export async function runVisualReview(opts: RunnerOptions): Promise<ReviewManifest> {
   const headSha = opts.headSha || getGitSha();
 
   const allTargets = discoverVisualTargets(REPO_ROOT);
   const targets = opts.targetsFilter
-    ? allTargets.filter((t) => opts.targetsFilter.has(t.slug))
+    ? allTargets.filter((t) => opts.targetsFilter?.has(t.slug))
     : allTargets;
 
   if (targets.length === 0) {
@@ -353,12 +368,12 @@ async function main() {
     args: ['--font-render-hinting=none', '--disable-gpu-vsync'],
   });
 
-  const entries = [];
+  const entries: ReviewEntry[] = [];
 
   try {
     for (const target of targets) {
-      const snapshots = {};
-      let interactions = [];
+      const snapshots = {} as Record<ThemeScheme, SnapshotResult>;
+      let interactions: InteractionCheckResult[] = [];
 
       for (const theme of THEMES) {
         const context = await browser.newContext({
@@ -371,7 +386,7 @@ async function main() {
         });
 
         const page = await context.newPage();
-        const runtimeErrors = { consoleErrors: [], pageErrors: [] };
+        const runtimeErrors: RuntimeErrors = { consoleErrors: [], pageErrors: [] };
 
         page.on('console', (msg) => {
           if (msg.type() === 'error') {
@@ -432,7 +447,6 @@ async function main() {
           }
         }
 
-        // Run interactive behavioral smoke suite in light theme (after clean visual capture)
         if (theme === 'light') {
           interactions = await runTargetInteractions(page, target, runtimeErrors);
         } else if (runtimeErrors.consoleErrors.length > 0 || runtimeErrors.pageErrors.length > 0) {
@@ -464,7 +478,6 @@ async function main() {
       });
     }
 
-    // Track removed components present in baseline manifest but absent in current build
     if (opts.mode === 'review' && Array.isArray(baselineManifest?.entries)) {
       const currentSlugs = new Set(entries.map((e) => e.slug));
       for (const prev of baselineManifest.entries) {
@@ -474,7 +487,7 @@ async function main() {
         if (opts.targetsFilter && !opts.targetsFilter.has(prev.slug)) {
           continue;
         }
-        const removedSnapshots = {};
+        const removedSnapshots = {} as Record<ThemeScheme, SnapshotResult>;
         for (const theme of THEMES) {
           const baseBuf = storage.readBaseline(prev.slug, theme);
           const baselineRel = baseBuf ? storage.writeBaselineCopy(prev.slug, theme, baseBuf) : null;
@@ -500,7 +513,7 @@ async function main() {
     }
 
     const summary = buildManifestSummary(entries);
-    const manifest = {
+    const manifest: ReviewManifest = {
       schemaVersion: MANIFEST_SCHEMA_VERSION,
       generatedAt: new Date().toISOString(),
       repo: opts.repo,
@@ -516,10 +529,12 @@ async function main() {
     const manifestPath = storage.writeManifest(manifest);
 
     if (opts.mode === 'review') {
-      const cockpitDir = join(__dirname, 'cockpit');
-      if (existsSync(cockpitDir)) {
-        storage.writeCockpitAssets(cockpitDir);
+      if (!existsSync(COCKPIT_ASSETS_DIR)) {
+        throw new Error(
+          `Built Review Cockpit assets not found at ${COCKPIT_ASSETS_DIR}. Run "pnpm build:visual-review" first.`,
+        );
       }
+      storage.writeCockpitAssets(COCKPIT_ASSETS_DIR);
     }
 
     if (opts.jsonSummary) {
@@ -534,10 +549,20 @@ async function main() {
     if (summary.interactionsFailed > 0) {
       process.exitCode = 1;
     }
+
+    return manifest;
   } finally {
     await browser.close();
     server.close();
   }
 }
 
-await main();
+function isMainModule(): boolean {
+  const entry = process.argv[1];
+  return Boolean(entry && import.meta.url === pathToFileURL(resolve(entry)).href);
+}
+
+if (isMainModule()) {
+  const opts = parseArgs(process.argv.slice(2));
+  await runVisualReview(opts);
+}
