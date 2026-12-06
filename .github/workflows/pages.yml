@@ -67,8 +67,8 @@ jobs:
       - name: Sync main docs & baselines to gh-pages
         run: bash scripts/visual/gh-pages-sync.sh publish-main apps/docs/dist .visual-review/baselines
 
-  deploy:
-    name: Deploy to GitHub Pages
+  package:
+    name: Package GitHub Pages site
     needs: [publish-main]
     if: >-
       ${{
@@ -83,10 +83,11 @@ jobs:
           )
         )
       }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout gh-pages site tree
         uses: actions/checkout@v4
@@ -105,6 +106,17 @@ jobs:
         with:
           path: _site
 
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: [package]
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
