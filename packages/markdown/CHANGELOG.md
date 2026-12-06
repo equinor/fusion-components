@@ -1,5 +1,16 @@
 # @equinor/fusion-components-markdown
 
+## 0.1.0-preview.2
+
+### Patch Changes
+
+- Updated dependencies [56fea27]
+- Updated dependencies [227f7db]
+- Updated dependencies [cbb4ecd]
+- Updated dependencies [ac7ac33]
+- Updated dependencies [e87dc54]
+  - @equinor/fusion-components-web@0.1.0-preview.2
+
 ## 0.1.0-preview.1
 
 ### Minor Changes

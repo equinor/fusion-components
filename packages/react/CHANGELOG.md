@@ -1,5 +1,25 @@
 # @equinor/fusion-components-react
 
+## 0.1.0-preview.2
+
+### Minor Changes
+
+- 56fea27: Port `ContextSelector` (`<fwc-context-selector>`, `ContextProvider`, `ContextSelector`, `ContextSearch`, `ContextClearEvent`) and modernized React `Filter` suite (`FilterProvider`, `FilterPanel`, `CheckboxFilter`, `SearchFilter`, `SelectionChips`, `ClearFilterButton`, `FilterContainer`, and filter hooks) styled with EDS v2 Light & Dark semantic tokens and registered across web, React, CDN, docs, and visual review.
+- 227f7db: Add `SplitPanel` (`<fwc-split-panel>`), `SegmentedControl` (`<fwc-segmented-control>`, `<fwc-segmented-control-item>`), and `Slider` (`<fwc-slider>`) web components and tree-shakeable React wrappers styled with EDS v2 Light & Dark semantic tokens, registered across web bundles, CDN autoloader, docs workbenches, and visual/Playwright checks.
+- cbb4ecd: Add EDS v2 Lit 3 `Table` (`<fwc-table>`, `<fwc-table-head>`, `<fwc-table-body>`, `<fwc-table-row>`, `<fwc-table-header-cell>`, `<fwc-table-cell>`) web components with React compound wrapper (`Table`, `Table.Head`, `Table.Body`, `Table.Row`, `Table.HeaderCell`, `Table.Cell`), CDN autoloader entries, interactive docs workbench, and Playwright alignment/interaction checks.
+- ac7ac33: Add EDS v2 Lit 3 `Tabs` (`<fwc-tabs>`, `<fwc-tab>`, `<fwc-tab-panel>`) and `Stepper` (`<fwc-stepper>`, `<fwc-step>`) web components with React compound wrappers (`Tabs`, `Tab`, `TabPanel`, `TabProvider`, `useActiveTab`, `Stepper`, `Step`), CDN autoloader entries, interactive docs workbenches, and visual/Playwright checks.
+- e87dc54: Add `Tooltip` (`<fwc-tooltip>`), `EmptyState` (`<fwc-empty-state>`), and `ImageCompare` (`<fwc-image-compare>`) web components with EDS v2 Light & Dark semantic tokens, tree-shakeable React wrappers, CDN autoloader & bundle entries, interactive docs workbenches, and Playwright interaction checks.
+
+### Patch Changes
+
+- Updated dependencies [56fea27]
+- Updated dependencies [227f7db]
+- Updated dependencies [cbb4ecd]
+- Updated dependencies [ac7ac33]
+- Updated dependencies [e87dc54]
+  - @equinor/fusion-components-web@0.1.0-preview.2
+  - @equinor/fusion-components-web-a2ui@0.1.0-preview.2
+
 ## 0.1.0-preview.1
 
 ### Minor Changes
