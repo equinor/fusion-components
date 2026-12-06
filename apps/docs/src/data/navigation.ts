@@ -199,6 +199,22 @@ export const NAV_GROUPS: NavGroup[] = [
           'Resizable slide-over panel with pointer-event drag handle, fullscreen toggle, and EDS v2 tokens.',
         tags: ['fwc-side-sheet'],
       },
+      {
+        label: 'Tabs',
+        href: '/components/tabs',
+        category: 'Overlays & Lists',
+        description:
+          'Accessible EDS v2 tabs with left/right alignment, scrollable strips, keyboard navigation, and URL sync.',
+        tags: ['fwc-tabs', 'fwc-tab', 'fwc-tab-panel'],
+      },
+      {
+        label: 'Stepper',
+        href: '/components/stepper',
+        category: 'Overlays & Lists',
+        description:
+          'Multi-step workflow stepper with horizontal/vertical layouts, forceOrder enforcement, badges, and navigation controls.',
+        tags: ['fwc-stepper', 'fwc-step'],
+      },
     ],
   },
   {

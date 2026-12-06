@@ -180,11 +180,36 @@ export {
   type FusionSkeletonVariant,
 } from './skeleton/index.js';
 export {
+  defineFusionStep,
+  defineFusionStepper,
+  FUSION_STEP_TAG,
+  FUSION_STEPPER_TAG,
+  FusionStep,
+  FusionStepper,
+  type FusionStepperChangeDetail,
+  type StepKey,
+  type StepKeys,
+} from './stepper/index.js';
+export {
   defineFusionSwitch,
   FUSION_SWITCH_TAG,
   FusionSwitch,
   type FusionSwitchChangeDetail,
 } from './switch/index.js';
+export {
+  defineFusionTab,
+  defineFusionTabPanel,
+  defineFusionTabs,
+  FUSION_TAB_PANEL_TAG,
+  FUSION_TAB_TAG,
+  FUSION_TABS_TAG,
+  FusionTab,
+  type FusionTabAlign,
+  FusionTabPanel,
+  FusionTabs,
+  type FusionTabsChangeDetail,
+  type FusionTabsVariant,
+} from './tabs/index.js';
 export {
   defineFusionTextArea,
   FUSION_TEXTAREA_TAG,

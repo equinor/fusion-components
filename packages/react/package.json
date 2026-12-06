@@ -142,9 +142,17 @@
       "types": "./dist/skeleton/index.d.ts",
       "import": "./dist/skeleton/index.js"
     },
+    "./stepper": {
+      "types": "./dist/stepper/index.d.ts",
+      "import": "./dist/stepper/index.js"
+    },
     "./switch": {
       "types": "./dist/switch/index.d.ts",
       "import": "./dist/switch/index.js"
+    },
+    "./tabs": {
+      "types": "./dist/tabs/index.d.ts",
+      "import": "./dist/tabs/index.js"
     },
     "./textarea": {
       "types": "./dist/textarea/index.d.ts",

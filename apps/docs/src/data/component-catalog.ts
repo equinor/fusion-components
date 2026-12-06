@@ -17,6 +17,8 @@ export type WorkbenchSlug =
   | 'overlays'
   | 'dialog'
   | 'side-sheet'
+  | 'tabs'
+  | 'stepper'
   | 'context-selector'
   | 'filter'
   | 'layout-page'
@@ -1061,6 +1063,157 @@ export const COMPONENT_MODULES: ComponentModuleMeta[] = [
           defaultValue: 'rgba(0, 0, 0, 0.48)',
           description: 'Backdrop scrim color in modal mode.',
         },
+      ],
+    },
+  },
+  {
+    slug: 'tabs',
+    title: 'Tabs',
+    category: 'Overlays & Lists',
+    description:
+      'Accessible EDS v2 tabs (<fwc-tabs>, <fwc-tab>, <fwc-tab-panel>) supporting left/right alignment, scrollable strips, fullWidth/minWidth variants, WAI-ARIA keyboard navigation, optional URL query-param sync, and React TabProvider / useActiveTab.',
+    tags: ['fwc-tabs', 'fwc-tab', 'fwc-tab-panel'],
+    webSubpath: '@equinor/fusion-components-web/tabs',
+    reactSubpath: '@equinor/fusion-components-react/tabs',
+    stretchStage: true,
+    api: {
+      props: [
+        {
+          prop: 'activeIndex',
+          attr: 'active-index',
+          type: 'number',
+          defaultValue: '0',
+          description: 'Zero-based index of the currently active tab.',
+        },
+        {
+          prop: 'activeTab',
+          attr: 'active-tab',
+          type: 'string | number',
+          description: 'Active tab key or numeric index.',
+        },
+        {
+          prop: 'variant',
+          attr: 'variant',
+          type: "'default' | 'fullWidth' | 'minWidth'",
+          defaultValue: "'default'",
+          description: 'Tab strip width distribution mode.',
+        },
+        {
+          prop: 'scrollable',
+          attr: 'scrollable',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Allow horizontal scrolling when tabs overflow.',
+        },
+        {
+          prop: 'displayLine',
+          attr: 'display-line',
+          type: 'boolean',
+          defaultValue: 'true',
+          description: 'Display bottom divider line beneath the tab strip.',
+        },
+        {
+          prop: 'panelHeight',
+          attr: 'panel-height',
+          type: 'string',
+          description: 'Optional fixed CSS height enabling vertical scrolling on tab panels.',
+        },
+        {
+          prop: 'urlParam',
+          attr: 'url-param',
+          type: 'string',
+          description: 'Optional URL query parameter name to sync active tab state.',
+        },
+      ],
+      events: [
+        {
+          event: 'change',
+          reactProp: 'onChange',
+          payload: '{ index: number; tabKey?: string }',
+          description: 'Dispatched when the active tab changes.',
+        },
+      ],
+      slots: [
+        { slot: 'tab', description: 'Left-aligned <fwc-tab> triggers (assigned automatically).' },
+        {
+          slot: 'tab-right',
+          description: 'Right-aligned <fwc-tab align="right"> triggers (assigned automatically).',
+        },
+        { slot: 'panel', description: '<fwc-tab-panel> content panels (assigned automatically).' },
+      ],
+    },
+  },
+  {
+    slug: 'stepper',
+    title: 'Stepper',
+    category: 'Overlays & Lists',
+    description:
+      'Multi-step workflow stepper (<fwc-stepper>, <fwc-step>) ported from @equinor/fusion-react-stepper with controlled/uncontrolled navigation, forceOrder sequential enforcement, horizontal and vertical layouts, custom step badges, and EDS v2 Light/Dark styling.',
+    tags: ['fwc-stepper', 'fwc-step'],
+    webSubpath: '@equinor/fusion-components-web/stepper',
+    reactSubpath: '@equinor/fusion-components-react/stepper',
+    stretchStage: true,
+    api: {
+      props: [
+        {
+          prop: 'stepKey',
+          attr: 'step-key',
+          type: 'string',
+          description: 'Controlled active step key.',
+        },
+        {
+          prop: 'initialStepKey',
+          attr: 'initial-step-key',
+          type: 'string',
+          description: 'Initial active step key for uncontrolled usage.',
+        },
+        {
+          prop: 'forceOrder',
+          attr: 'force-order',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Disable direct step clicks and auto-complete prior steps.',
+        },
+        {
+          prop: 'hideNavButtons',
+          attr: 'hide-nav-buttons',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Hide built-in Previous and Next navigation buttons.',
+        },
+        {
+          prop: 'verticalSteps',
+          attr: 'vertical-steps',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Render step indicators vertically beside the content pane.',
+        },
+        {
+          prop: 'horizontalTitle',
+          attr: 'horizontal-title',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Place each step title inline beside its badge in horizontal layout.',
+        },
+        {
+          prop: 'divider',
+          attr: 'divider',
+          type: 'boolean',
+          defaultValue: 'false',
+          description: 'Render a border divider between the step bar and step content.',
+        },
+      ],
+      events: [
+        {
+          event: 'change',
+          reactProp: 'onChange',
+          payload: '{ stepKey: string; allSteps: StepKey[] }',
+          description: 'Dispatched when the active step changes.',
+        },
+      ],
+      slots: [
+        { slot: 'default', description: '<fwc-step> elements defining each step and its content.' },
+        { slot: 'badge', description: 'Optional custom badge slot on <fwc-step>.' },
       ],
     },
   },

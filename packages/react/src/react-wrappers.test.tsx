@@ -20,9 +20,15 @@ import {
   SideSheet,
   Skeleton,
   StarProgress,
+  Step,
+  Stepper,
   Switch,
+  Tab,
+  TabProvider,
+  Tabs,
   TextInput,
   Typography,
+  useActiveTab,
 } from './index.js';
 
 declare global {
@@ -44,6 +50,18 @@ afterEach(() => {
   activeUnmount = undefined;
   document.body.innerHTML = '';
 });
+
+function TabContextSwitcher() {
+  const { activeTab, setActiveTab } = useActiveTab();
+  return (
+    <div>
+      <span data-testid="active-idx">{activeTab}</span>
+      <button type="button" onClick={() => setActiveTab('settings')}>
+        Jump to settings
+      </button>
+    </div>
+  );
+}
 
 describe('Fusion React wrappers', () => {
   it('renders Button and forwards onFusionClick events', async () => {
@@ -377,5 +395,102 @@ describe('Fusion React wrappers', () => {
     await sheetEl?.updateComplete;
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onClose.mock.calls[0]?.[0].detail.reason).toBe('close-button');
+  });
+
+  it('renders compound Tabs wrapper, right-aligned tabs, and TabProvider with useActiveTab', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    activeUnmount = () => {
+      act(() => root.unmount());
+    };
+
+    const onChange = vi.fn();
+
+    await act(async () => {
+      root.render(
+        <TabProvider id="workspace" activeTab="overview">
+          <TabContextSwitcher />
+          <Tabs onChange={onChange}>
+            <Tab id="overview" title="Overview">
+              <p>Overview panel</p>
+            </Tab>
+            <Tab id="details" title="Details">
+              <p>Details panel</p>
+            </Tab>
+            <Tab id="settings" title="Settings" right>
+              <p>Settings panel</p>
+            </Tab>
+          </Tabs>
+        </TabProvider>,
+      );
+    });
+
+    const tabsEl = container.querySelector('fwc-tabs');
+    expect(tabsEl).not.toBeNull();
+    await tabsEl?.updateComplete;
+
+    const tabEls = Array.from(container.querySelectorAll('fwc-tab'));
+    const panelEls = Array.from(container.querySelectorAll('fwc-tab-panel'));
+    expect(tabEls).toHaveLength(3);
+    expect(panelEls).toHaveLength(3);
+    expect(tabEls[2]?.getAttribute('slot')).toBe('tab-right');
+
+    // Click second tab
+    await act(async () => {
+      tabEls[1]?.click();
+      await tabsEl?.updateComplete;
+    });
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0]?.[0].detail).toEqual({ index: 1, tabKey: 'details' });
+    expect(container.querySelector('[data-testid="active-idx"]')?.textContent).toBe('1');
+
+    // Switch via useActiveTab().setActiveTab
+    await act(async () => {
+      container.querySelector('button')?.click();
+      await tabsEl?.updateComplete;
+    });
+    expect(container.querySelector('[data-testid="active-idx"]')?.textContent).toBe('2');
+    expect(panelEls[2]?.active).toBe(true);
+  });
+
+  it('renders Stepper and Step preserving fusion-react-stepper onChange(stepKey, allSteps)', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    activeUnmount = () => {
+      act(() => root.unmount());
+    };
+
+    const onChange = vi.fn();
+    await act(async () => {
+      root.render(
+        <Stepper initialStepKey="s1" divider onChange={onChange}>
+          <Step stepKey="s1" title="Configure" description="Step 1">
+            <p>Configure form</p>
+          </Step>
+          <Step stepKey="s2" title="Validate" description="Step 2">
+            <p>Validate form</p>
+          </Step>
+          <Step stepKey="s3" title="Deploy" description="Step 3">
+            <p>Deploy form</p>
+          </Step>
+        </Stepper>,
+      );
+    });
+
+    const stepperEl = container.querySelector('fwc-stepper');
+    expect(stepperEl).not.toBeNull();
+    await stepperEl?.updateComplete;
+
+    const nextBtn = stepperEl?.shadowRoot?.querySelector<HTMLButtonElement>('[part="next-button"]');
+    await act(async () => {
+      nextBtn?.click();
+      await stepperEl?.updateComplete;
+    });
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0]?.[0]).toBe('s2');
+    expect(onChange.mock.calls[0]?.[1]).toHaveLength(3);
   });
 });

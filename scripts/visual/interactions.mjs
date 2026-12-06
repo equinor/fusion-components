@@ -589,6 +589,146 @@ const TARGET_INTERACTIONS = {
       ),
     ];
   },
+
+  async tabs(page) {
+    return [
+      await runCheck('tabs: clicking a tab switches active panel and logs change', async () => {
+        const before = await readEventLogCount(page);
+        const secondTab = page.locator('.doc-stage fwc-tab[tab-key="telemetry"]').first();
+        await secondTab.click();
+        await page.waitForFunction(() => {
+          const tab = document.querySelector('.doc-stage fwc-tab[tab-key="telemetry"]');
+          const panel = document.querySelector('.doc-stage fwc-tab-panel[tab-key="telemetry"]');
+          const firstPanel = document.querySelector('.doc-stage fwc-tab-panel[tab-key="overview"]');
+          return (
+            tab?.getAttribute('aria-selected') === 'true' &&
+            panel?.hasAttribute('active') &&
+            !firstPanel?.hasAttribute('active')
+          );
+        });
+        await page.waitForFunction(
+          (prev) => {
+            const el = document.querySelector('.doc-events__head .doc-pill');
+            return Number.parseInt(el?.textContent?.trim() || '0', 10) > prev;
+          },
+          before,
+          { timeout: 4000 },
+        );
+        return 'Clicked Telemetry tab and verified active panel switch + change event.';
+      }),
+
+      await runCheck(
+        'tabs: ArrowRight keyboard navigation activates next tab and panel',
+        async () => {
+          const secondTab = page.locator('.doc-stage fwc-tab[tab-key="telemetry"]').first();
+          await secondTab.focus();
+          await page.keyboard.press('ArrowRight');
+          await page.waitForFunction(() => {
+            const thirdTab = document.querySelector('.doc-stage fwc-tab[tab-key="audit"]');
+            const thirdPanel = document.querySelector('.doc-stage fwc-tab-panel[tab-key="audit"]');
+            return (
+              thirdTab?.getAttribute('aria-selected') === 'true' &&
+              thirdPanel?.hasAttribute('active')
+            );
+          });
+          return 'Pressed ArrowRight and verified Audit Log tab & panel became active.';
+        },
+      ),
+    ];
+  },
+
+  async stepper(page) {
+    return [
+      await runCheck('stepper: Next and Prev buttons navigate between steps', async () => {
+        const before = await readEventLogCount(page);
+        const nextBtn = page.locator('.doc-stage fwc-stepper [part="next-button"]').first();
+        await nextBtn.click();
+        await page.waitForFunction(() => {
+          const step2 = document.querySelector('.doc-stage fwc-step[step-key="validate"]');
+          return Boolean(step2?.hasAttribute('active'));
+        });
+        await page.waitForFunction(
+          (prev) => {
+            const el = document.querySelector('.doc-events__head .doc-pill');
+            return Number.parseInt(el?.textContent?.trim() || '0', 10) > prev;
+          },
+          before,
+          { timeout: 4000 },
+        );
+
+        const prevBtn = page.locator('.doc-stage fwc-stepper [part="prev-button"]').first();
+        await prevBtn.click();
+        await page.waitForFunction(() => {
+          const step1 = document.querySelector('.doc-stage fwc-step[step-key="config"]');
+          return Boolean(step1?.hasAttribute('active'));
+        });
+        return 'Navigated forward and back with Next/Prev stepper controls.';
+      }),
+
+      await runCheck('stepper: clicking step header activates target step', async () => {
+        const step3Btn = page
+          .locator('.doc-stage fwc-stepper [part="step"][data-step-key="release"]')
+          .first();
+        await step3Btn.click();
+        await page.waitForFunction(() => {
+          const step3 = document.querySelector('.doc-stage fwc-step[step-key="release"]');
+          return Boolean(step3?.hasAttribute('active'));
+        });
+        const step1Btn = page
+          .locator('.doc-stage fwc-stepper [part="step"][data-step-key="config"]')
+          .first();
+        await step1Btn.click();
+        await page.waitForFunction(() => {
+          const step1 = document.querySelector('.doc-stage fwc-step[step-key="config"]');
+          return Boolean(step1?.hasAttribute('active'));
+        });
+        return 'Clicked Release and Configure step headers directly.';
+      }),
+
+      await runCheck(
+        'stepper: forceOrder blocks direct clicks and auto-marks prior steps done',
+        async () => {
+          const forceOrderSwitch = page.getByRole('switch', { name: 'Force order' });
+          await forceOrderSwitch.click();
+          await page.waitForFunction(() =>
+            Boolean(document.querySelector('.doc-stage fwc-stepper')?.hasAttribute('force-order')),
+          );
+
+          const step3Btn = page
+            .locator('.doc-stage fwc-stepper [part="step"][data-step-key="release"]')
+            .first();
+          await step3Btn.click();
+          await page.waitForTimeout(100);
+          const stillOnFirst = await page.evaluate(() =>
+            Boolean(
+              document
+                .querySelector('.doc-stage fwc-step[step-key="config"]')
+                ?.hasAttribute('active'),
+            ),
+          );
+          if (!stillOnFirst) {
+            throw new Error('forceOrder allowed direct step header click');
+          }
+
+          const nextBtn = page.locator('.doc-stage fwc-stepper [part="next-button"]').first();
+          await nextBtn.click();
+          await page.waitForFunction(() => {
+            const step2 = document.querySelector('.doc-stage fwc-step[step-key="validate"]');
+            const badge1 = document
+              .querySelector('.doc-stage fwc-stepper')
+              ?.shadowRoot?.querySelector('[data-step-key="config"] [part="badge"]');
+            return (
+              Boolean(step2?.hasAttribute('active')) &&
+              badge1?.getAttribute('data-state') === 'done'
+            );
+          });
+
+          await forceOrderSwitch.click();
+          return 'Verified forceOrder prevents direct clicks and marks preceding steps done.';
+        },
+      ),
+    ];
+  },
 };
 
 const OVERLAY_CLOSED_BY_DEFAULT_TAGS = new Set(['fwc-dialog', 'fwc-side-sheet']);
