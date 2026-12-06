@@ -38,6 +38,15 @@ const usageTabs = [
     code: `// Dedicated optional package so non-A2UI apps never install @a2ui/web_core\nimport { A2uiSurface, FUSION_A2UI_CATALOG_ID } from '@equinor/fusion-components-react-a2ui';\n\n<A2uiSurface messages={messages} onAction={(e) => console.log(e.detail)} />`,
   },
 ];
+
+const vscodeTabs = [
+  {
+    id: 'vscode',
+    label: '.vscode/settings.json',
+    language: 'json' as const,
+    code: `{\n  "html.customData": [\n    "./node_modules/@equinor/fusion-components-web/dist/vscode.html-custom-data.json"\n  ]\n}`,
+  },
+];
 ---
 
 <DocsLayout title="Installation & Setup" currentPath="/guides/getting-started">
@@ -122,5 +131,21 @@ const usageTabs = [
         component imports.
       </li>
     </ul>
+
+    <h2>6. VS Code IntelliSense &amp; Custom Elements Manifest</h2>
+    <p>
+      Each Lit package publishes a Custom Elements Manifest v2.1.0 (
+      <code>./custom-elements.json</code>) and VS Code HTML Custom Data (
+      <code>./vscode.html-custom-data.json</code>). Point VS Code to the installed custom data file
+      for <code>&lt;fwc-*&gt;</code> tag, attribute, and union-value autocomplete:
+    </p>
+    <CodeTabs client:load tabs={vscodeTabs} standalone />
+    <p>
+      Add the corresponding files from <code>@equinor/fusion-components-web-a2ui</code>,{' '}
+      <code>@equinor/fusion-components-web-markdown</code>, or{' '}
+      <code>@equinor/fusion-components-web-framework</code> when using those packages. A merged
+      manifest for all four Lit packages is available at{' '}
+      <a href={withBase('/api/custom-elements.json')}><code>/api/custom-elements.json</code></a>.
+    </p>
   </div>
 </DocsLayout>

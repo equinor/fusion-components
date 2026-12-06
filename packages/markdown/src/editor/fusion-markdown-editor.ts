@@ -100,6 +100,16 @@ function commandForItem(item: FusionMarkdownMenuItem): Command | null {
   }
 }
 
+/**
+ * Rich Markdown editor powered by ProseMirror with an EDS-styled formatting toolbar.
+ *
+ * @element fwc-markdown-editor
+ * @fires markdownEvent - Fired on document updates with the editor instance as detail.
+ * @fires change - Fired on document updates with `{ value }` serialized Markdown.
+ * @csspart container - Outer editor frame.
+ * @csspart toolbar - Formatting toolbar container.
+ * @csspart editor - ProseMirror editable surface host.
+ */
 export class FusionMarkdownEditor extends LitElement {
   static override styles = css`
     :host {

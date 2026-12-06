@@ -18,12 +18,15 @@
     "@equinor/fusion-components-react-ag-grid": "workspace:*",
     "@equinor/fusion-components-web": "workspace:*",
     "@equinor/fusion-components-web-a2ui": "workspace:*",
+    "@equinor/fusion-components-web-framework": "workspace:*",
     "@equinor/fusion-components-web-markdown": "workspace:*",
     "astro": "^7.4.14",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@equinor/fusion-components-cem": "workspace:*",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0"
   }

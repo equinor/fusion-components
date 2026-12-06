@@ -68,6 +68,22 @@ React A2UI wrappers (`A2uiSurface` and catalog exports) live in the dedicated op
 - **Optional zero-FOUC CSS**: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@equinor/fusion-components@1/dist/tokens.css" />` for SSR/static HTML pages before JS upgrades.
 - Heavy packages live under isolated CDN subpaths (`/dist/markdown/editor.js`, `/dist/markdown/viewer.js`, `/dist/a2ui/surface.js`, `/dist/framework/*.js`) and are never fetched unless used.
 
+## VS Code IntelliSense & Custom Elements Manifest
+
+Every Lit package (`@equinor/fusion-components-web`, `-web-a2ui`, `-web-markdown`, `-web-framework`) ships a standard Custom Elements Manifest v2.1.0 (`./custom-elements.json`, declared via `"customElements"` in `package.json`) and VS Code HTML Custom Data v1.1 (`./vscode.html-custom-data.json`).
+
+Add the following to `.vscode/settings.json` for `<fwc-*>` tag, attribute, and enum autocomplete in HTML and Lit templates:
+
+```json
+{
+  "html.customData": [
+    "./node_modules/@equinor/fusion-components-web/dist/vscode.html-custom-data.json"
+  ]
+}
+```
+
+Include the optional packages (`-web-a2ui`, `-web-markdown`, `-web-framework`) in `html.customData` if you use them. A merged machine-readable manifest covering all four Lit packages is also published at [https://equinor.github.io/fusion-components/api/custom-elements.json](https://equinor.github.io/fusion-components/api/custom-elements.json).
+
 ## Package boundary for heavy engines
 
 Core visual primitives live in `packages/web`, `packages/react`, and `packages/a2ui`. Heavy third-party engines (such as Markdown/ProseMirror editors or AG Grid data tables) will live in dedicated packages rather than the core packages so core bundles remain lean and tree-shakeable.
