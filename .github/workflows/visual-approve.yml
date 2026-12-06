@@ -1,0 +1,145 @@
+name: ✅ Visual Review Approval
+
+on:
+  pull_request_target:
+    types: [labeled, unlabeled]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  statuses: write
+
+jobs:
+  approve:
+    name: Process visual approval
+    if: >-
+      ${{
+        (
+          github.event_name == 'pull_request_target' &&
+          github.event.label.name == 'visual:approved'
+        ) ||
+        (
+          github.event_name == 'issue_comment' &&
+          github.event.issue.pull_request != null &&
+          contains(github.event.comment.body, '/visual-approve')
+        )
+      }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      EVENT_NAME: ${{ github.event_name }}
+      EVENT_ACTION: ${{ github.event.action }}
+      ACTOR: ${{ github.actor }}
+      PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+      COMMENT_ID: ${{ github.event.comment.id || '' }}
+      COMMENT_BODY: ${{ github.event.comment.body || '' }}
+      PAGES_BASE_URL: https://equinor.github.io/fusion-components
+    steps:
+      - name: Validate approval & update commit status
+        run: |
+          set -euo pipefail
+
+          # Only accept /visual-approve at the start of the comment from write+ collaborators.
+          if [ "${EVENT_NAME}" = "issue_comment" ]; then
+            TRIMMED="$(printf '%s' "${COMMENT_BODY}" | sed -e 's/^[[:space:]]*//')"
+            case "${TRIMMED}" in
+              /visual-approve|/visual-approve[[:space:]]*) ;;
+              *)
+                echo "Comment does not start with /visual-approve; ignoring."
+                exit 0
+                ;;
+            esac
+
+            PERM="$(gh api "repos/${GITHUB_REPOSITORY}/collaborators/${ACTOR}/permission" --jq '.permission')"
+            case "${PERM}" in
+              admin|maintain|write) ;;
+              *)
+                echo "User @${ACTOR} (${PERM}) lacks write permission to approve visual diffs."
+                exit 0
+                ;;
+            esac
+
+            # Ensure the visual:approved label exists on the repository.
+            if ! gh api "repos/${GITHUB_REPOSITORY}/labels/visual:approved" >/dev/null 2>&1; then
+              gh api \
+                -X POST \
+                "repos/${GITHUB_REPOSITORY}/labels" \
+                -f name="visual:approved" \
+                -f color="206f77" \
+                -f description="Visual & interactive PR changes approved by reviewer" >/dev/null
+            fi
+
+            gh api \
+              -X POST \
+              "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/labels" \
+              -f 'labels[]=visual:approved' >/dev/null
+
+            if [ -n "${COMMENT_ID}" ]; then
+              gh api \
+                -X POST \
+                "repos/${GITHUB_REPOSITORY}/issues/comments/${COMMENT_ID}/reactions" \
+                -f content="rocket" >/dev/null
+            fi
+          fi
+
+          PR_JSON="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}")"
+          HEAD_REPO="$(printf '%s' "${PR_JSON}" | jq -r '.head.repo.full_name')"
+          HEAD_SHA="$(printf '%s' "${PR_JSON}" | jq -r '.head.sha')"
+          HAS_LABEL="$(printf '%s' "${PR_JSON}" | jq -r 'any(.labels[]; .name == "visual:approved")')"
+
+          if [ "${HEAD_REPO}" != "${GITHUB_REPOSITORY}" ]; then
+            echo "Skipping fork PR #${PR_NUMBER}."
+            exit 0
+          fi
+
+          REVIEW_URL="${PAGES_BASE_URL}/previews/pr-${PR_NUMBER}/review/"
+
+          MANIFEST_JSON="$(gh api \
+            "repos/${GITHUB_REPOSITORY}/contents/previews/pr-${PR_NUMBER}/review/manifest.json?ref=gh-pages" \
+            -H "Accept: application/vnd.github.raw" 2>/dev/null || true)"
+
+          if [ -z "${MANIFEST_JSON}" ]; then
+            gh api \
+              -X POST \
+              "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" \
+              -f state="failure" \
+              -f context="🎨 Visual & Interactive Review" \
+              -f description="No visual review manifest found yet for PR #${PR_NUMBER}" \
+              -f target_url="${REVIEW_URL}" >/dev/null
+            exit 0
+          fi
+
+          MANIFEST_SHA="$(printf '%s' "${MANIFEST_JSON}" | jq -r '.headSha // ""')"
+          FAILED="$(printf '%s' "${MANIFEST_JSON}" | jq -r '.summary.interactionsFailed // 0')"
+          CHANGED="$(printf '%s' "${MANIFEST_JSON}" | jq -r '.summary.changed // 0')"
+          ADDED="$(printf '%s' "${MANIFEST_JSON}" | jq -r '.summary.added // 0')"
+          REMOVED="$(printf '%s' "${MANIFEST_JSON}" | jq -r '.summary.removed // 0')"
+          DELTAS=$((CHANGED + ADDED + REMOVED))
+
+          if [ "${MANIFEST_SHA}" != "${HEAD_SHA}" ]; then
+            STATE="failure"
+            DESC="Visual review manifest is stale for commit ${HEAD_SHA:0:7} — wait for review run"
+          elif [ "${FAILED}" -gt 0 ]; then
+            STATE="failure"
+            DESC="Cannot approve: ${FAILED} Playwright interaction check(s) failed"
+          elif [ "${HAS_LABEL}" = "true" ]; then
+            STATE="success"
+            DESC="Visual changes approved by @${ACTOR}"
+          elif [ "${DELTAS}" -gt 0 ]; then
+            STATE="failure"
+            DESC="${CHANGED} changed, ${ADDED} new, ${REMOVED} removed — inspect & /visual-approve"
+          else
+            STATE="success"
+            DESC="Visual & interactive review clean"
+          fi
+
+          gh api \
+            -X POST \
+            "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" \
+            -f state="${STATE}" \
+            -f context="🎨 Visual & Interactive Review" \
+            -f description="${DESC}" \
+            -f target_url="${REVIEW_URL}" >/dev/null

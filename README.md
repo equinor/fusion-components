@@ -118,6 +118,13 @@ Start the interactive Astro playground locally:
 pnpm dev:docs
 ```
 
+Run Playwright visual baselines & interactive PR review locally (see [Visual & Interactive PR Review](docs/visual-review.md)):
+
+```bash
+pnpm visual:baseline
+pnpm visual:review
+```
+
 ## Toolchain
 
 - **Package manager**: `pnpm` workspaces
